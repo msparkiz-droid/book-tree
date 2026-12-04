@@ -1670,16 +1670,30 @@ async function runSearch(q, type){
 }
 
 /* ------------------------------------------------------------------ barcode / camera */
-var scanState = { stream: null, detector: null, raf: 0, timer: 0, qr: null, quagga: false, quaggaHandler: null, lastCode: '', lastAt: 0, done: false };
+var scanState = { stream: null, detector: null, detectorKind: '', timer: 0, raf: 0, qr: null, quagga: false, quaggaHandler: null, lastCode: '', lastAt: 0, done: false, tick: 0, zoomCanvas: null };
+
+var BARCODE_FORMATS = ['ean_13', 'ean_8', 'code_128', 'upc_a', 'upc_e'];
+/* iOS 사파리에는 BarcodeDetector가 없다. WASM으로 도는 barcode-detector 폴리필을 불러와
+   네이티브와 같은 방식(det.detect)으로 쓴다. Quagga2보다 흐리고 어두운 바코드에 강하다. */
+var BD_POLY_URLS = [
+  'https://cdn.jsdelivr.net/npm/barcode-detector@2/dist/iife/pure.min.js',
+  'https://fastly.jsdelivr.net/npm/barcode-detector@2/dist/iife/pure.min.js',
+  'https://unpkg.com/barcode-detector@2/dist/iife/pure.js'
+];
 
 function loadScript(src){
   return new Promise(function(resolve, reject){
     var existing = document.querySelector('script[data-src="' + src + '"]');
-    if(existing) return resolve();
+    if(existing){
+      if(existing.getAttribute('data-loaded') === '1') return resolve();
+      existing.addEventListener('load', function(){ resolve(); });
+      existing.addEventListener('error', function(){ reject(new Error('load failed: ' + src)); });
+      return;
+    }
     var s = document.createElement('script');
     s.src = src;
     s.setAttribute('data-src', src);
-    s.onload = function(){ resolve(); };
+    s.onload = function(){ s.setAttribute('data-loaded', '1'); resolve(); };
     s.onerror = function(){ reject(new Error('load failed: ' + src)); };
     document.head.appendChild(s);
   });
@@ -1698,7 +1712,7 @@ async function ensureHtml5Qr(){
   }
   throw new Error('스캐너를 불러오지 못했어요.');
 }
-/* iOS Safari에는 BarcodeDetector가 없어서, 1D 책 바코드(EAN-13)에 강한 Quagga2를 쓴다. */
+/* 폴리필까지 실패했을 때 쓰는 예비 수단: Quagga2 (1D 전용) */
 async function ensureQuagga(){
   if(window.Quagga) return window.Quagga;
   var urls = [
@@ -1714,9 +1728,23 @@ async function ensureQuagga(){
   throw new Error('바코드 스캐너를 불러오지 못했어요.');
 }
 var SCAN_READERS = ['ean_reader', 'ean_8_reader', 'upc_reader'];
+function normalizeIsbn(raw){
+  var t = String(raw || '').replace(/[^0-9Xx]/g, '');
+  if(t.length === 13 && /^97[89]/.test(t)) return t;
+  if(t.length === 13) return t;
+  if(t.length === 10) return t.toUpperCase();
+  return '';
+}
 function isbn13ChecksumOk(code){
   var t = String(code || '');
   if(!/^97[89][0-9]{10}$/.test(t)) return false;
+  var sum = 0;
+  for(var i = 0; i < 12; i++) sum += Number(t.charAt(i)) * ((i % 2) ? 3 : 1);
+  return ((10 - (sum % 10)) % 10) === Number(t.charAt(12));
+}
+function ean13ChecksumOk(code){
+  var t = String(code || '');
+  if(!/^[0-9]{13}$/.test(t)) return false;
   var sum = 0;
   for(var i = 0; i < 12; i++) sum += Number(t.charAt(i)) * ((i % 2) ? 3 : 1);
   return ((10 - (sum % 10)) % 10) === Number(t.charAt(12));
@@ -1735,6 +1763,110 @@ function confirmScanCode(raw){
   if(isbn13ChecksumOk(isbn) || twice) return isbn;
   return '';
 }
+function isbnFromCodes(codes){
+  var fallback = '';
+  for(var i = 0; i < (codes || []).length; i++){
+    var isbn = normalizeIsbn(codes[i] && codes[i].rawValue);
+    if(!isbn) continue;
+    if(isbn.length !== 13) continue;
+    if(ean13ChecksumOk(isbn)) return isbn;   /* 체크섬이 맞으면 바로 확정 */
+    if(!fallback) fallback = isbn;
+  }
+  return fallback;
+}
+function barcodeDetectorCtor(){
+  try{
+    if(typeof window.BarcodeDetector === 'function') return { ctor: window.BarcodeDetector, kind: 'native' };
+    var api = window.BarcodeDetectionAPI;
+    if(api && typeof api.BarcodeDetector === 'function') return { ctor: api.BarcodeDetector, kind: 'wasm' };
+  }catch(e){}
+  return null;
+}
+/* 폴리필이 쓰는 WASM 파일 위치는 jsdelivr로 박혀 있다. 다른 CDN에서 스크립트를 받아 왔을 때는
+   같은 CDN의 WASM을 쓰도록 바꿔 준다(한쪽 CDN이 막혀도 동작하게). */
+function applyWasmHost(scriptUrl){
+  try{
+    var api = window.BarcodeDetectionAPI;
+    if(!api || typeof api.setZXingModuleOverrides !== 'function') return;
+    if(scriptUrl.indexOf('unpkg.com') >= 0){
+      api.setZXingModuleOverrides({
+        locateFile: function(path){
+          var m = /_(.+?)\.wasm$/.exec(path);
+          return 'https://unpkg.com/zxing-wasm@1.3.4/dist/' + (m ? m[1] : 'reader') + '/' + path;
+        }
+      });
+    }
+  }catch(e){}
+}
+var bdLoading = null;
+function ensureBarcodeDetector(){
+  var found = barcodeDetectorCtor();
+  if(found) return Promise.resolve(found);
+  if(bdLoading) return bdLoading;
+  bdLoading = (async function(){
+    for(var i = 0; i < BD_POLY_URLS.length; i++){
+      var url = BD_POLY_URLS[i];
+      try{
+        await loadScript(url);
+        var f = barcodeDetectorCtor();
+        if(f){
+          if(f.kind === 'wasm'){
+            try{ window.BarcodeDetector = f.ctor; }catch(e){}
+            applyWasmHost(url);
+          }
+          return f;
+        }
+      }catch(e){}
+    }
+    bdLoading = null;
+    throw new Error('BarcodeDetector를 준비하지 못했어요.');
+  })();
+  return bdLoading;
+}
+async function makeDetector(pack){
+  var ctor = pack.ctor;
+  try{ return new ctor({ formats: BARCODE_FORMATS.slice() }); }catch(e){}
+  try{
+    var sup = [];
+    try{ sup = await ctor.getSupportedFormats() || []; }catch(e){}
+    var use = BARCODE_FORMATS.filter(function(f){ return sup.indexOf(f) >= 0; });
+    if(!use.length && sup.indexOf('linear_codes') >= 0) use = ['linear_codes'];
+    if(use.length){ try{ return new ctor({ formats: use }); }catch(e){} }
+  }catch(e){}
+  return new ctor();
+}
+function setVideoAttrs(v){
+  if(!v) return;
+  v.setAttribute('playsinline', 'true');
+  v.setAttribute('webkit-playsinline', 'true');
+  v.setAttribute('muted', 'true');
+  v.setAttribute('autoplay', 'true');
+  try{ v.muted = true; }catch(e){}
+  try{ v.setAttribute('disablepictureinpicture', 'true'); }catch(e){}
+}
+/* 화면의 스캔 사각형 안쪽만 영상 원본 해상도로 잘라 낸다.
+   바코드가 화면에서 작아 보일 때 이 조각만 따로 보면 훨씬 크게 읽힌다. */
+function grabScanRegion(v){
+  var vw = v.videoWidth || 0, vh = v.videoHeight || 0;
+  if(!vw || !vh) return null;
+  var wrap = $('#scanVideoWrap');
+  if(!wrap) return null;
+  var wr = wrap.getBoundingClientRect();
+  if(!wr.width || !wr.height) return null;
+  var s = Math.max(wr.width / vw, wr.height / vh);   /* object-fit: cover */
+  var ox = (wr.width - vw * s) / 2, oy = (wr.height - vh * s) / 2;
+  var fx = wr.width * 0.04, fy = wr.height * 0.30;
+  var fw = wr.width * 0.92, fh = wr.height * 0.44;
+  var sx = Math.max(0, (fx - ox) / s), sy = Math.max(0, (fy - oy) / s);
+  var sw = Math.min(vw - sx, fw / s), sh = Math.min(vh - sy, fh / s);
+  if(sw < 40 || sh < 30) return null;
+  var c = scanState.zoomCanvas || (scanState.zoomCanvas = document.createElement('canvas'));
+  c.width = Math.round(sw);
+  c.height = Math.round(sh);
+  var ctx = c.getContext('2d');
+  ctx.drawImage(v, sx, sy, sw, sh, 0, 0, c.width, c.height);
+  return c;
+}
 function quaggaInit(Q, cfg){
   return new Promise(function(resolve, reject){
     try{
@@ -1750,7 +1882,7 @@ async function startQuagga(){
     inputStream: {
       type: 'LiveStream',
       target: target,
-      constraints: { facingMode: 'environment', width: { ideal: 1280 }, height: { ideal: 720 } },
+      constraints: { facingMode: 'environment', width: { ideal: 1920 }, height: { ideal: 1080 } },
       willReadFrequently: true
     },
     decoder: { readers: SCAN_READERS.slice() },
@@ -1789,15 +1921,32 @@ async function startQuagga(){
   Q.start();
   return true;
 }
-function normalizeIsbn(raw){
-  var t = String(raw || '').replace(/[^0-9Xx]/g, '');
-  if(t.length === 13 && /^97[89]/.test(t)) return t;
-  if(t.length === 13) return t;
-  if(t.length === 10) return t.toUpperCase();
-  return '';
-}
-function hasBarcodeDetector(){
-  try{ return typeof window.BarcodeDetector === 'function'; }catch(e){ return false; }
+async function startDetectorScan(){
+  var packP = ensureBarcodeDetector().catch(function(){ return null; });
+  var stream = await navigator.mediaDevices.getUserMedia({
+    video: { facingMode: { ideal: 'environment' }, width: { ideal: 1920 }, height: { ideal: 1080 } },
+    audio: false
+  });
+  scanState.stream = stream;
+  var v = $('#scanVideo');
+  setVideoAttrs(v);
+  try{ v.srcObject = stream; }catch(e){ throw e; }
+  try{
+    var pp = v.play();
+    if(pp && pp.catch) pp.catch(function(){});
+    if(pp) await pp;
+  }catch(e){}
+  $('#scanVideoWrap').classList.add('on');
+  $('#scanMsg').textContent = '바코드를 사각형 안에 맞춰 주세요. 인식되면 자동으로 책 정보를 찾습니다.';
+  var pack = await packP;
+  if(!pack) throw new Error('사용할 수 있는 바코드 인식기를 찾지 못했어요.');
+  scanState.detector = await makeDetector(pack);
+  scanState.detectorKind = pack.kind;
+  scanState.done = false;
+  scanState.tick = 0;
+  scanState.lastCode = ''; scanState.lastAt = 0;
+  scanState.timer = setTimeout(scanLoop, 250);
+  return true;
 }
 async function openScanner(){
   var ov = $('#scanOverlay');
@@ -1808,43 +1957,27 @@ async function openScanner(){
   $('#scanIsbn').value = '';
   stopScanner();
 
-  if(hasBarcodeDetector()){
-    try{
-      var formats = ['ean_13', 'ean_8', 'code_128', 'upc_a', 'upc_e'];
-      var det;
-      try{ det = new BarcodeDetector({ formats: formats }); }
-      catch(e1){ det = new BarcodeDetector(); }
-      scanState.detector = det;
-      var stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: { ideal: 'environment' }, width: { ideal: 1280 } }, audio: false });
-      scanState.stream = stream;
-      var v = $('#scanVideo');
-      v.setAttribute('playsinline', 'true');
-      v.setAttribute('webkit-playsinline', 'true');
-      v.setAttribute('muted', 'true');
-      v.setAttribute('autoplay', 'true');
-      try{ v.muted = true; }catch(e0){}
-      v.srcObject = stream;
-      var pp = v.play();
-      if(pp && pp.catch) pp.catch(function(){});
-      await pp;
-      $('#scanVideoWrap').classList.add('on');
-      $('#scanMsg').textContent = '책 뒤표지의 바코드를 사각형 안에 맞춰 주세요.';
-      scanState.timer = setTimeout(scanLoop, 400);
-      return;
-    }catch(e){
-      /* 권한/환경 문제 → Quagga2 로 재시도 */
-      try{ stopScanner(); }catch(e2){}
-    }
-  }
-  /* BarcodeDetector가 없는 iOS Safari 등: Quagga2 실시간 스캔 */
+  /* 1) BarcodeDetector (아이폰은 WASM 폴리필) + 1920x1080 카메라 */
   try{
-    await startQuagga();
-    $('#scanMsg').textContent = '책 뒤표지의 바코드를 사각형 안에 맞춰 주세요.';
+    await startDetectorScan();
     return;
   }catch(e){
     try{ stopScanner(); }catch(e2){}
   }
-  /* 마지막 수단: html5-qrcode */
+  /* 2) 예비: Quagga2 실시간 스캔 */
+  var slowTimer = setTimeout(function(){
+    if(!scanState.quagga) $('#scanMsg').textContent = '카메라 준비가 오래 걸려요. 아래 “사진으로 스캔”으로 책 뒤표지를 찍어 주세요.';
+  }, 9000);
+  try{
+    await startQuagga();
+    clearTimeout(slowTimer);
+    $('#scanMsg').textContent = '책 뒤표지의 바코드를 사각형 안에 맞춰 주세요.';
+    return;
+  }catch(e){
+    clearTimeout(slowTimer);
+    try{ stopScanner(); }catch(e2){}
+  }
+  /* 3) 마지막 수단: html5-qrcode */
   try{
     var H5 = await ensureHtml5Qr();
     $('#scanH5').innerHTML = '';
@@ -1858,20 +1991,53 @@ async function openScanner(){
   }
 }
 async function scanLoop(){
+  if(scanState.done) return;
   if(!scanState.detector || !scanState.stream) return;
   var v = $('#scanVideo');
+  var hit = '';
   try{
-    var codes = await scanState.detector.detect(v);
-    for(var i = 0; i < (codes || []).length; i++){
-      var isbn = normalizeIsbn(codes[i].rawValue);
-      if(isbn){ onScanText(codes[i].rawValue); return; }
+    if(v && v.readyState >= 2 && v.videoWidth){
+      /* 전체 화면 한 번 */
+      try{
+        var codes = await scanState.detector.detect(v);
+        hit = pickScanHit(codes);
+      }catch(e){}
+      /* 짝수 번째에는 스캔 사각형 안쪽만 크게 한 번 더 */
+      if(!hit && (scanState.tick % 2 === 0)){
+        try{
+          var region = grabScanRegion(v);
+          if(region){
+            var zoomCodes = await scanState.detector.detect(region);
+            hit = pickScanHit(zoomCodes);
+          }
+        }catch(e){}
+      }
     }
   }catch(e){}
-  scanState.timer = setTimeout(scanLoop, 320);
+  scanState.tick++;
+  if(hit){
+    scanState.done = true;
+    onScanText(hit);
+    return;
+  }
+  if(scanState.done) return;
+  scanState.timer = setTimeout(scanLoop, 240);
+}
+function pickScanHit(codes){
+  for(var i = 0; i < (codes || []).length; i++){
+    var raw = codes[i] && codes[i].rawValue;
+    var isbn = normalizeIsbn(raw);
+    if(!isbn) continue;
+    if(isbn.length === 13 && isbn13ChecksumOk(isbn)) return isbn;   /* 체크섬 맞으면 즉시 확정 */
+    var twice = confirmScanCode(isbn);
+    if(twice) return twice;
+  }
+  return '';
 }
 function onScanText(text){
   var isbn = normalizeIsbn(text);
   if(!isbn) return;
+  scanState.done = true;
   stopScanner();
   closeScanner();
   if($('#bsIsbn')){
@@ -1912,6 +2078,8 @@ function stopScanner(){
   scanState.done = false;
   scanState.lastCode = ''; scanState.lastAt = 0;
   scanState.detector = null;
+  scanState.detectorKind = '';
+  scanState.tick = 0;
 }
 function closeScanner(){
   $('#scanOverlay').classList.remove('open');
@@ -1928,6 +2096,61 @@ function rotateCanvas(src, deg){
   ctx.translate(c.width / 2, c.height / 2);
   ctx.rotate(deg * Math.PI / 180);
   ctx.drawImage(src, -src.width / 2, -src.height / 2);
+  return c;
+}
+function scaleCanvas(src, maxSide){
+  var m = Math.max(src.width, src.height);
+  if(m <= maxSide) return src;
+  var k = maxSide / m;
+  var c = document.createElement('canvas');
+  c.width = Math.max(1, Math.round(src.width * k));
+  c.height = Math.max(1, Math.round(src.height * k));
+  var ctx = c.getContext('2d');
+  try{ ctx.imageSmoothingEnabled = true; ctx.imageSmoothingQuality = 'high'; }catch(e){}
+  ctx.drawImage(src, 0, 0, c.width, c.height);
+  return c;
+}
+function centerCropCanvas(src, ratio){
+  var w = Math.round(src.width * ratio), h = Math.round(src.height * ratio);
+  var x = Math.round((src.width - w) / 2), y = Math.round((src.height - h) / 2);
+  var c = document.createElement('canvas');
+  c.width = Math.max(1, w);
+  c.height = Math.max(1, h);
+  c.getContext('2d').drawImage(src, x, y, w, h, 0, 0, c.width, c.height);
+  return c;
+}
+/* 어둡고 흐린 사진에서도 선이 서도록 회색조 + 대비 강조 */
+function enhanceCanvas(src){
+  var c = document.createElement('canvas');
+  c.width = src.width; c.height = src.height;
+  var ctx = c.getContext('2d');
+  var filtered = false;
+  try{
+    if(typeof ctx.filter === 'string'){
+      ctx.filter = 'grayscale(1) contrast(1.7) brightness(1.05)';
+      filtered = true;
+    }
+  }catch(e){}
+  ctx.drawImage(src, 0, 0);
+  if(filtered){ try{ ctx.filter = 'none'; }catch(e){} return c; }
+  /* ctx.filter가 없는 브라우저: 직접 회색조 + 대비 스트레치 */
+  try{
+    var img = ctx.getImageData(0, 0, c.width, c.height);
+    var d = img.data, lo = 255, hi = 0;
+    for(var i = 0; i < d.length; i += 4){
+      var g = (d[i] * 0.299 + d[i+1] * 0.587 + d[i+2] * 0.114) | 0;
+      d[i] = d[i+1] = d[i+2] = g;
+      if(g < lo) lo = g;
+      if(g > hi) hi = g;
+    }
+    var span = Math.max(1, hi - lo);
+    for(var j = 0; j < d.length; j += 4){
+      var v2 = ((d[j] - lo) * 255 / span);
+      v2 = v2 < 0 ? 0 : (v2 > 255 ? 255 : v2);
+      d[j] = d[j+1] = d[j+2] = v2;
+    }
+    ctx.putImageData(img, 0, 0);
+  }catch(e){}
   return c;
 }
 /* 아이폰 사진(4032×3024 등)은 너무 커서 그대로는 인식이 안 된다. 긴 변 1280px로 줄인다. */
@@ -1987,31 +2210,46 @@ function quaggaDecodeCanvas(canvas){
 }
 async function decodeImageFile(file){
   var canvas = null;
-  try{ canvas = await fileToCanvas(file, 1600); }catch(e){}
-  if(canvas && hasBarcodeDetector()){
-    try{
-      var det;
-      try{ det = new BarcodeDetector({ formats: ['ean_13', 'ean_8', 'code_128', 'upc_a', 'upc_e'] }); }
-      catch(e1){ det = new BarcodeDetector(); }
-      var codes = await det.detect(canvas);
-      for(var i = 0; i < (codes || []).length; i++){
-        var isbn = normalizeIsbn(codes[i].rawValue);
-        if(isbn) return isbn;
+  try{ canvas = await fileToCanvas(file, 1800); }catch(e){}
+  if(!canvas) return '';
+  /* 1) BarcodeDetector (네이티브 또는 WASM 폴리필) — 회전/확대/대비 보정까지 시도 */
+  var pack = null;
+  try{ pack = await ensureBarcodeDetector(); }catch(e){}
+  if(pack){
+    var det = null;
+    try{ det = await makeDetector(pack); }catch(e){}
+    if(det){
+      var angles = [0, 90, 270, 180];
+      for(var a = 0; a < angles.length; a++){
+        var base = angles[a] ? rotateCanvas(canvas, angles[a]) : canvas;
+        var crop = centerCropCanvas(base, 0.66);
+        var tries = [
+          enhanceCanvas(centerCropCanvas(base, 0.72)),   /* 사진 가운데를 크게 + 대비 */
+          enhanceCanvas(base),
+          base,
+          enhanceCanvas(crop),
+          crop
+        ];
+        for(var t = 0; t < tries.length; t++){
+          try{
+            var codes = await det.detect(scaleCanvas(tries[t], 1800));
+            var got = isbnFromCodes(codes);
+            if(got) return got;
+          }catch(e){}
+        }
       }
-    }catch(e){}
-  }
-  /* iOS Safari 등: 줄인 사진을 Quagga2로 1D 디코딩 (세로로 찍은 사진까지 시도) */
-  if(canvas){
-    var angles = [0, 90, 270, 180];
-    for(var a = 0; a < angles.length; a++){
-      try{
-        var img = angles[a] ? rotateCanvas(canvas, angles[a]) : canvas;
-        var found = await quaggaDecodeCanvas(img);
-        if(found) return found;
-      }catch(e){}
     }
   }
-  /* 마지막 수단: html5-qrcode */
+  /* 2) 폴리필을 못 쓰는 환경: Quagga2로 1D 디코딩 (세로로 찍은 사진까지 시도) */
+  var angles2 = [0, 90, 270, 180];
+  for(var b = 0; b < angles2.length; b++){
+    try{
+      var img = angles2[b] ? rotateCanvas(canvas, angles2[b]) : canvas;
+      var found = await quaggaDecodeCanvas(img);
+      if(found) return found;
+    }catch(e){}
+  }
+  /* 3) 마지막 수단: html5-qrcode */
   try{
     var H5 = await ensureHtml5Qr();
     var tmp = document.createElement('div');
@@ -2469,7 +2707,7 @@ function boot(){
 boot();
 
 /* 테스트/디버그용 (앱 동작에는 영향 없음) */
-window.__JNBT = { S: S, C: C, syncNow: syncNow, connectCloud: connectCloud, mergeRemote: mergeRemote, renderAll: renderAll, runSearch: runSearch, saveLocal: saveLocal, commitBook: commitBook, decodeImageFile: decodeImageFile, ensureHtml5Qr: ensureHtml5Qr, ensureQuagga: ensureQuagga, linkParams: linkParams };
+window.__JNBT = { S: S, C: C, syncNow: syncNow, connectCloud: connectCloud, mergeRemote: mergeRemote, renderAll: renderAll, runSearch: runSearch, saveLocal: saveLocal, commitBook: commitBook, decodeImageFile: decodeImageFile, ensureHtml5Qr: ensureHtml5Qr, ensureQuagga: ensureQuagga, linkParams: linkParams, openScanner: openScanner, stopScanner: stopScanner, closeScanner: closeScanner, scanState: scanState, ensureBarcodeDetector: ensureBarcodeDetector, makeDetector: makeDetector, grabScanRegion: grabScanRegion };
 
 
 })();
