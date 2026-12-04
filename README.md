@@ -29,4 +29,4 @@
 ## 참고
 
 - 로고: 여름의 풍성한 나무(인라인 SVG, 파비콘·홈 화면 아이콘 포함)
-- 외부 라이브러리: html5-qrcode(바코드 스캔), Open Library·Google Books API(책 검색)
+- 외부 라이브러리: Quagga2(아이폰 사파리 실시간 바코드 스캔), html5-qrcode(마지막 대체 스캐너), Open Library·Google Books API(책 검색)

@@ -396,8 +396,11 @@ body{min-height:100vh;min-height:100dvh}
 #scanVideoWrap.on{display:block}
 #scanVideo{width:100%;height:100%;object-fit:cover;display:block}
 .scan-frame{position:absolute;left:8%;right:8%;top:36%;height:26%;border:3px solid rgba(255,255,255,.92);border-radius:10px;box-shadow:0 0 0 999px rgba(0,0,0,.32);pointer-events:none}
-#scanH5{width:100%;border-radius:14px;overflow:hidden}
-#scanH5 video{border-radius:14px}
+#scanH5{position:relative;width:100%;border-radius:14px;overflow:hidden;line-height:0;background:#08211d}
+#scanH5:empty{display:none}
+#scanH5 video,#scanH5 canvas{width:100%;max-width:100%;height:auto;display:block;border-radius:14px}
+#scanH5 video.drawingBuffer,#scanH5 canvas.drawingBuffer{position:absolute;left:0;top:0;width:100%;height:100%}
+#scanH5:not(:empty)::after{content:'';position:absolute;left:7%;right:7%;top:34%;height:32%;border:3px solid rgba(255,255,255,.92);border-radius:10px;box-shadow:0 0 0 999px rgba(0,0,0,.30);pointer-events:none;z-index:2}
 .scan-tip{font-size:11.5px;color:var(--ink3);line-height:1.6;margin-top:8px}
 
 /* ---- misc ---- */
@@ -522,7 +525,7 @@ body{min-height:100vh;min-height:100dvh}
 <div class="overlay scan" id="scanOverlay">
   <div class="sheet scan-sheet">
     <div class="sheet-head"><h3>바코드 스캔</h3><button class="x" id="scanClose">✕</button></div>
-    <div id="scanVideoWrap"><video id="scanVideo" playsinline muted autoplay></video><div class="scan-frame"></div></div>
+    <div id="scanVideoWrap"><video id="scanVideo" playsinline webkit-playsinline muted autoplay></video><div class="scan-frame"></div></div>
     <div id="scanH5"></div>
     <p class="scan-tip" id="scanMsg">책 뒤표지의 바코드를 사각형 안에 맞춰 주세요. 인식되면 자동으로 책 정보를 찾습니다.</p>
     <div class="barcode-row">
@@ -1780,7 +1783,7 @@ async function runSearch(q, type){
 }
 
 /* ------------------------------------------------------------------ barcode / camera */
-var scanState = { stream: null, detector: null, raf: 0, timer: 0, qr: null };
+var scanState = { stream: null, detector: null, raf: 0, timer: 0, qr: null, quagga: false, quaggaHandler: null, lastCode: '', lastAt: 0, done: false };
 
 function loadScript(src){
   return new Promise(function(resolve, reject){
@@ -1807,6 +1810,97 @@ async function ensureHtml5Qr(){
     }catch(e){}
   }
   throw new Error('스캐너를 불러오지 못했어요.');
+}
+/* iOS Safari에는 BarcodeDetector가 없어서, 1D 책 바코드(EAN-13)에 강한 Quagga2를 쓴다. */
+async function ensureQuagga(){
+  if(window.Quagga) return window.Quagga;
+  var urls = [
+    'https://cdn.jsdelivr.net/npm/@ericblade/quagga2@1.8.4/dist/quagga.min.js',
+    'https://unpkg.com/@ericblade/quagga2@1.8.4/dist/quagga.min.js'
+  ];
+  for(var i = 0; i < urls.length; i++){
+    try{
+      await loadScript(urls[i]);
+      if(window.Quagga) return window.Quagga;
+    }catch(e){}
+  }
+  throw new Error('바코드 스캐너를 불러오지 못했어요.');
+}
+var SCAN_READERS = ['ean_reader', 'ean_8_reader', 'upc_reader'];
+function isbn13ChecksumOk(code){
+  var t = String(code || '');
+  if(!/^97[89][0-9]{10}$/.test(t)) return false;
+  var sum = 0;
+  for(var i = 0; i < 12; i++) sum += Number(t.charAt(i)) * ((i % 2) ? 3 : 1);
+  return ((10 - (sum % 10)) % 10) === Number(t.charAt(12));
+}
+/* 실시간 영상은 흔들려서 한 글자가 틀리게 읽히기도 한다.
+   978/979 ISBN-13 체크섬이 맞거나, 같은 코드가 2.5초 안에 두 번 잡히면 확정. */
+function confirmScanCode(raw){
+  var isbn = normalizeIsbn(raw);
+  if(!isbn) return '';
+  /* 책 바코드는 13자리(EAN-13)다. 실시간 영상에서 10자리로 잘려 읽히는 것은 오인식이므로 버린다. */
+  if(isbn.length !== 13) return '';
+  var now = Date.now();
+  var twice = (isbn === scanState.lastCode) && (now - scanState.lastAt < 2500);
+  scanState.lastCode = isbn;
+  scanState.lastAt = now;
+  if(isbn13ChecksumOk(isbn) || twice) return isbn;
+  return '';
+}
+function quaggaInit(Q, cfg){
+  return new Promise(function(resolve, reject){
+    try{
+      Q.init(cfg, function(err){ if(err) reject(err || new Error('init failed')); else resolve(); });
+    }catch(e){ reject(e); }
+  });
+}
+async function startQuagga(){
+  var Q = await ensureQuagga();
+  var target = $('#scanH5');
+  target.innerHTML = '';
+  var base = {
+    inputStream: {
+      type: 'LiveStream',
+      target: target,
+      constraints: { facingMode: 'environment', width: { ideal: 1280 }, height: { ideal: 720 } },
+      willReadFrequently: true
+    },
+    decoder: { readers: SCAN_READERS.slice() },
+    locate: true,
+    frequency: 10
+  };
+  var workers = Math.min(2, Math.max(1, (navigator.hardwareConcurrency || 2) - 1));
+  try{
+    await quaggaInit(Q, Object.assign({}, base, { numOfWorkers: workers }));
+  }catch(e){
+    try{ Q.stop(); }catch(e2){}
+    target.innerHTML = '';
+    await quaggaInit(Q, Object.assign({}, base, { numOfWorkers: 0 }));
+  }
+  var v = target.querySelector('video');
+  if(v){
+    v.setAttribute('playsinline', 'true');
+    v.setAttribute('webkit-playsinline', 'true');
+    v.setAttribute('muted', 'true');
+    v.setAttribute('autoplay', 'true');
+    try{ v.muted = true; }catch(e){}
+    try{ var p = v.play(); if(p && p.catch) p.catch(function(){}); }catch(e){}
+  }
+  scanState.quagga = true;
+  scanState.done = false;
+  scanState.lastCode = ''; scanState.lastAt = 0;
+  scanState.quaggaHandler = function(result){
+    if(scanState.done) return;
+    var code = (result && result.codeResult) ? result.codeResult.code : '';
+    var isbn = confirmScanCode(code);
+    if(!isbn) return;
+    scanState.done = true;
+    setTimeout(function(){ if(scanState.done) onScanText(isbn); }, 0);
+  };
+  Q.onDetected(scanState.quaggaHandler);
+  Q.start();
+  return true;
 }
 function normalizeIsbn(raw){
   var t = String(raw || '').replace(/[^0-9Xx]/g, '');
@@ -1837,16 +1931,33 @@ async function openScanner(){
       var stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: { ideal: 'environment' }, width: { ideal: 1280 } }, audio: false });
       scanState.stream = stream;
       var v = $('#scanVideo');
+      v.setAttribute('playsinline', 'true');
+      v.setAttribute('webkit-playsinline', 'true');
+      v.setAttribute('muted', 'true');
+      v.setAttribute('autoplay', 'true');
+      try{ v.muted = true; }catch(e0){}
       v.srcObject = stream;
-      await v.play();
+      var pp = v.play();
+      if(pp && pp.catch) pp.catch(function(){});
+      await pp;
       $('#scanVideoWrap').classList.add('on');
       $('#scanMsg').textContent = '책 뒤표지의 바코드를 사각형 안에 맞춰 주세요.';
       scanState.timer = setTimeout(scanLoop, 400);
       return;
     }catch(e){
-      /* 권한/환경 문제 → html5-qrcode 로 재시도 */
+      /* 권한/환경 문제 → Quagga2 로 재시도 */
+      try{ stopScanner(); }catch(e2){}
     }
   }
+  /* BarcodeDetector가 없는 iOS Safari 등: Quagga2 실시간 스캔 */
+  try{
+    await startQuagga();
+    $('#scanMsg').textContent = '책 뒤표지의 바코드를 사각형 안에 맞춰 주세요.';
+    return;
+  }catch(e){
+    try{ stopScanner(); }catch(e2){}
+  }
+  /* 마지막 수단: html5-qrcode */
   try{
     var H5 = await ensureHtml5Qr();
     $('#scanH5').innerHTML = '';
@@ -1900,6 +2011,19 @@ function stopScanner(){
     try{ q.stop().then(function(){ try{ q.clear(); }catch(e){} }).catch(function(){}); }
     catch(e){ try{ q.clear(); }catch(e2){} }
   }
+  if(scanState.quagga){
+    scanState.quagga = false;
+    var Q = window.Quagga;
+    var qh = scanState.quaggaHandler;
+    scanState.quaggaHandler = null;
+    if(Q){
+      try{ if(qh && Q.offDetected) Q.offDetected(qh); }catch(e){}
+      try{ Q.stop(); }catch(e){}
+    }
+    var h5 = $('#scanH5'); if(h5) h5.innerHTML = '';
+  }
+  scanState.done = false;
+  scanState.lastCode = ''; scanState.lastAt = 0;
   scanState.detector = null;
 }
 function closeScanner(){
@@ -1908,22 +2032,99 @@ function closeScanner(){
   $('#scanVideoWrap').classList.remove('on');
 }
 
+function rotateCanvas(src, deg){
+  var c = document.createElement('canvas');
+  var swap = (deg % 180) !== 0;
+  c.width = swap ? src.height : src.width;
+  c.height = swap ? src.width : src.height;
+  var ctx = c.getContext('2d');
+  ctx.translate(c.width / 2, c.height / 2);
+  ctx.rotate(deg * Math.PI / 180);
+  ctx.drawImage(src, -src.width / 2, -src.height / 2);
+  return c;
+}
+/* 아이폰 사진(4032×3024 등)은 너무 커서 그대로는 인식이 안 된다. 긴 변 1280px로 줄인다. */
+function fileToCanvas(file, maxSide){
+  return new Promise(function(resolve, reject){
+    var url = '';
+    try{ url = URL.createObjectURL(file); }catch(e){ return reject(e); }
+    var img = new Image();
+    var done = false;
+    function finish(fn, val){
+      if(done) return;
+      done = true;
+      try{ URL.revokeObjectURL(url); }catch(e){}
+      fn(val);
+    }
+    img.onload = function(){
+      try{
+        var w = img.naturalWidth || img.width || 0;
+        var h = img.naturalHeight || img.height || 0;
+        if(!w || !h) return finish(reject, new Error('사진 크기를 읽지 못했습니다.'));
+        var scale = Math.min(1, (maxSide || 1280) / Math.max(w, h));
+        var c = document.createElement('canvas');
+        c.width = Math.max(1, Math.round(w * scale));
+        c.height = Math.max(1, Math.round(h * scale));
+        var ctx = c.getContext('2d');
+        try{ ctx.imageSmoothingEnabled = true; ctx.imageSmoothingQuality = 'high'; }catch(e){}
+        ctx.drawImage(img, 0, 0, c.width, c.height);
+        finish(resolve, c);
+      }catch(e){ finish(reject, e); }
+    };
+    img.onerror = function(){ finish(reject, new Error('사진을 열지 못했습니다.')); };
+    img.src = url;
+  });
+}
+function quaggaDecodeCanvas(canvas){
+  return new Promise(function(resolve){
+    var src = '';
+    try{ src = canvas.toDataURL('image/png'); }catch(e){ return resolve(''); }
+    ensureQuagga().then(function(Q){
+      try{
+        Q.decodeSingle({
+          src: src,
+          numOfWorkers: 0,
+          locate: true,
+          inputStream: { size: 1280 },
+          decoder: { readers: SCAN_READERS.slice() }
+        }, function(result){
+          var out = '';
+          try{
+            if(result && result.codeResult && result.codeResult.code) out = normalizeIsbn(result.codeResult.code);
+          }catch(e){}
+          resolve(out || '');
+        });
+      }catch(e){ resolve(''); }
+    }).catch(function(){ resolve(''); });
+  });
+}
 async function decodeImageFile(file){
-  if(hasBarcodeDetector()){
+  var canvas = null;
+  try{ canvas = await fileToCanvas(file, 1600); }catch(e){}
+  if(canvas && hasBarcodeDetector()){
     try{
-      var bmp = await createImageBitmap(file);
       var det;
       try{ det = new BarcodeDetector({ formats: ['ean_13', 'ean_8', 'code_128', 'upc_a', 'upc_e'] }); }
       catch(e1){ det = new BarcodeDetector(); }
-      var codes = await det.detect(bmp);
-      if(codes && codes.length){
-        for(var i = 0; i < codes.length; i++){
-          var isbn = normalizeIsbn(codes[i].rawValue);
-          if(isbn) return isbn;
-        }
+      var codes = await det.detect(canvas);
+      for(var i = 0; i < (codes || []).length; i++){
+        var isbn = normalizeIsbn(codes[i].rawValue);
+        if(isbn) return isbn;
       }
     }catch(e){}
   }
+  /* iOS Safari 등: 줄인 사진을 Quagga2로 1D 디코딩 (세로로 찍은 사진까지 시도) */
+  if(canvas){
+    var angles = [0, 90, 270, 180];
+    for(var a = 0; a < angles.length; a++){
+      try{
+        var img = angles[a] ? rotateCanvas(canvas, angles[a]) : canvas;
+        var found = await quaggaDecodeCanvas(img);
+        if(found) return found;
+      }catch(e){}
+    }
+  }
+  /* 마지막 수단: html5-qrcode */
   try{
     var H5 = await ensureHtml5Qr();
     var tmp = document.createElement('div');
@@ -2551,6 +2752,50 @@ $('#searchField').onchange = function(e){ S.searchField = e.target.value; S.page
 $('#searchInput').oninput = function(e){ S.q = e.target.value; S.page = 1; renderList(); };
 $('#bulkBar').onclick = function(e){ if(e.target.id === 'btnBulkDelete') return; };
 
+/* 엄마가 보낸 링크(?db=...&room=...)로 열면 자동으로 가족 책나무에 연결 */
+function linkParams(){
+  var chunks = [];
+  try{ chunks.push(String(location.search || '').replace(/^\?/, '')); }catch(e){}
+  try{
+    var h = String(location.hash || '');
+    if(h.indexOf('?') >= 0) chunks.push(h.split('?')[1].replace(/^\?/, ''));
+  }catch(e){}
+  var out = null;
+  chunks.forEach(function(q){
+    if(!q || out) return;
+    var p = {};
+    q.split('&').forEach(function(pair){
+      if(!pair) return;
+      var i = pair.indexOf('=');
+      var k = (i < 0 ? pair : pair.slice(0, i));
+      var v = (i < 0 ? '' : pair.slice(i + 1).replace(/\+/g, ' '));
+      try{ k = decodeURIComponent(k); }catch(e){}
+      try{ v = decodeURIComponent(v); }catch(e){}
+      p[String(k).toLowerCase()] = v;
+    });
+    var db = p.db || p.url || p.firebase || '';
+    if(db) out = { db: db, room: p.room || p.code || p.roomcode || '' };
+  });
+  return out;
+}
+async function autoConnectFromLink(){
+  var lp = linkParams();
+  if(!lp) return false;
+  var want = normUrl(lp.db);
+  var wantRoom = roomKey(lp.room || C.room || '');
+  if(C.enabled && C.url === want && C.room === wantRoom) return false;
+  try{
+    setCloudStatus('connecting');
+    await connectCloud(lp.db, lp.room || C.room, C.device || deviceName());
+    renderAll();
+    toast('가족 책나무와 연결했어요.', 2600);
+    return true;
+  }catch(e){
+    setCloudStatus('error', friendlyErr(e));
+    toast('가족 책나무에 연결하지 못했어요 · ' + friendlyErr(e), 4000);
+    return false;
+  }
+}
 function boot(){
   loadLocal();
   if(!storageOk) $('#storageWarn').classList.add('on');
@@ -2561,6 +2806,7 @@ function boot(){
     syncNow(false);
     startRealtime();
   }
+  if(linkParams()) autoConnectFromLink();
   document.addEventListener('visibilitychange', function(){
     if(document.visibilityState === 'visible' && C.enabled) syncNow(false);
   });
@@ -2570,7 +2816,7 @@ function boot(){
 boot();
 
 /* 테스트/디버그용 (앱 동작에는 영향 없음) */
-window.__JNBT = { S: S, C: C, syncNow: syncNow, connectCloud: connectCloud, mergeRemote: mergeRemote, renderAll: renderAll, runSearch: runSearch, saveLocal: saveLocal, commitBook: commitBook, decodeImageFile: decodeImageFile, ensureHtml5Qr: ensureHtml5Qr };
+window.__JNBT = { S: S, C: C, syncNow: syncNow, connectCloud: connectCloud, mergeRemote: mergeRemote, renderAll: renderAll, runSearch: runSearch, saveLocal: saveLocal, commitBook: commitBook, decodeImageFile: decodeImageFile, ensureHtml5Qr: ensureHtml5Qr, ensureQuagga: ensureQuagga, linkParams: linkParams };
 
 
 })();
