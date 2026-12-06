@@ -1896,6 +1896,8 @@ async function aladinDetail(itemId){
   if(pm) info.pages = parseInt(pm[1], 10) || 0;
   var im = String(html).match(/ISBN\s*:?\s*<?[^0-9]{0,12}(\d{10,13})/);
   if(im) info.isbn = im[1];
+  var im13 = String(html).match(/ISBN\s*:?[^0-9]{0,12}(97[89]\d{10})/);
+  if(im13) info.isbn = im13[1];
   if(!info.isbn){
     var im2 = String(html).match(/"isbn"\s*:\s*"?(\d{10,13})/);
     if(im2) info.isbn = im2[1];
@@ -2001,12 +2003,11 @@ function rankResult(q, latin){
       var t = String(it.title || '').toLowerCase().replace(/\s+/g, ' ').trim();
       var au = String(it.author || '').toLowerCase();
       var s = 0;
-      if(t === qq) s -= 5;
+      if(!qq) return 0;
+      if(t === qq) s -= 6;
       else if(t.indexOf(qq) === 0) s -= 4;
-      else if(t.indexOf(qq) >= 0) s -= 3;
-      if(au.indexOf(qq) >= 0) s -= 2;
-      if(latin && it.source === 'Open Library') s -= 1;
-      if(!latin && it.source === '알라딘') s -= 1;
+      else if(t.indexOf(qq) >= 0) s -= 2;
+      else if(au.indexOf(qq) >= 0) s -= 3;   /* 제목에 없고 작가 이름에 있는 경우(작가 검색) */
       return s;
     };
     return score(a) - score(b);
