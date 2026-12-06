@@ -579,6 +579,8 @@ var KINDS = ['한글책', '영어책', '집듣'];
 /* 책 분야 — 등록 화면에는 나오지 않고, 검색해 고른 책의 분류를 자동으로 담아
    독서 통계에서만 쓴다. */
 var CATEGORIES = ['문학', '사회', '예술', '인문·철학', '역사', '과학·기술', '경제·경영', '어린이·청소년', '학습·언어', '기타'];
+/* 등록 폼이 열려 있는 동안 검색으로 고른 책의 분야를 들고 다니는 자리(화면에는 안 보인다). */
+var bookDraftCategory = '';
 function mapBookCategory(text){
   var p = String(text || '');
   if(!p) return '';
@@ -1617,7 +1619,7 @@ function openBookForm(id){
   var rating = b ? (b.rating || 0) : 0;
   /* 분야는 화면에 넣지 않는다. 책을 검색해 고르면 그 책의 분류에서 조용히 채워
      저장하고, 독서 통계에서만 쓴다. */
-  var draftCategory = b ? (b.category || '') : '';
+  bookDraftCategory = b ? (b.category || '') : '';
   var drawProg = function(){
     var t = Math.max(0, parseInt($('#bsPages').value, 10) || 0);
     var n = Math.max(0, parseInt($('#bsPageNow').value, 10) || 0);
@@ -1750,7 +1752,7 @@ function openBookForm(id){
       series: $('#bsSeries').value.trim(),
       author: $('#bsAuthor').value.trim(),
       publisher: $('#bsPublisher').value.trim(),
-      category: draftCategory,
+      category: bookDraftCategory,
       pages: total,
       status: statusVal,
       totalPages: total || (b ? (Number(b.totalPages) || 0) : 0),
@@ -2144,7 +2146,7 @@ async function runSearch(q, type){
     $('#bsSeries').value = it.series || '';
     $('#bsAuthor').value = it.author || '';
     $('#bsPublisher').value = it.publisher || '';
-    draftCategory = it.category || '';
+    bookDraftCategory = it.category || '';
     /* 전자책은 쪽수가 없을 수 있다. 앞서 고른 책의 값이 남지 않도록 지운다. */
     $('#bsPages').value = it.pages || '';
     $('#bsIsbn').value = it.isbn || '';
@@ -2167,7 +2169,7 @@ async function runSearch(q, type){
         var changed = false;
         if(d.pages && !$('#bsPages').value){ $('#bsPages').value = d.pages; changed = true; }
         if(d.isbn && !$('#bsIsbn').value){ $('#bsIsbn').value = d.isbn; changed = true; }
-        if(d.category && !draftCategory){ draftCategory = d.category; changed = true; }
+        if(d.category && !bookDraftCategory){ bookDraftCategory = d.category; changed = true; }
         if(d.cover_url && !S.coverDraft){
           S.coverDraft = d.cover_url;
           $('#bsCoverUrl').value = d.cover_url;
