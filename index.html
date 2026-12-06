@@ -1821,7 +1821,7 @@ function cleanText(node, max){
 
 /* ---- 알라딘: 제목·키워드·작가명·ISBN 모두 검색된다(국내도서·원서) ---- */
 var ALADIN_ITEM_URL = 'https://www.aladin.co.kr/shop/wproduct.aspx?ItemId=';
-function mapAladinBox(box){
+function mapAladinBox(box, target){
   var a = box.querySelector('a.bo3');
   if(!a) return null;
   var title = cleanText(a, 200);
@@ -1872,6 +1872,7 @@ function mapAladinBox(box){
     cover_url: cover,
     link: iid ? (ALADIN_ITEM_URL + iid) : '',
     item_id: iid,
+    foreign: String(target || 'Book') === 'Foreign',
     source: '알라딘'
   };
 }
@@ -1883,7 +1884,7 @@ async function searchAladin(q, target){
   var boxes = doc.querySelectorAll('div.ss_book_box');
   var out = [];
   Array.prototype.forEach.call(boxes, function(b){
-    var it = mapAladinBox(b);
+    var it = mapAladinBox(b, target);
     if(it) out.push(it);
   });
   return out;
@@ -2008,6 +2009,7 @@ function rankResult(q, latin){
       else if(t.indexOf(qq) === 0) s -= 4;
       else if(t.indexOf(qq) >= 0) s -= 2;
       else if(au.indexOf(qq) >= 0) s -= 3;   /* 제목에 없고 작가 이름에 있는 경우(작가 검색) */
+      if(latin && it.foreign) s -= 1;         /* 영어 제목이면 알라딘 외국도서(원서)를 조금 앞에 */
       return s;
     };
     return score(a) - score(b);
@@ -2119,7 +2121,8 @@ async function runSearch(q, type){
   $$('#bsResults .result').forEach(function(el){
     el.onclick = function(){ fill(list[+el.dataset.i]); };
   });
-  if(isbn && list.length === 1 && list[0].isbn){
+  if(isbn && list.length === 1){
+    if(!list[0].isbn) list[0].isbn = isbn;
     fill(list[0]);
   }
 }
