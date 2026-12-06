@@ -448,6 +448,25 @@ body{min-height:100vh;min-height:100dvh}
   #printArea .p-foot{margin-top:12px;font-size:9px;color:#8aa5a0}
 }
 
+/* ---- 읽고 있는 중 (쪽수 기록) ---- */
+.statusfilter{display:flex;gap:5px;flex-wrap:wrap;margin:0 0 8px}
+.statusfilter button{border:1.5px solid var(--line);background:#fff;border-radius:999px;padding:6px 11px;font-size:11.5px;font-weight:800;color:var(--ink2)}
+.statusfilter button.on{border-color:var(--teal);color:var(--teal-d);background:var(--teal-soft)}
+.statusfilter button i{font-style:normal;margin-left:4px;color:var(--ink3);font-weight:700}
+.prog-chip{border:1px solid var(--teal-soft2);background:var(--teal-soft);color:var(--teal-d);border-radius:8px;padding:3px 5px;font-size:11px;font-weight:800;white-space:nowrap}
+.rd-now{font-size:11px;font-weight:800;color:var(--teal-d);white-space:nowrap}
+.prog-line{margin:7px 0 0}
+.prog-bar{height:7px;border-radius:999px;background:#e8f2ef;overflow:hidden}
+.prog-bar i{display:block;height:100%;border-radius:999px;background:linear-gradient(90deg,#3fc1b0,#12a594);transition:width .3s}
+.prog-bar.big{height:12px}
+.prog-cap{font-size:11.5px;color:var(--ink2);font-weight:700;margin-top:5px}
+.prog-cap b{color:var(--teal-d);font-weight:900}
+.prog-big{margin:2px 0 14px}
+.prog-btn{color:var(--teal-d);border-color:var(--teal-soft2);background:var(--teal-soft)}
+.done-btn{color:#8a6420;border-color:#f1e3c8;background:#fdf7ea}
+.quick-add{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
+.quick-add button{border:1.5px dashed var(--line2);background:#fbfefd;color:var(--teal-d);border-radius:10px;padding:8px 11px;font-size:12px;font-weight:800}
+
 </style>
 </head>
 <body>
@@ -495,6 +514,7 @@ body{min-height:100vh;min-height:100dvh}
     <div class="hint">프로필 옆 <b>[등록+]</b>을 눌러 책을 등록하세요. <b>[횟수]</b>를 누르면 읽은 날짜가 보이고, <b>[평가]</b> 별을 누르면 점수가 바뀝니다. <button class="linkbtn" id="btnNoBarcode2">바코드 없는 책</button> · <button class="linkbtn" id="btnGuide2">이용안내</button></div>
     <div class="warn-strip" id="storageWarn">이 브라우저에서 자동 저장(로컬 저장소)이 막혀 있어요. 창을 닫으면 기록이 사라질 수 있으니 먼저 <b>백업(JSON)</b>을 받아 두세요. (Safari나 Chrome에서 파일을 다시 열면 대부분 해결됩니다.)</div>
     <div class="toolbar">
+      <div class="statusfilter" id="statusFilter"></div>
       <div class="sorts" id="sortBar"></div>
       <div class="tools">
         <select id="searchField">
@@ -567,6 +587,8 @@ var nowTs = function(){ return Date.now(); };
 var uid = function(p){ return (p || 'b') + nowTs().toString(36) + Math.random().toString(36).slice(2, 7); };
 var fmtDate = function(d){ return String(d || '').replace(/-/g, '.'); };
 var fmtTime = function(ts){ var d = new Date(ts || nowTs()); return pad2(d.getHours()) + ':' + pad2(d.getMinutes()); };
+var statusOf = function(b){ return (b && b.status === 'reading') ? 'reading' : 'done'; };
+var pagePct = function(b){ var t = Number(b && (b.totalPages || b.pages)) || 0; var n = Number(b && b.currentPage) || 0; if(!t) return 0; return Math.min(100, Math.max(0, Math.round(n / t * 100))); };
 var readCount = function(b){ return (b && b.reads && b.reads.length) || (b && b.count) || 1; };
 
 function toast(msg, ms){
@@ -586,7 +608,7 @@ function toast(msg, ms){
 /* ------------------------------------------------------------------ state */
 var S = {
   profiles: [], books: [], tomb: { profiles: {}, books: {} },
-  activeId: null, filter: '전체', sort: 'read_date', asc: false,
+  activeId: null, filter: '전체', statusFilter: '전체', sort: 'read_date', asc: false,
   q: '', searchField: 'all', page: 1, perPage: 15,
   selected: new Set(), coverDraft: '', editingId: null
 };
@@ -626,7 +648,13 @@ function normalizeBook(b){
   b.rating = Math.min(5, Math.max(0, Number(b.rating) || 0));
   b.cover_url = String(b.cover_url || '');
   b.link = String(b.link || '');
-  var reads = Array.isArray(b.reads) ? b.reads : (b.read_date ? [b.read_date] : []);
+  b.status = (b.status === 'reading') ? 'reading' : 'done';
+  b.totalPages = Math.max(0, Number(b.totalPages) || Number(b.pages) || 0);
+  b.currentPage = Math.max(0, Number(b.currentPage) || 0);
+  if(b.totalPages && b.currentPage > b.totalPages) b.currentPage = b.totalPages;
+  b.start_date = /^\d{4}-\d{2}-\d{2}$/.test(String(b.start_date || '')) ? String(b.start_date) : '';
+  b.pageLog = Array.isArray(b.pageLog) ? b.pageLog.filter(function(x){ return x && typeof x === 'object'; }).slice(-60) : [];
+  var reads = Array.isArray(b.reads) ? b.reads : ((b.status !== 'reading' && b.read_date) ? [b.read_date] : []);
   reads = reads.map(function(d){ return String(d || '').slice(0, 10); })
                .filter(function(d){ return /^\d{4}-\d{2}-\d{2}$/.test(d); })
                .sort();
@@ -634,6 +662,7 @@ function normalizeBook(b){
   if(!b.read_date || !/^\d{4}-\d{2}-\d{2}$/.test(b.read_date)) b.read_date = reads.length ? reads[reads.length-1] : todayStr();
   b.count = Math.max(1, Number(b.count) || reads.length || 1);
   if(reads.length) b.count = Math.max(reads.length, 1);
+  if(b.status === 'reading' && !b.start_date) b.start_date = b.read_date || todayStr();
   b.updated_at = Number(b.updated_at) || 0;
   b.created_at = b.created_at || new Date(b.updated_at || nowTs()).toISOString();
   b.deleted = !!b.deleted;
@@ -671,6 +700,7 @@ function loadLocal(){
       if(u.activeId && S.profiles.some(function(p){ return p.id === u.activeId; })) S.activeId = u.activeId;
       if(u.perPage) S.perPage = [15,30,50].indexOf(+u.perPage) >= 0 ? +u.perPage : 15;
       if(u.sort && SORTS.some(function(s){ return s[0] === u.sort; })) S.sort = u.sort;
+      if(u.statusFilter && ['전체', 'reading', 'done'].indexOf(u.statusFilter) >= 0) S.statusFilter = u.statusFilter;
       if(typeof u.asc === 'boolean') S.asc = u.asc;
     }catch(e){}
   }
@@ -694,7 +724,7 @@ function saveLocal(){
   if(!ok) $('#storageWarn').classList.add('on');
 }
 function saveUI(){
-  lsSet(LS_UI, JSON.stringify({ activeId: S.activeId, perPage: S.perPage, sort: S.sort, asc: S.asc }));
+  lsSet(LS_UI, JSON.stringify({ activeId: S.activeId, perPage: S.perPage, sort: S.sort, asc: S.asc, statusFilter: S.statusFilter }));
 }
 function saveCloud(){
   lsSet(LS_CLOUD, JSON.stringify({ url: C.url, room: C.room, device: C.device, enabled: C.enabled, lastSync: C.lastSync }));
@@ -1078,26 +1108,29 @@ function removeProfileLocal(id, sync){
 /* ------------------------------------------------------------------ stats */
 function statsOf(pid){
   var st = { '한글책': { n: 0, p: 0 }, '영어책': { n: 0, p: 0 }, '집듣': { n: 0, p: 0 } };
-  var tn = 0, tp = 0;
+  var tn = 0, tp = 0, rn = 0, rp = 0;
   S.books.forEach(function(b){
     if(pid && b.profile_id !== pid) return;
+    if(b.status === 'reading'){ rn += 1; rp += (b.currentPage || 0); return; }
     var k = st[b.kind] || (st[b.kind] = { n: 0, p: 0 });
     k.n += 1; k.p += (b.pages || 0);
     tn += 1; tp += (b.pages || 0);
   });
-  return { st: st, tn: tn, tp: tp };
+  return { st: st, tn: tn, tp: tp, rn: rn, rp: rp };
 }
 
 /* ------------------------------------------------------------------ render */
 function renderAll(){
   renderTabs();
   renderProfiles();
+  renderStatusFilter();
   renderSort();
   renderList();
 }
 function renderTabs(){
-  var st = statsOf(S.activeId);
-  var items = [['전체', st.tn], ['한글책', st.st['한글책'].n], ['영어책', st.st['영어책'].n], ['집듣', st.st['집듣'].n]];
+  var bs = baseBooks();
+  var cnt = function(k){ return bs.filter(function(b){ return b.kind === k; }).length; };
+  var items = [['전체', bs.length], ['한글책', cnt('한글책')], ['영어책', cnt('영어책')], ['집듣', cnt('집듣')]];
   var html = items.map(function(it){
     return '<button data-f="' + it[0] + '" class="' + (S.filter === it[0] ? 'on' : '') + '">' + it[0] + '</button>';
   }).join('');
@@ -1119,6 +1152,8 @@ function renderProfiles(){
       return '<div class="p-row"><span class="kind-tag k-' + tag + '">' + k.replace('책', '') + '</span>' +
         '<span><b>' + c.n + '</b>권 <span style="color:#9fb6b1">(' + NUM(c.p) + 'p)</span></span></div>';
     }).join('');
+    if(st.rn) rows += '<div class="p-row"><span class="kind-tag" style="background:#b08d5f">읽는중</span>' +
+      '<span><b>' + st.rn + '</b>권 <span style="color:#9fb6b1">(' + NUM(st.rp) + 'p)</span></span></div>';
     return '<div class="profile ' + (p.id === S.activeId ? 'on' : '') + '" data-pid="' + esc(p.id) + '">' +
       '<div class="p-head">' +
         '<span class="p-name"><span class="num">' + (i+1) + '/</span> ' + esc(p.emoji || '') + ' ' + esc(p.name) + '</span>' +
@@ -1139,7 +1174,8 @@ function renderProfiles(){
   });
   var p = S.profiles.filter(function(x){ return x.id === S.activeId; })[0];
   var st = statsOf(S.activeId);
-  $('#activeProfileName').textContent = (p ? p.name : '프로필') + ' · ' + st.tn + '권 · ' + NUM(st.tp) + '쪽';
+  $('#activeProfileName').textContent = (p ? p.name : '프로필') + ' · ' + st.tn + '권 · ' + NUM(st.tp) + '쪽' +
+    (st.rn ? ' · 📖 읽는 중 ' + st.rn + '권' : '');
   $('#myBookCount').textContent = st.tn + '권';
 }
 function renderSort(){
@@ -1163,6 +1199,8 @@ function baseBooks(){ return S.books.filter(function(b){ return b.profile_id ===
 function filteredBooks(){
   var arr = baseBooks();
   if(S.filter !== '전체') arr = arr.filter(function(b){ return b.kind === S.filter; });
+  if(S.statusFilter === 'reading') arr = arr.filter(function(b){ return b.status === 'reading'; });
+  else if(S.statusFilter === 'done') arr = arr.filter(function(b){ return b.status !== 'reading'; });
   var q = S.q.trim().toLowerCase();
   if(q){
     var f = S.searchField;
@@ -1172,6 +1210,27 @@ function filteredBooks(){
     });
   }
   return arr;
+}
+function renderStatusFilter(){
+  var el = $('#statusFilter');
+  if(!el) return;
+  var list = baseBooks();
+  var reading = list.filter(function(b){ return b.status === 'reading'; }).length;
+  var items = [['전체', list.length], ['reading', reading], ['done', list.length - reading]];
+  el.innerHTML = items.map(function(it){
+    var label = it[0] === 'reading' ? '📖 읽는 중' : (it[0] === 'done' ? '✅ 완독' : '전체');
+    return '<button data-stf="' + it[0] + '" class="' + (S.statusFilter === it[0] ? 'on' : '') + '">' + label + '<i>' + it[1] + '</i></button>';
+  }).join('');
+  $$('#statusFilter [data-stf]').forEach(function(b){
+    b.onclick = function(){
+      S.statusFilter = b.dataset.stf;
+      S.page = 1;
+      S.selected.clear();
+      saveUI();
+      renderStatusFilter();
+      renderList();
+    };
+  });
 }
 function visibleBooks(){
   var arr = filteredBooks();
@@ -1247,7 +1306,7 @@ function renderList(){
   $('#tableWrap').innerHTML = '<table><colgroup>' +
     '<col style="width:34px"><col style="width:38px"><col style="width:64px"><col>' +
     '<col style="width:120px"><col style="width:92px"><col style="width:90px"><col style="width:52px">' +
-    '<col style="width:88px"><col style="width:52px"><col style="width:82px"><col style="width:62px">' +
+    '<col style="width:88px"><col style="width:52px"><col style="width:82px"><col style="width:80px">' +
     '</colgroup><thead><tr>' +
       '<th class="c"><input type="checkbox" id="checkAll" ' + (allSel ? 'checked' : '') + '></th>' +
       '<th class="c">번호</th><th>구분</th><th>책제목</th><th>시리즈</th><th>작가</th><th>출판사</th>' +
@@ -1263,11 +1322,14 @@ function renderList(){
         '<td style="color:var(--ink2)">' + esc(b.series || '-') + '</td>' +
         '<td style="color:var(--ink2)">' + esc(b.author || '-') + '</td>' +
         '<td style="color:var(--ink2)">' + esc(b.publisher || '-') + '</td>' +
-        '<td class="c">' + (b.pages ? NUM(b.pages) : '-') + '</td>' +
-        '<td class="c" style="color:var(--ink2)">' + esc(fmtDate(b.read_date)) + '</td>' +
-        '<td class="c"><button class="chip-count" data-count="' + esc(b.id) + '">' + readCount(b) + '회</button></td>' +
+        '<td class="c">' + (b.status === 'reading'
+          ? '<button class="prog-chip" data-prog="' + esc(b.id) + '" title="쪽수 기록">' + NUM(b.currentPage) + '/' + NUM(b.totalPages || b.pages) + '</button>'
+          : (b.pages ? NUM(b.pages) : '-')) + '</td>' +
+        '<td class="c" style="color:var(--ink2)">' + (b.status === 'reading' ? '<span class="rd-now">📖 읽는 중</span>' : esc(fmtDate(b.read_date))) + '</td>' +
+        '<td class="c">' + (b.status === 'reading' ? '<span style="color:var(--ink3)">–</span>' : '<button class="chip-count" data-count="' + esc(b.id) + '">' + readCount(b) + '회</button>') + '</td>' +
         '<td class="c"><button class="stars" data-rate="' + esc(b.id) + '">' + starsHtml(b) + '</button></td>' +
         '<td class="c"><div class="row-actions">' +
+          (b.status === 'reading' ? '<button class="icon-btn" data-finish="' + esc(b.id) + '" title="완독">✅</button>' : '') +
           '<button class="icon-btn" data-edit="' + esc(b.id) + '" title="수정">✏️</button>' +
           '<button class="icon-btn del" data-del="' + esc(b.id) + '" title="삭제">🗑</button>' +
         '</div></td>' +
@@ -1284,11 +1346,20 @@ function renderList(){
         '</div>' +
         '<span class="badge k-' + esc(b.kind) + '" style="align-self:flex-start">' + esc(b.kind) + '</span>' +
       '</div>' +
+      (b.status === 'reading'
+        ? '<div class="prog-line"><div class="prog-bar"><i style="width:' + pagePct(b) + '%"></i></div>' +
+          '<div class="prog-cap">📖 읽는 중 · <b>' + NUM(b.currentPage) + '</b> / ' + NUM(b.totalPages || b.pages) + '쪽 (' + pagePct(b) + '%)</div></div>'
+        : '') +
       '<div class="card-foot">' +
-        '<span class="pill">' + (b.pages ? NUM(b.pages) + '쪽' : '쪽수 -') + '</span>' +
-        '<span class="pill">' + esc(fmtDate(b.read_date)) + '</span>' +
-        '<button class="chip-count" data-count="' + esc(b.id) + '">' + readCount(b) + '회</button>' +
-        '<button class="stars" data-rate="' + esc(b.id) + '">' + starsHtml(b) + '</button>' +
+        (b.status === 'reading'
+          ? '<span class="pill" style="color:var(--teal-d);font-weight:800">📖 ' + NUM(b.currentPage) + ' / ' + NUM(b.totalPages || b.pages) + '쪽</span>' +
+            '<span class="pill">시작 ' + esc(fmtDate(b.start_date || b.read_date)) + '</span>' +
+            '<button class="mini prog-btn" data-prog="' + esc(b.id) + '">✏️ 쪽수 기록</button>' +
+            '<button class="mini done-btn" data-finish="' + esc(b.id) + '">✅ 완독</button>'
+          : '<span class="pill">' + (b.pages ? NUM(b.pages) + '쪽' : '쪽수 -') + '</span>' +
+            '<span class="pill">' + esc(fmtDate(b.read_date)) + '</span>' +
+            '<button class="chip-count" data-count="' + esc(b.id) + '">' + readCount(b) + '회</button>' +
+            '<button class="stars" data-rate="' + esc(b.id) + '">' + starsHtml(b) + '</button>') +
         '<span class="sp"></span>' +
         '<button class="icon-btn" data-edit="' + esc(b.id) + '">✏️</button>' +
         '<button class="icon-btn del" data-del="' + esc(b.id) + '">🗑</button>' +
@@ -1321,6 +1392,8 @@ function bindRowEvents(){
   $$('[data-del]').forEach(function(b){ b.onclick = function(){ confirmDelete(b.dataset.del); }; });
   $$('[data-count]').forEach(function(b){ b.onclick = function(){ openReads(b.dataset.count); }; });
   $$('[data-rate]').forEach(function(b){ b.onclick = function(){ openRating(b.dataset.rate); }; });
+  $$('[data-prog]').forEach(function(b){ b.onclick = function(ev){ ev.stopPropagation(); openReading(b.dataset.prog); }; });
+  $$('[data-finish]').forEach(function(b){ b.onclick = function(ev){ ev.stopPropagation(); finishBook(b.dataset.finish); }; });
   $$('img[data-cover]').forEach(function(img){
     img.onclick = function(){ openCover(img.dataset.cover); };
     img.onerror = function(){
@@ -1464,6 +1537,7 @@ function openBookForm(id){
   var pid = b ? b.profile_id : S.activeId;
   var p = S.profiles.filter(function(x){ return x.id === pid; })[0] || S.profiles[0];
   S.coverDraft = b ? (b.cover_url || '') : '';
+  var status = b ? statusOf(b) : 'done';
 
   openSheet(sheetHead(b ? '책정보 수정' : '새 책 등록') +
     '<div style="display:flex;gap:8px;align-items:center;margin-bottom:12px;font-size:12px;color:var(--ink2);font-weight:700">' +
@@ -1488,13 +1562,19 @@ function openBookForm(id){
         KINDS.map(function(k){
           return '<button type="button" data-kind="' + k + '" class="' + ((b ? b.kind : '한글책') === k ? 'on' : '') + '">' + k + '</button>';
         }).join('') + '</div></div>' +
+      '<div class="field full"><label>읽기 상태</label><div class="seg" id="bsStatus">' +
+        '<button type="button" data-st="done" class="' + (status === 'done' ? 'on' : '') + '">✅ 완독</button>' +
+        '<button type="button" data-st="reading" class="' + (status === 'reading' ? 'on' : '') + '">📖 읽고 있는 중</button>' +
+      '</div><div class="status" id="bsStatusNote" style="margin-top:6px"></div></div>' +
       '<div class="field full"><label>책제목 *</label><input id="bsTitle" value="' + esc(b ? b.title : '') + '" placeholder="책 제목"></div>' +
       '<div class="field"><label>시리즈</label><input id="bsSeries" value="' + esc(b ? b.series : '') + '" placeholder="예: 사계절 아동문고 40"></div>' +
       '<div class="field"><label>작가</label><input id="bsAuthor" value="' + esc(b ? b.author : '') + '" placeholder="지은이"></div>' +
       '<div class="field"><label>출판사</label><input id="bsPublisher" value="' + esc(b ? b.publisher : '') + '" placeholder="출판사"></div>' +
-      '<div class="field"><label>쪽수</label><input id="bsPages" type="number" min="0" inputmode="numeric" value="' + (b && b.pages ? b.pages : '') + '" placeholder="0"></div>' +
-      '<div class="field"><label>읽은날짜</label><input id="bsDate" type="date" value="' + esc(b && b.read_date ? b.read_date : todayStr()) + '"></div>' +
-      '<div class="field"><label>횟수</label><input id="bsCount" type="number" min="1" inputmode="numeric" value="' + (b ? readCount(b) : 1) + '"></div>' +
+      '<div class="field" id="bsPagesField"><label id="bsPagesLabel">쪽수</label><input id="bsPages" type="number" min="0" inputmode="numeric" value="' + (b && b.pages ? b.pages : '') + '" placeholder="0"></div>' +
+      '<div class="field" id="bsPageNowField" style="display:none"><label>읽은 쪽수 (지금 몇 쪽까지)</label><input id="bsPageNow" type="number" min="0" inputmode="numeric" value="' + (b && b.currentPage ? b.currentPage : '') + '" placeholder="예: 20"></div>' +
+      '<div class="field" id="bsDateField"><label id="bsDateLabel">읽은날짜</label><input id="bsDate" type="date" value="' + esc(b && b.read_date ? b.read_date : todayStr()) + '"></div>' +
+      '<div class="field" id="bsCountField"><label>횟수</label><input id="bsCount" type="number" min="1" inputmode="numeric" value="' + (b ? readCount(b) : 1) + '"></div>' +
+      '<div class="field full" id="bsProgField" style="display:none"><label>진행률</label><div class="prog-bar"><i id="bsProgBar" style="width:0%"></i></div><div class="prog-cap" id="bsProgCap"></div></div>' +
       '<div class="field full"><label>평가</label><div class="rating-pick" id="bsRating">' +
         [1,2,3,4,5].map(function(i){
           return '<button type="button" data-r="' + i + '" class="' + (b && b.rating >= i ? 'on' : '') + '">★</button>';
@@ -1514,6 +1594,37 @@ function openBookForm(id){
 
   var kind = b ? b.kind : '한글책';
   var rating = b ? (b.rating || 0) : 0;
+  var drawProg = function(){
+    var t = Math.max(0, parseInt($('#bsPages').value, 10) || 0);
+    var n = Math.max(0, parseInt($('#bsPageNow').value, 10) || 0);
+    if(t && n > t) n = t;
+    var pct = t ? Math.min(100, Math.round(n / t * 100)) : 0;
+    var bar = $('#bsProgBar'); if(bar) bar.style.width = pct + '%';
+    var cap = $('#bsProgCap');
+    if(cap) cap.innerHTML = t ? ('<b>' + NUM(n) + '</b> / ' + NUM(t) + '쪽 · ' + pct + '%') : '총 페이지를 넣으면 진행률이 보여요.';
+  };
+  var applyStatusUI = function(){
+    var reading = status === 'reading';
+    $('#bsPagesLabel').textContent = reading ? '총 페이지 (전체 쪽수)' : '쪽수';
+    $('#bsDateLabel').textContent = reading ? '읽기 시작한 날' : '읽은날짜';
+    $('#bsPageNowField').style.display = reading ? '' : 'none';
+    $('#bsCountField').style.display = reading ? 'none' : '';
+    $('#bsProgField').style.display = reading ? '' : 'none';
+    $('#bsPages').placeholder = reading ? '예: 287' : '0';
+    var note = $('#bsStatusNote');
+    if(note) note.textContent = reading ? '읽은 쪽수를 넣고 등록하면 목록에서 계속 이어서 기록할 수 있어요.' : '';
+    drawProg();
+  };
+  $$('#bsStatus [data-st]').forEach(function(x){
+    x.onclick = function(){
+      status = x.dataset.st;
+      $$('#bsStatus [data-st]').forEach(function(y){ y.classList.toggle('on', y === x); });
+      applyStatusUI();
+    };
+  });
+  $('#bsPages').oninput = drawProg;
+  $('#bsPageNow').oninput = drawProg;
+  applyStatusUI();
 
   function drawCoverPreview(url, note){
     var box = $('#bsCover');
@@ -1573,14 +1684,38 @@ function openBookForm(id){
       $('#bsTitle').focus();
       return;
     }
+    var wasReading = !!(b && b.status === 'reading');
     var date = $('#bsDate').value || todayStr();
-    var count = Math.max(1, Math.min(999, parseInt($('#bsCount').value, 10) || 1));
-    var reads = b ? b.reads.slice() : [];
-    if(!reads.length) reads = [date];
-    while(reads.length < count) reads.push(date);
-    if(reads.length > count) reads = reads.slice(0, count);
-    if(reads.indexOf(date) < 0) reads[reads.length - 1] = date;
-    reads.sort();
+    var statusVal = status;
+    var total = Math.max(0, parseInt($('#bsPages').value, 10) || 0);
+    var nowPage = Math.max(0, parseInt($('#bsPageNow').value, 10) || 0);
+    if(total && nowPage > total) nowPage = total;
+    if(statusVal === 'reading' && total && nowPage >= total){ statusVal = 'done'; date = todayStr(); }
+    var startDate = b ? (b.start_date || '') : '';
+    if(statusVal === 'reading' && !startDate) startDate = date;
+    var pageLog = (b && Array.isArray(b.pageLog)) ? b.pageLog.slice() : [];
+    var reads = [];
+    var count = 1;
+    if(statusVal === 'reading'){
+      reads = b ? (b.reads || []).slice() : [];
+      count = Math.max(1, b ? (b.count || 1) : 1);
+      if(!b || nowPage !== (Number(b.currentPage) || 0)){
+        pageLog = pageLog.concat([{ d: todayStr(), p: nowPage }]).slice(-60);
+      }
+    }else if(wasReading){
+      reads = (b.reads || []).slice();
+      if(reads.indexOf(date) < 0) reads.push(date);
+      reads.sort();
+      count = Math.max(1, reads.length);
+    }else{
+      count = Math.max(1, Math.min(999, parseInt($('#bsCount').value, 10) || 1));
+      reads = b ? b.reads.slice() : [];
+      if(!reads.length) reads = [date];
+      while(reads.length < count) reads.push(date);
+      if(reads.length > count) reads = reads.slice(0, count);
+      if(reads.indexOf(date) < 0) reads[reads.length - 1] = date;
+      reads.sort();
+    }
 
     var cover = $('#bsCoverUrl').value.trim() || S.coverDraft || (b ? b.cover_url : '');
     var body = {
@@ -1591,10 +1726,15 @@ function openBookForm(id){
       series: $('#bsSeries').value.trim(),
       author: $('#bsAuthor').value.trim(),
       publisher: $('#bsPublisher').value.trim(),
-      pages: Math.max(0, parseInt($('#bsPages').value, 10) || 0),
+      pages: total,
+      status: statusVal,
+      totalPages: total || (b ? (Number(b.totalPages) || 0) : 0),
+      currentPage: statusVal === 'reading' ? nowPage : total,
+      start_date: startDate,
+      pageLog: pageLog,
       read_date: date,
       reads: reads,
-      count: reads.length,
+      count: count,
       rating: rating,
       isbn: $('#bsIsbn').value.replace(/[^0-9Xx]/g, ''),
       cover_url: cover,
@@ -1614,7 +1754,9 @@ function openBookForm(id){
     S.page = 1;
     closeSheet();
     renderAll();
-    toast(b ? '책정보를 저장했어요.' : '책을 등록했어요.');
+    if(b && wasReading && b.status === 'done') toast('완독으로 기록했어요 · ' + fmtDate(b.read_date) + ' · ' + readCount(b) + '회', 2600);
+    else if(!b) toast(statusVal === 'reading' ? '읽고 있는 중으로 등록했어요. 목록에서 쪽수를 계속 기록할 수 있어요.' : '책을 등록했어요.', 2800);
+    else toast('책정보를 저장했어요.');
   };
 }
 function setStatus(msg, err){
@@ -2421,6 +2563,120 @@ $('#scanPhoto').onchange = async function(){
 };
 
 /* ------------------------------------------------------------------ reads / rating / cover */
+/* ------------------------------------------------------------------ 읽고 있는 중 · 쪽수 기록 */
+function completeBook(b, quiet){
+  var d = todayStr();
+  var total = Math.max(0, Number(b.totalPages) || Number(b.pages) || 0);
+  b.status = 'done';
+  b.totalPages = total;
+  b.pages = total || b.pages || 0;
+  b.currentPage = total;
+  b.read_date = d;
+  var reads = (b.reads || []).slice();
+  if(reads.indexOf(d) < 0) reads.push(d);
+  reads.sort();
+  b.reads = reads;
+  b.count = Math.max(1, reads.length);
+  commitBook(b);
+  if(!quiet) toast('완독으로 기록했어요 · ' + fmtDate(d) + ' · ' + readCount(b) + '회', 2600);
+}
+async function finishBook(id){
+  var b = S.books.filter(function(x){ return x.id === id; })[0];
+  if(!b) return;
+  if(b.status !== 'reading'){ toast('이미 완독한 책이에요.'); return; }
+  var ok = await confirmDialog({
+    title: '다 읽었나요?',
+    message: '"' + b.title + '"을(를) 완독으로 기록하고 오늘 날짜를 남길까요?',
+    ok: '완독으로 기록', cancel: '조금 더 읽을게요', danger: false
+  });
+  if(!ok) return;
+  completeBook(b);
+  closeSheet();
+}
+function openReading(id){
+  var b = S.books.filter(function(x){ return x.id === id; })[0];
+  if(!b) return;
+  var total = Number(b.totalPages || b.pages) || 0;
+  var cur = Number(b.currentPage) || 0;
+  var log = (b.pageLog || []).slice().reverse().slice(0, 8);
+  openSheet(sheetHead('읽는 중 · 쪽수 기록') +
+    '<div style="display:flex;gap:9px;align-items:center;margin-bottom:12px">' +
+      (b.cover_url ? '<img src="' + esc(thumbUrl(b.cover_url)) + '" style="width:44px;height:60px;border-radius:6px;object-fit:cover">' :
+        '<div class="cover-ph" style="width:44px;height:60px;border-radius:6px;display:flex;align-items:center;justify-content:center;background:#eef5f3">📕</div>') +
+      '<div><div style="font-weight:800;font-size:13.5px">' + esc(b.title) + '</div>' +
+      '<div style="font-size:11.5px;color:var(--ink3)">' + esc(b.author || '') +
+        (b.start_date ? ' · ' + esc(fmtDate(b.start_date)) + ' 시작' : '') + '</div></div>' +
+    '</div>' +
+    '<div class="prog-big">' +
+      '<div class="prog-bar big"><i id="rdBar" style="width:' + pagePct(b) + '%"></i></div>' +
+      '<div class="prog-cap" id="rdCap"><b>' + NUM(cur) + '</b> / ' + (total ? NUM(total) : '?') + '쪽 · ' + pagePct(b) + '%</div>' +
+    '</div>' +
+    '<div class="form-grid">' +
+      '<div class="field"><label>총 페이지</label><input id="rdTotal" type="number" min="1" inputmode="numeric" value="' + (total || '') + '" placeholder="예: 287"></div>' +
+      '<div class="field"><label>지금 읽은 쪽수</label><input id="rdNow" type="number" min="0" inputmode="numeric" value="' + (cur || '') + '" placeholder="예: 50"></div>' +
+    '</div>' +
+    '<div class="quick-add" id="rdQuick">' +
+      '<button type="button" data-addp="10">+10쪽</button>' +
+      '<button type="button" data-addp="20">+20쪽</button>' +
+      '<button type="button" data-addp="50">+50쪽</button>' +
+      '<button type="button" data-addp="all">끝까지 읽었어요</button>' +
+    '</div>' +
+    (log.length ? '<div class="hr"></div><div class="section-label" style="margin:0 2px 6px">쪽수 기록</div>' +
+      '<div class="hist-list">' + log.map(function(x){
+        return '<div class="hist-item"><span class="n">' + esc(fmtDate(x.d)) + '</span>' +
+          '<span style="margin-left:auto;font-weight:800;color:var(--teal-d)">' + NUM(x.p) + '쪽</span></div>';
+      }).join('') + '</div>' : '') +
+    '<div class="btn-row"><button class="btn-sub" id="rdCancel">닫기</button><button class="btn-main" id="rdSave">쪽수 저장</button></div>' +
+    '<div class="hr"></div><button class="btn-sub" id="rdDone" style="width:100%;border-radius:12px;padding:12px;font-weight:800">✅ 다 읽었어요 · 완독으로 기록</button>');
+
+  var drawProg = function(){
+    var t = Math.max(0, parseInt($('#rdTotal').value, 10) || 0);
+    var n = Math.max(0, parseInt($('#rdNow').value, 10) || 0);
+    if(t && n > t) n = t;
+    var pct = t ? Math.min(100, Math.round(n / t * 100)) : 0;
+    $('#rdBar').style.width = pct + '%';
+    $('#rdCap').innerHTML = '<b>' + NUM(n) + '</b> / ' + (t ? NUM(t) : '?') + '쪽 · ' + pct + '%';
+  };
+  $('#rdTotal').oninput = drawProg;
+  $('#rdNow').oninput = drawProg;
+  $$('#rdQuick [data-addp]').forEach(function(btn){
+    btn.onclick = function(){
+      var t = Math.max(0, parseInt($('#rdTotal').value, 10) || 0);
+      if(btn.dataset.addp === 'all'){
+        $('#rdNow').value = t || $('#rdNow').value;
+      }else{
+        var n = (parseInt($('#rdNow').value, 10) || 0) + (parseInt(btn.dataset.addp, 10) || 0);
+        if(t) n = Math.min(t, n);
+        $('#rdNow').value = n;
+      }
+      drawProg();
+    };
+  });
+  $('#rdCancel').onclick = closeSheet;
+  $('#rdSave').onclick = function(){
+    var t = Math.max(0, parseInt($('#rdTotal').value, 10) || 0);
+    var n = Math.max(0, parseInt($('#rdNow').value, 10) || 0);
+    if(!t){ toast('총 페이지를 먼저 적어 주세요.'); $('#rdTotal').focus(); return; }
+    if(n > t) n = t;
+    b.totalPages = t;
+    b.pages = t;
+    b.currentPage = n;
+    if(!b.start_date) b.start_date = b.read_date || todayStr();
+    var last = (b.pageLog || []).length ? b.pageLog[b.pageLog.length - 1] : null;
+    if(!last || Number(last.p) !== n){
+      b.pageLog = (b.pageLog || []).concat([{ d: todayStr(), p: n }]).slice(-60);
+    }
+    if(n >= t){ completeBook(b); closeSheet(); return; }
+    commitBook(b);
+    closeSheet();
+    toast('쪽수를 기록했어요 · ' + n + ' / ' + t + '쪽 (' + Math.round(n / t * 100) + '%)');
+  };
+  $('#rdDone').onclick = function(){
+    completeBook(b);
+    closeSheet();
+  };
+}
+
 function openReads(id){
   var b = S.books.filter(function(x){ return x.id === id; })[0];
   if(!b) return;
@@ -2590,7 +2846,7 @@ $('#btnPickEdit').onclick = function(){
 /* ------------------------------------------------------------------ stats */
 var statScope = 'profile';
 function openStats(){
-  var years = Array.from(new Set(S.books.map(function(b){ return (b.read_date || '').slice(0, 4); }).filter(Boolean))).sort().reverse();
+  var years = Array.from(new Set(S.books.filter(function(b){ return b.status !== 'reading'; }).map(function(b){ return (b.read_date || '').slice(0, 4); }).filter(Boolean))).sort().reverse();
   var cur = String(new Date().getFullYear());
   if(years.indexOf(cur) < 0) years.unshift(cur);
   openSheet(sheetHead('년도 · 월별 독서 통계') +
@@ -2615,6 +2871,7 @@ function renderStats(year){
   var pid = statScope === 'profile' ? S.activeId : null;
   var books = S.books.filter(function(b){
     if(pid && b.profile_id !== pid) return false;
+    if(b.status === 'reading') return false;
     return (b.read_date || '').slice(0, 4) === year;
   });
   var months = [];
@@ -2667,10 +2924,10 @@ function statsNote(books){
 /* ------------------------------------------------------------------ export / print / backup */
 function csvText(){
   var rows = visibleBooks();
-  var head = ['번호','프로필','구분','책제목','시리즈','작가','출판사','쪽수','읽은날짜','횟수','평가','ISBN','표지URL'];
+  var head = ['번호','프로필','구분','책제목','시리즈','작가','출판사','쪽수','읽은날짜','횟수','평가','ISBN','표지URL','읽기상태','현재쪽수'];
   var pn = function(id){ var p = S.profiles.filter(function(x){ return x.id === id; })[0]; return p ? p.name : ''; };
   var body = rows.map(function(b, i){
-    return [i + 1, pn(b.profile_id), b.kind, b.title, b.series, b.author, b.publisher, b.pages, b.read_date, readCount(b), b.rating, b.isbn, b.cover_url]
+    return [i + 1, pn(b.profile_id), b.kind, b.title, b.series, b.author, b.publisher, b.pages, b.read_date, readCount(b), b.rating, b.isbn, b.cover_url, (b.status === 'reading' ? '읽는 중' : '완독'), (b.status === 'reading' ? (b.currentPage || 0) : '')]
       .map(function(v){ return '"' + String(v == null ? '' : v).replace(/"/g, '""') + '"'; }).join(',');
   });
   return '\ufeff' + [head.join(',')].concat(body).join('\r\n');
@@ -2697,7 +2954,8 @@ function printBooks(rows, title){
   var tr = rows.map(function(b, i){
     return '<tr><td>' + (i+1) + '</td><td>' + esc(b.kind) + '</td><td class="t">' + esc(b.title) + '</td><td>' + esc(b.series || '') + '</td>' +
       '<td>' + esc(b.author || '') + '</td><td>' + esc(b.publisher || '') + '</td><td class="r">' + (b.pages || '') + '</td>' +
-      '<td>' + esc(fmtDate(b.read_date)) + '</td><td class="r">' + readCount(b) + '</td><td>' + '★'.repeat(b.rating || 0) + '</td></tr>';
+      '<td>' + esc(fmtDate(b.read_date)) + '</td><td class="r">' + readCount(b) + '</td><td>' + '★'.repeat(b.rating || 0) + '</td>' +
+      '<td>' + (b.status === 'reading' ? ('읽는 중 ' + (b.currentPage || 0) + '/' + (b.totalPages || b.pages || 0)) : '완독') + '</td></tr>';
   }).join('');
   var html = '<h1><svg viewBox="5.1 2.4 54 54" xmlns="http://www.w3.org/2000/svg" width="15" height="15" aria-hidden="true" style="vertical-align:-2px"><defs><linearGradient id="btpT" x1="0" y1="0" x2=".85" y2="1"><stop offset="0" stop-color="#c09257"/><stop offset=".4" stop-color="#9c6a39"/><stop offset="1" stop-color="#68401f"/></linearGradient><linearGradient id="btpK" x1=".18" y1="0" x2=".92" y2="1"><stop offset="0" stop-color="#74cf5e"/><stop offset=".42" stop-color="#3aa34e"/><stop offset="1" stop-color="#146533"/></linearGradient></defs><path d="M28.4 33.4h7.2l.5 14.2c.1 2.6 1.5 5 3.7 6.5l1.6 1.1H22.6l1.6-1.1c2.2-1.5 3.6-3.9 3.7-6.5l.5-14.2z" fill="url(#btpT)"/><path d="M31.4 39.6c-2.8-1.3-5.3-3.5-7.3-6M32.6 35.2c2.3-1.2 4.7-3.2 6.5-5.6" stroke="#8a5a30" stroke-width="2.3" stroke-linecap="round" fill="none"/><circle cx="32" cy="26.2" r="16.2" fill="url(#btpK)"/><circle cx="20.8" cy="28.6" r="10.6" fill="url(#btpK)"/><circle cx="43.2" cy="28.6" r="10.6" fill="url(#btpK)"/><circle cx="32" cy="14.8" r="11.4" fill="url(#btpK)"/><circle cx="35.6" cy="12.4" r="8.4" fill="url(#btpK)"/><circle cx="25.8" cy="34.6" r="9.2" fill="url(#btpK)"/><circle cx="39" cy="34.2" r="9.4" fill="url(#btpK)"/><ellipse cx="22.4" cy="12.8" rx="8.2" ry="5.6" fill="#8ed864" transform="rotate(-16 22.4 12.8)"/><ellipse cx="33.6" cy="8.6" rx="6.6" ry="4.4" fill="#a5e072" transform="rotate(-8 33.6 8.6)"/><ellipse cx="40.8" cy="15.2" rx="4.4" ry="3.2" fill="#9adc6a" transform="rotate(18 40.8 15.2)"/><ellipse cx="26.2" cy="19.8" rx="5.4" ry="3.6" fill="#bce88a" opacity=".95" transform="rotate(-28 26.2 19.8)"/><circle cx="35.4" cy="23.4" r="2.6" fill="#cdef94"/><circle cx="30.2" cy="12.6" r="2.2" fill="#dcf4a6"/><ellipse cx="9.8" cy="30.2" rx="3.6" ry="2" fill="#2f9147" transform="rotate(-34 9.8 30.2)"/><ellipse cx="54.4" cy="25.8" rx="3.6" ry="2" fill="#2f9147" transform="rotate(30 54.4 25.8)"/><ellipse cx="48.2" cy="8.2" rx="3" ry="1.8" fill="#63c25c" transform="rotate(40 48.2 8.2)"/><ellipse cx="16.4" cy="37.8" rx="3" ry="1.7" fill="#237a3f" transform="rotate(-20 16.4 37.8)"/></svg> 지남매 책나무 — 읽은책 목록</h1>' +
     '<div class="p-sub">' + esc(title || (S.filter + ' 목록')) + ' · ' + new Date().toLocaleDateString('ko-KR') + ' 기준 · ' + rows.length + '권</div>' +
@@ -2707,7 +2965,7 @@ function printBooks(rows, title){
       '<div>집듣 <b>' + st.st['집듣'].n + '</b>권 ' + NUM(st.st['집듣'].p) + 'p</div>' +
       '<div>합계 <b>' + st.tn + '</b>권 ' + NUM(st.tp) + 'p</div>' +
     '</div>' +
-    '<table><thead><tr><th>#</th><th>구분</th><th>책제목</th><th>시리즈</th><th>작가</th><th>출판사</th><th>쪽수</th><th>읽은날짜</th><th>횟수</th><th>평가</th></tr></thead>' +
+    '<table><thead><tr><th>#</th><th>구분</th><th>책제목</th><th>시리즈</th><th>작가</th><th>출판사</th><th>쪽수</th><th>읽은날짜</th><th>횟수</th><th>평가</th><th>상태</th></tr></thead>' +
     '<tbody>' + tr + '</tbody></table>' +
     '<div class="p-foot">지남매 책나무 · ' + esc(C.room ? '클라우드 동기화 사용 중' : '이 기기에 저장') + '</div>';
   $('#printArea').innerHTML = html;
@@ -2962,6 +3220,7 @@ function openGuide(){
     '<div class="note">' +
       '<b>가족 프로필</b><br>프로필을 누르면 그 아이의 기록으로 바뀝니다. 이름 옆 <b>⚙</b>를 누르면 이름·아이콘을 바꾸거나 프로필을 추가·삭제할 수 있어요.' +
       '<div class="hr"></div><b>책 등록</b><br>[등록+] → 책 검색(제목·ISBN·바코드 카메라·바코드 사진) → 정보 확인 → [등록하기]. 표지는 인터넷 서점·Open Library에서 받아 저장됩니다.' +
+      '<div class="hr"></div><b>읽고 있는 중 · 쪽수 기록</b><br>책 등록에서 <b>📖 읽고 있는 중</b>을 고르면 <b>총 페이지</b>와 <b>지금 읽은 쪽수</b>를 적어 담을 수 있어요. 목록의 <b>50/287</b> 배지를 누르면 오늘 읽은 곳까지 쪽수를 저장하고(<b>+10 · +20 · +50쪽</b> 버튼으로 빠르게), <b>[✅ 완독]</b>을 누르면 완독으로 바뀌면서 오늘 날짜가 기록됩니다. 위쪽 <b>전체 · 📖 읽는 중 · ✅ 완독</b>으로 골라 볼 수 있어요.' +
       '<div class="hr"></div><b>횟수 · 평가</b><br>목록의 <b>N회</b>를 누르면 읽은 날짜 이력을 보고 회독을 추가·삭제할 수 있어요. <b>별점</b>을 누르면 점수가 바로 저장됩니다.' +
       '<div class="hr"></div><b>정렬 · 검색</b><br>구분·제목·시리즈·작가·출판사·쪽수·읽은날짜·횟수·평가로 정렬하고, 같은 버튼을 다시 누르면 오름/내림이 바뀝니다. 검색은 전체/제목/시리즈/작가/출판사로 찾을 수 있고 15·30·50개씩 볼 수 있어요.' +
       '<div class="hr"></div><b>통계 · 인쇄 · 내보내기</b><br>[년도·월별 독서 통계]에서 월별 권수·쪽수를 그래프로 보고, [전체인쇄/내보내기]로 인쇄·CSV·백업 파일을 만들 수 있습니다.' +
