@@ -1430,8 +1430,8 @@ function openBookForm(id){
     '<div style="display:flex;gap:8px;align-items:center;margin-bottom:12px;font-size:12px;color:var(--ink2);font-weight:700">' +
       '<span class="badge k-한글책" style="background:var(--teal)">' + esc(p ? p.name : '') + '</span> 프로필에 기록합니다' +
     '</div>' +
-    '<div class="field"><label>책 검색 (제목 · ISBN · 바코드)</label>' +
-      '<div class="search-box"><input id="bsQuery" placeholder="예: 마당을 나온 암탉 / 9788971968710">' +
+    '<div class="field"><label>책 검색 (제목·키워드·작가·ISBN·바코드)</label>' +
+      '<div class="search-box"><input id="bsQuery" placeholder="예: 마당을 나온 암탉 / 암탉 / 황선미 / 9788971968710">' +
         '<button id="bsSearch">검색</button></div>' +
       '<div class="barcode-row">' +
         '<button type="button" class="mini" id="bsScan" style="padding:8px 11px;border-style:dashed;background:#f6fdfb;color:var(--teal-d);font-size:12px">📷 카메라로 스캔</button>' +
@@ -1662,35 +1662,178 @@ function fetchJson(url, ms){
     return r.json();
   }).finally(function(){ clearTimeout(t); });
 }
+function fetchText(url, ms){
+  var ctrl = new AbortController();
+  var t = setTimeout(function(){ ctrl.abort(); }, ms || 9000);
+  return fetch(url, { signal: ctrl.signal, cache: 'no-store' }).then(function(r){
+    if(!r.ok){ var e = new Error('HTTP ' + r.status); e.status = r.status; throw e; }
+    return r.text();
+  }).finally(function(){ clearTimeout(t); });
+}
+
+/* 알라딘·예스24 같은 국내 서점은 다른 사이트(우리 책나무)에서 곧바로 자료를 가져가지 못하게
+   막아 두었다(브라우저의 CORS 보호). 그래서 무료이고 열쇠(키)가 필요 없는 '읽기 대행' 서버를
+   한 번 거쳐서 받아 온다. r.jina.ai 는 키 없이 쓸 수 있는 공개 대행 서버다. */
+var READ_HOST = 'https://r.jina.ai/';
+function readerFetch(target, fmt, ms){
+  var ctrl = new AbortController();
+  var t = setTimeout(function(){ ctrl.abort(); }, ms || 25000);
+  var opts = function(headers){
+    return { signal: ctrl.signal, cache: 'no-store', headers: headers || {} };
+  };
+  var heads = fmt ? { 'X-Return-Format': fmt } : {};
+  return fetch(READ_HOST + target, opts(heads)).then(function(r){
+    if(!r.ok){ var e = new Error('HTTP ' + r.status); e.status = r.status; throw e; }
+    return r.text();
+  }).catch(function(err){
+    if(err && err.status) throw err;
+    // 대행 서버가 헤더를 거부하는 경우 한 번만 헤더 없이 다시 시도한다.
+    return fetch(READ_HOST + target, opts({})).then(function(r){
+      if(!r.ok){ var e = new Error('HTTP ' + r.status); e.status = r.status; throw e; }
+      return r.text();
+    });
+  }).finally(function(){ clearTimeout(t); });
+}
 function pickIsbn(list){
   if(!Array.isArray(list)) return '';
   var isbn13 = list.filter(function(x){ return String(x).replace(/[^0-9Xx]/g, '').length === 13; })[0];
   var any = isbn13 || list[0];
   return String(any || '').replace(/[^0-9Xx]/g, '');
 }
-function mapGoogle(it){
-  var v = it.volumeInfo || {};
-  var ids = v.industryIdentifiers || [];
-  var isbn = '';
-  ids.forEach(function(x){
-    if(x.type === 'ISBN_13' && !isbn) isbn = x.identifier;
+function cleanText(node, max){
+  var s = node ? String(node.textContent || '') : '';
+  s = s.replace(/\u00a0/g, ' ').replace(/\s+/g, ' ').trim();
+  return s.slice(0, max || 300);
+}
+
+/* ---- 알라딘: 제목·키워드·작가명·ISBN 모두 검색된다(국내도서·원서) ---- */
+var ALADIN_ITEM_URL = 'https://www.aladin.co.kr/shop/wproduct.aspx?ItemId=';
+function mapAladinBox(box){
+  var a = box.querySelector('a.bo3');
+  if(!a) return null;
+  var title = cleanText(a, 200);
+  if(!title) return null;
+  var series = '';
+  var sm = box.querySelector('a[href*="wseriesitem"]');
+  if(sm) series = cleanText(sm, 120).replace(/\s*시리즈\s*$/, '');
+  var authors = [];
+  var links = box.querySelectorAll('a[href*="AuthorSearch"]');
+  Array.prototype.forEach.call(links, function(x){
+    var name = cleanText(x, 60);
+    if(!name) return;
+    var tail = '';
+    var n = x.nextSibling;
+    while(n && tail.length < 30){ tail += String(n.textContent || ''); n = n.nextSibling; }
+    var role = (tail.match(/\(([^)]{1,12})\)/) || [])[1] || '';
+    if(/그림|옮긴이|감수|편집|사진|장정/.test(role) && !/지은이|글|원저|원작/.test(role)) return;
+    if(authors.indexOf(name) < 0) authors.push(name);
   });
-  if(!isbn) ids.forEach(function(x){ if(x.type === 'ISBN_10' && !isbn) isbn = x.identifier; });
-  var cover = (v.imageLinks && (v.imageLinks.thumbnail || v.imageLinks.smallThumbnail)) || '';
-  cover = String(cover).replace(/^http:/i, 'https:').replace(/&edge=curl/g, '');
+  var publisher = '';
+  var pm = box.querySelector('a[href*="PublisherSearch"]');
+  if(pm) publisher = cleanText(pm, 80);
+  var pubdate = '';
+  var dm = cleanText(box, 2500).match(/(\d{4})년\s*(\d{1,2})월/);
+  if(dm) pubdate = dm[1] + '-' + ('0' + dm[2]).slice(-2);
+  var cover = '';
+  var im = box.querySelector('img[src*="/cover200/"]') || box.querySelector('img[src*="/cover500/"]') || box.querySelector('img[src*="/cover150/"]');
+  if(im){
+    cover = String(im.getAttribute('src') || '').replace(/\/cover(150|200|500)\//, '/cover500/');
+  }
+  if(!cover){
+    var im2 = box.querySelector('img[src*="image.aladin.co.kr/product/"]');
+    if(im2) cover = String(im2.getAttribute('src') || '');
+  }
+  var iid = box.getAttribute('itemId') || '';
+  if(!iid){
+    var m = String(box.innerHTML || '').match(/ItemId=(\d+)/);
+    if(m) iid = m[1];
+  }
   return {
-    title: v.title || '',
-    series: '',
-    author: (v.authors || []).join(', '),
-    publisher: v.publisher || '',
-    pages: v.pageCount || 0,
-    isbn: String(isbn || '').replace(/[^0-9Xx]/g, ''),
+    title: title,
+    series: series,
+    author: authors.join(', '),
+    publisher: publisher,
+    pubdate: pubdate,
+    pages: 0,
+    isbn: '',
     cover_url: cover,
-    pubdate: String(v.publishedDate || '').slice(0, 4),
-    link: v.infoLink || '',
-    source: 'Google Books'
+    link: iid ? (ALADIN_ITEM_URL + iid) : '',
+    item_id: iid,
+    source: '알라딘'
   };
 }
+async function searchAladin(q){
+  var url = 'https://www.aladin.co.kr/search/wsearchresult.aspx?SearchTarget=Book&ViewType=Detail&SearchWord=' + encodeURIComponent(q);
+  var html = await readerFetch(url, 'html', 30000);
+  if(!html || html.length < 400) return [];
+  var doc = new DOMParser().parseFromString(html, 'text/html');
+  var boxes = doc.querySelectorAll('div.ss_book_box');
+  var out = [];
+  Array.prototype.forEach.call(boxes, function(b){
+    var it = mapAladinBox(b);
+    if(it) out.push(it);
+  });
+  return out;
+}
+async function aladinDetail(itemId){
+  if(!itemId) return {};
+  var html = await readerFetch(ALADIN_ITEM_URL + itemId, 'html', 25000);
+  var info = {};
+  var pm = String(html).match(/(\d{1,4})\s*쪽/);
+  if(pm) info.pages = parseInt(pm[1], 10) || 0;
+  var im = String(html).match(/ISBN\s*:?\s*<?[^0-9]{0,12}(\d{10,13})/);
+  if(im) info.isbn = im[1];
+  if(!info.isbn){
+    var im2 = String(html).match(/"isbn"\s*:\s*"?(\d{10,13})/);
+    if(im2) info.isbn = im2[1];
+  }
+  var cm = String(html).match(/https:\/\/image\.aladin\.co\.kr\/product\/[^"'\s]*cover500[^"'\s]*/);
+  if(cm) info.cover_url = cm[0];
+  return info;
+}
+
+/* ---- 예스24: 알라딘이 응답하지 않을 때 쓰는 두 번째 국내 서점 ---- */
+async function searchYes24(q){
+  var url = 'https://www.yes24.com/Product/searchapi/bulletsearch/goods?query=' + encodeURIComponent(q);
+  var txt = await readerFetch(url, 'text', 20000);
+  txt = String(txt || '');
+  var s = txt.indexOf('{'), e = txt.lastIndexOf('}');
+  if(s < 0 || e <= s) return [];
+  var data;
+  try{ data = JSON.parse(txt.slice(s, e + 1)); }catch(err){ return []; }
+  var rows = data.lstSearchKeywordResult || [];
+  var out = [];
+  var ql = String(q || '').toLowerCase().replace(/\s+/g, '');
+  rows.forEach(function(row){
+    var g = row && row.GOODDS_INDEXES;
+    if(!g || !g.GOODS_NO) return;
+    var title = String(g.GOODS_NM || '').replace(/<[^>]+>/g, '').replace(/\s+/g, ' ').trim();
+    if(!title) return;
+    var auth = String(g.AUTH_INFO || '');
+    var first = String(auth.split('`')[0] || '').replace(/<[^>]+>/g, '');
+    first = first.replace(/(지은이|옮긴이|저|역|글|그림|편)\s*$/g, '').replace(/[,/]/g, ' ').replace(/\s+/g, ' ').trim();
+    if(!first) first = String(String(auth.split('`')[1] || '').split(',')[0] || '').trim();
+    var dm = String(g.ISS_DM || '');
+    out.push({
+      title: title,
+      series: '',
+      author: first,
+      publisher: String(g.COMPANY2 || ''),
+      pubdate: dm.length >= 6 ? (dm.slice(0, 4) + '-' + dm.slice(4, 6)) : '',
+      pages: 0,
+      isbn: '',
+      cover_url: 'https://image.yes24.com/goods/' + g.GOODS_NO + '/M',
+      link: 'https://www.yes24.com/Product/Goods/' + g.GOODS_NO,
+      item_id: '',
+      source: '예스24',
+      _rank: (title.toLowerCase().replace(/\s+/g, '').indexOf(ql) >= 0 || first.toLowerCase().replace(/\s+/g, '').indexOf(ql) >= 0) ? 0 : 1
+    });
+  });
+  var hit = out.filter(function(x){ return x._rank === 0; });
+  return hit.length ? hit : out;
+}
+
+/* ---- Open Library: 영어 원서·일부 한글책 ---- */
 function mapOpenLibDoc(d){
   return {
     title: d.title || '',
@@ -1702,6 +1845,7 @@ function mapOpenLibDoc(d){
     cover_url: d.cover_i ? ('https://covers.openlibrary.org/b/id/' + d.cover_i + '-L.jpg') : '',
     pubdate: d.first_publish_year ? String(d.first_publish_year) : '',
     link: d.key ? ('https://openlibrary.org' + d.key) : '',
+    item_id: '',
     source: 'Open Library'
   };
 }
@@ -1719,14 +1863,9 @@ function mapOpenLibBook(k, d){
     cover_url: String(cover).replace(/^http:/i, 'https:'),
     pubdate: String(d.publish_date || '').slice(-4),
     link: d.url || '',
+    item_id: '',
     source: 'Open Library'
   };
-}
-async function searchGoogle(q, isbn){
-  var url = 'https://www.googleapis.com/books/v1/volumes?q=' + encodeURIComponent(isbn ? ('isbn:' + isbn) : q) +
-    '&maxResults=20&printType=books';
-  var j = await fetchJson(url, 9000);
-  return (j.items || []).map(mapGoogle).filter(function(x){ return x.title; });
 }
 async function searchOpenLib(q, isbn){
   if(isbn){
@@ -1740,32 +1879,65 @@ async function searchOpenLib(q, isbn){
   var r = await fetchJson(s, 9000);
   return (r.docs || []).map(mapOpenLibDoc).filter(function(x){ return x.title; });
 }
+
+var __searchSeq = 0;
+function rankResult(q, latin){
+  var qq = String(q || '').toLowerCase().replace(/\s+/g, ' ').trim();
+  return function(a, b){
+    var score = function(it){
+      var t = String(it.title || '').toLowerCase().replace(/\s+/g, ' ').trim();
+      var au = String(it.author || '').toLowerCase();
+      var s = 0;
+      if(t === qq) s -= 5;
+      else if(t.indexOf(qq) === 0) s -= 4;
+      else if(t.indexOf(qq) >= 0) s -= 3;
+      if(au.indexOf(qq) >= 0) s -= 2;
+      if(latin && it.source === 'Open Library') s -= 1;
+      if(!latin && it.source === '알라딘') s -= 1;
+      return s;
+    };
+    return score(a) - score(b);
+  };
+}
 async function runSearch(q, type){
   q = String(q || '').trim();
   if(!q){ setStatus('검색어를 입력해 주세요.', true); return; }
   var box = $('#bsResults');
   if(!box) return;
   var cleaned = q.replace(/[^0-9Xx]/g, '');
-  var isbn = (type === 'isbn' || (cleaned.length >= 10 && cleaned.length <= 13 && /^[0-9Xx]+$/.test(cleaned))) ? cleaned : '';
-  setStatus(isbn ? ('ISBN ' + isbn + '로 책을 찾는 중…') : '책을 찾는 중… (Open Library · Google Books)');
+  var isbn = (type === 'isbn' || (cleaned.length >= 10 && cleaned.length <= 13 && /^[0-9Xx]+$/.test(cleaned) && /^[0-9Xx\-\s]+$/.test(q))) ? cleaned : '';
+  var seq = ++__searchSeq;
+  setStatus(isbn ? ('ISBN ' + isbn + '로 책을 찾는 중…') : '책을 찾는 중… (알라딘 · Open Library)');
   box.innerHTML = '';
   var found = [], failed = [];
 
   var jobs = [
-    searchOpenLib(q, isbn).then(function(r){ found = found.concat(r); }).catch(function(){ failed.push('Open Library'); }),
-    searchGoogle(q, isbn).then(function(r){ found = found.concat(r); }).catch(function(){ failed.push('Google Books'); })
+    searchAladin(isbn || q).then(function(r){ found = found.concat(r); }).catch(function(){ failed.push('알라딘'); }),
+    searchOpenLib(q, isbn).then(function(r){ found = found.concat(r); }).catch(function(){ failed.push('Open Library'); })
   ];
   await Promise.all(jobs);
+
+  if(!found.length){
+    // 알라딘·Open Library 모두 비었을 때만 두 번째 국내 서점을 확인한다.
+    try{
+      var ys = await searchYes24(isbn || q);
+      if(ys.length) found = found.concat(ys);
+      else failed.push('예스24');
+    }catch(e){ failed.push('예스24'); }
+  }
+  if(seq !== __searchSeq) return;
 
   var seen = {};
   var list = [];
   found.forEach(function(it){
+    if(!it || !it.title) return;
     var key = (it.isbn || (it.title + '|' + it.author)).toLowerCase().replace(/\s+/g, '');
     if(seen[key]) return;
     seen[key] = 1;
     list.push(it);
   });
-  list = list.slice(0, 30);
+  var latin = (q.match(/[A-Za-z]/g) || []).length > (q.match(/[가-힣]/g) || []).length;
+  list = list.sort(rankResult(q, latin)).slice(0, 30);
 
   if(!list.length){
     setStatus(failed.length >= 2
@@ -1792,16 +1964,33 @@ async function runSearch(q, type){
     if(it.isbn) $('#bsIsbn').value = it.isbn;
     S.coverDraft = it.cover_url || '';
     $('#bsCoverUrl').value = it.cover_url || '';
-    var box = $('#bsCover');
-    if(box){
-      box.innerHTML = it.cover_url
+    var cbox = $('#bsCover');
+    if(cbox){
+      cbox.innerHTML = it.cover_url
         ? '<img src="' + esc(thumbUrl(it.cover_url)) + '" style="width:46px;height:62px;border-radius:6px;object-fit:cover">' +
           '<div style="font-size:11.5px;color:var(--teal-d);line-height:1.5;font-weight:700">표지를 함께 저장합니다.<br>' +
           '<span style="color:var(--ink3);font-weight:600">' + esc(it.source || '') + '에서 가져옴</span></div>'
         : '<div class="cover-ph" style="width:46px;height:62px;border-radius:6px;display:flex;align-items:center;justify-content:center;background:#eef5f3">📕</div>' +
           '<div style="font-size:11.5px;color:var(--ink3);line-height:1.5">표지 없이 저장됩니다.</div>';
     }
-    setStatus('책 정보를 채웠어요. 확인하고 저장해 주세요.');
+    setStatus(it.pages ? '책 정보를 채웠어요. 확인하고 저장해 주세요.' : '책 정보를 채웠어요. 쪽수를 확인하는 중…');
+    if(it.item_id && (!it.pages || !it.isbn)){
+      aladinDetail(it.item_id).then(function(d){
+        if(seq !== __searchSeq) return;
+        var changed = false;
+        if(d.pages && !$('#bsPages').value){ $('#bsPages').value = d.pages; changed = true; }
+        if(d.isbn && !$('#bsIsbn').value){ $('#bsIsbn').value = d.isbn; changed = true; }
+        if(d.cover_url && !S.coverDraft){
+          S.coverDraft = d.cover_url;
+          $('#bsCoverUrl').value = d.cover_url;
+          changed = true;
+        }
+        setStatus(changed ? '책 정보를 채웠어요. 쪽수까지 확인했어요.' : '책 정보를 채웠어요. 확인하고 저장해 주세요.');
+      }).catch(function(){
+        if(seq !== __searchSeq) return;
+        setStatus('책 정보를 채웠어요. 쪽수는 책을 보며 확인해 주세요.');
+      });
+    }
   };
   $$('#bsResults .result').forEach(function(el){
     el.onclick = function(){ fill(list[+el.dataset.i]); };
@@ -2863,7 +3052,7 @@ function fallbackCopy(txt){
 function openNoBarcodeGuide(){
   openSheet(sheetHead('바코드 없는 책은 어떻게?') +
     '<div class="note">' +
-      '<b>1. 제목으로 검색</b> — 새 책 등록 화면의 <b>책 검색</b>에 제목을 넣고 [검색]을 누르면 Open Library·Google Books에서 찾아 작가·출판사·쪽수·표지까지 채워 줍니다.<ol style="margin:4px 0 0;padding-left:18px"><li>검색 결과에서 맞는 책을 탭</li><li>쪽수나 읽은 날짜만 확인하고 [등록하기]</li></ol>' +
+      '<b>1. 제목·키워드·작가로 검색</b> — 새 책 등록 화면의 <b>책 검색</b>에 제목을 넣고 [검색]을 누르면 알라딘을 비롯한 인터넷 서점과 Open Library에서 찾아 작가·출판사·쪽수·표지까지 채워 줍니다.<ol style="margin:4px 0 0;padding-left:18px"><li>검색 결과에서 맞는 책을 탭</li><li>쪽수나 읽은 날짜만 확인하고 [등록하기]</li></ol>' +
       '<b style="display:block;margin-top:10px">2. ISBN 직접 입력</b>책 뒤표지의 <b>ISBN 13자리</b>를 ISBN 칸에 넣고 [조회]를 누르면 바로 찾습니다.' +
       '<b style="display:block;margin-top:10px">3. 바코드 사진</b>[📸 바코드 사진] 또는 [🖼 앨범에서]를 눌러 책 뒤표지를 찍거나 고르면 사진에서 ISBN을 읽어 자동으로 검색합니다. (카메라가 안 되면 [📷 카메라로 스캔] 대신 이 방법을 쓰세요.)' +
       '<b style="display:block;margin-top:10px">4. 그냥 직접 입력</b>검색에 없으면 제목·작가·쪽수를 손으로 적고 등록해도 됩니다. 표지는 비워 두면 기본 책 아이콘이 나오고, 나중에 <b>표지 이미지 URL</b>로 넣을 수 있어요.' +
@@ -2876,7 +3065,7 @@ function openGuide(){
   openSheet(sheetHead('지남매 책나무 · 아이들용 사용법') +
     '<div class="note">' +
       '<b>내 프로필</b><br>왼쪽에서 내 이름을 누르면 내 기록으로 바뀝니다. 프로필 이름은 엄마가 정해요.' +
-      '<div class="hr"></div><b>책 등록</b><br>[등록+] → 책 검색(제목·ISBN·바코드 카메라·바코드 사진) → 정보 확인 → [등록하기]. 표지는 인터넷 서점·Open Library에서 받아 저장됩니다.' +
+      '<div class="hr"></div><b>책 등록</b><br>[등록+] → 책 검색(제목·키워드·작가·ISBN·바코드 카메라·바코드 사진) → 정보 확인 → [등록하기]. 표지는 인터넷 서점·Open Library에서 받아 저장됩니다.' +
       '<div class="hr"></div><b>읽고 있는 중 · 쪽수 기록</b><br>책 등록에서 <b>📖 읽고 있는 중</b>을 고르면 <b>총 페이지</b>와 <b>지금 읽은 쪽수</b>를 적어 담을 수 있어요. 목록의 <b>50/287</b> 배지를 누르면 오늘 읽은 곳까지 쪽수를 저장하고(<b>+10 · +20 · +50쪽</b> 버튼으로 빠르게), <b>[✅ 완독]</b>을 누르면 완독으로 바뀌면서 오늘 날짜가 기록됩니다. 위쪽 <b>전체 · 📖 읽는 중 · ✅ 완독</b>으로 골라 볼 수 있어요.' +
       '<div class="hr"></div><b>횟수 · 평가</b><br>목록의 <b>N회</b>를 누르면 읽은 날짜 이력을 보고 회독을 추가·삭제할 수 있어요. <b>별점</b>을 누르면 점수가 바로 저장됩니다.' +
       '<div class="hr"></div><b>정렬 · 검색</b><br>구분·제목·시리즈·작가·출판사·쪽수·읽은날짜·횟수·평가로 정렬하고, 같은 버튼을 다시 누르면 오름/내림이 바뀝니다. 검색은 전체/제목/시리즈/작가/출판사로 찾을 수 있고 15·30·50개씩 볼 수 있어요.' +
