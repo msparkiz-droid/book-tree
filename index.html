@@ -2066,9 +2066,9 @@ async function runSearch(q, type){
   list = list.sort(rankResult(q, latin)).slice(0, 30);
 
   if(!list.length){
-    setStatus(failed.length >= 2
-      ? '도서 검색 서버가 잠시 응답하지 않아요. ISBN을 직접 입력하거나 책 정보를 직접 적어 주세요.'
-      : '검색 결과가 없어요. 제목·작가·쪽수를 직접 입력해도 됩니다.', true);
+    setStatus(failed.indexOf('알라딘') >= 0
+      ? '도서 검색 서버가 잠시 응답하지 않아요. 잠시 뒤 다시 검색하거나 ISBN·책 정보를 직접 입력해 주세요.'
+      : '검색 결과가 없어요. 다른 낱말로 찾아보거나 제목·작가·쪽수를 직접 입력해도 됩니다.', true);
     return;
   }
   setStatus(list.length + '권을 찾았어요. 맞는 책을 눌러 주세요.' + (failed.length && list.length < 3 ? ' (' + failed.join(', ') + ' 응답 없음)' : ''));
