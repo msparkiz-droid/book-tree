@@ -1875,8 +1875,8 @@ function mapAladinBox(box){
     source: '알라딘'
   };
 }
-async function searchAladin(q){
-  var url = 'https://www.aladin.co.kr/search/wsearchresult.aspx?SearchTarget=Book&ViewType=Detail&SearchWord=' + encodeURIComponent(q);
+async function searchAladin(q, target){
+  var url = 'https://www.aladin.co.kr/search/wsearchresult.aspx?SearchTarget=' + (target || 'Book') + '&ViewType=Detail&SearchWord=' + encodeURIComponent(q);
   var html = await readerFetch(url, 'html', 30000);
   if(!html || html.length < 400) return [];
   var doc = new DOMParser().parseFromString(html, 'text/html');
@@ -2024,18 +2024,28 @@ async function runSearch(q, type){
   box.innerHTML = '';
   var found = [], failed = [];
 
+  var koreanOnly = (q.match(/[가-힣]/g) || []).length >= (q.match(/[A-Za-z]/g) || []).length;
   var jobs = [
-    searchAladin(isbn || q).then(function(r){ found = found.concat(r); }).catch(function(){ failed.push('알라딘'); }),
-    searchOpenLib(q, isbn).then(function(r){ found = found.concat(r); }).catch(function(){ failed.push('Open Library'); })
+    searchAladin(isbn || q, 'Book').then(function(r){ found = found.concat(r); }).catch(function(){ failed.push('알라딘'); })
   ];
+  if(!koreanOnly){
+    // 영어 제목은 알라딘 '외국도서'와 Open Library까지 함께 본다.
+    jobs.push(searchAladin(q, 'Foreign').then(function(r){ found = found.concat(r); }).catch(function(){ failed.push('알라딘 외국도서'); }));
+    jobs.push(searchOpenLib(q, isbn).then(function(r){ found = found.concat(r); }).catch(function(){ failed.push('Open Library'); }));
+  }
   await Promise.all(jobs);
 
   if(!found.length){
-    // 알라딘·Open Library 모두 비었을 때만 두 번째 국내 서점을 확인한다.
+    // 알라딘이 비었을 때만 Open Library와 두 번째 국내 서점(예스24)을 확인한다.
+    try{
+      var ol = await searchOpenLib(q, isbn);
+      if(ol.length) found = found.concat(ol); else failed.push('Open Library');
+    }catch(e){ failed.push('Open Library'); }
+  }
+  if(!found.length){
     try{
       var ys = await searchYes24(isbn || q);
-      if(ys.length) found = found.concat(ys);
-      else failed.push('예스24');
+      if(ys.length) found = found.concat(ys); else failed.push('예스24');
     }catch(e){ failed.push('예스24'); }
   }
   if(seq !== __searchSeq) return;
@@ -2058,7 +2068,7 @@ async function runSearch(q, type){
       : '검색 결과가 없어요. 제목·작가·쪽수를 직접 입력해도 됩니다.', true);
     return;
   }
-  setStatus(list.length + '권을 찾았어요. 맞는 책을 눌러 주세요.' + (failed.length ? ' (' + failed.join(', ') + ' 응답 없음)' : ''));
+  setStatus(list.length + '권을 찾았어요. 맞는 책을 눌러 주세요.' + (failed.length && list.length < 3 ? ' (' + failed.join(', ') + ' 응답 없음)' : ''));
   box.innerHTML = '<div class="results">' + list.map(function(it, i){
     return '<div class="result" data-i="' + i + '">' +
       (it.cover_url ? '<img src="' + esc(thumbUrl(it.cover_url)) + '" alt="" loading="lazy" onerror="this.style.display=\'none\'">' : '<div class="cover-ph">📕</div>') +
