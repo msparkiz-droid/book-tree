@@ -568,6 +568,28 @@ var esc = function(s){ return String(s == null ? '' : s).replace(/[&<>"']/g, fun
   return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];
 }); };
 var KINDS = ['한글책', '영어책', '집듣'];
+/* 책 분야 — 등록 화면에는 나오지 않고, 검색해 고른 책의 분류를 자동으로 담아
+   독서 통계에서만 쓴다. */
+var CATEGORIES = ['문학', '사회', '예술', '인문·철학', '역사', '과학·기술', '경제·경영', '어린이·청소년', '학습·언어', '기타'];
+function mapBookCategory(text){
+  var p = String(text || '');
+  if(!p) return '';
+  var rules = [
+    ['어린이·청소년', /어린이|유아|청소년|아동|그림책|동화|전집|juvenile|young adult|children|picture book|fairy tale/i],
+    ['학습·언어', /외국어|국어와|참고서|수험|자격증|사전|어학|ELT|교재|학습|language|grammar|vocabulary|dictionary|study aids|reader/i],
+    ['인문·철학', /인문|철학|종교|역학|고전|신화|philosophy|religion|classic|ethic|psycholog/i],
+    ['경제·경영', /경제|경영|재테크|투자|주식|마케팅|회계|business|economic|finance|management|marketing|accounting|invest/i],
+    ['문학', /소설|시\/|희곡|에세이|장르소설|판타지|무협|만화|라이트노벨|문학|fiction|novel|literature|poetry|drama|essay|comic|manga/i],
+    ['예술', /예술|대중문화|음악|미술|디자인|사진|건축|공예|영화|드라마|\bart\b|music|photograph|design|architect|film|cinema|performing/i],
+    ['역사', /역사|한국사|세계사|민속|고고|history|historical|biography|archaeolog/i],
+    ['과학·기술', /과학|공학|기술|컴퓨터|모바일|의학|환경|물리|화학|생물|천문|농림|수산|science|technolog|engineering|computer|mathematic|medicine|medical|physics|chemistr|biolog|nature|astronom/i],
+    ['사회', /사회|정치|법|행정|교육|언론|미디어|여성|가족|복지|social|sociolog|politic|\blaw\b|education|media|family|welfare|anthropolog/i]
+  ];
+  for(var i = 0; i < rules.length; i++){
+    if(rules[i][1].test(p)) return rules[i][0];
+  }
+  return '';
+}
 var SORTS = [['kind','구분순'],['title','책제목순'],['series','시리즈순'],['author','작가순'],['publisher','출판사순'],
              ['pages','쪽수순'],['read_date','읽은날짜순'],['count','횟수순'],['rating','평가순']];
 var NUM = function(n){ return (Number(n) || 0).toLocaleString('ko-KR'); };
@@ -633,6 +655,7 @@ function normalizeBook(b){
   b.series = String(b.series || '');
   b.author = String(b.author || '');
   b.publisher = String(b.publisher || '');
+  b.category = CATEGORIES.indexOf(String(b.category || '')) >= 0 ? String(b.category) : '';
   b.isbn = String(b.isbn || '').replace(/[^0-9Xx]/g, '');
   b.pages = Math.max(0, Number(b.pages) || 0);
   b.rating = Math.min(5, Math.max(0, Number(b.rating) || 0));
@@ -1480,6 +1503,9 @@ function openBookForm(id){
 
   var kind = b ? b.kind : '한글책';
   var rating = b ? (b.rating || 0) : 0;
+  /* 분야는 화면에 넣지 않는다. 책을 검색해 고르면 그 책의 분류에서 조용히 채워
+     저장하고, 독서 통계에서만 쓴다. */
+  var draftCategory = b ? (b.category || '') : '';
   var drawProg = function(){
     var t = Math.max(0, parseInt($('#bsPages').value, 10) || 0);
     var n = Math.max(0, parseInt($('#bsPageNow').value, 10) || 0);
@@ -1612,6 +1638,7 @@ function openBookForm(id){
       series: $('#bsSeries').value.trim(),
       author: $('#bsAuthor').value.trim(),
       publisher: $('#bsPublisher').value.trim(),
+      category: draftCategory,
       pages: total,
       status: statusVal,
       totalPages: total || (b ? (Number(b.totalPages) || 0) : 0),
@@ -1764,7 +1791,7 @@ function mapAladinBox(box, target){
     link: iid ? (ALADIN_ITEM_URL + iid) : '',
     item_id: iid,
     foreign: String(target || 'Book') === 'Foreign' || cat === '외국도서',
-    category: cat,
+    category_label: cat,
     ebook: isEbook,
     audiobook: isAudio,
     source: '알라딘'
@@ -1805,6 +1832,12 @@ async function aladinDetail(itemId){
   }
   var cm = String(html).match(/https:\/\/image\.aladin\.co\.kr\/product\/[^"'\s]*cover500[^"'\s]*/);
   if(cm) info.cover_url = cm[0];
+  /* 분야 경로(예: 국내도서 > 소설/시/희곡 > 한국소설)를 읽어 분야로 옮긴다. */
+  var um = String(html).match(/id=["']ulCategory["'][\s\S]{0,6000}?<\/ul>/i);
+  if(um){
+    var catPath = um[0].replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim();
+    if(catPath){ info.category_path = catPath; info.category = mapBookCategory(catPath); }
+  }
   return info;
 }
 
@@ -1851,8 +1884,11 @@ async function searchYes24(q){
 
 /* ---- Open Library: 영어 원서·일부 한글책 ---- */
 function mapOpenLibDoc(d){
+  var subjects = Array.isArray(d.subject) ? d.subject.join(' · ') : String(d.subject || '');
+  var cat = mapBookCategory(subjects);
   return {
     title: d.title || '',
+    category: cat,
     series: Array.isArray(d.series) ? (d.series[0] || '') : (d.series || ''),
     author: (d.author_name || []).slice(0, 3).join(', '),
     publisher: (d.publisher || [])[0] || '',
@@ -1869,8 +1905,10 @@ function mapOpenLibBook(k, d){
   var cover = (d.cover && (d.cover.large || d.cover.medium || d.cover.small)) || '';
   var ids = d.identifiers || {};
   var isbn = pickIsbn((ids.isbn_13 || []).concat(ids.isbn_10 || []));
+  var cat = mapBookCategory((d.subjects || []).map(function(s){ return s && s.name; }).join(' · '));
   return {
     title: d.title || '',
+    category: cat,
     series: (d.series || [])[0] || '',
     author: (d.authors || []).map(function(a){ return a.name; }).join(', '),
     publisher: (d.publishers || []).map(function(p){ return p.name; }).join(', '),
@@ -1891,7 +1929,7 @@ async function searchOpenLib(q, isbn){
     return j && j[key] ? [mapOpenLibBook(key, j[key])] : [];
   }
   var s = 'https://openlibrary.org/search.json?q=' + encodeURIComponent(q) +
-    '&limit=20&fields=title,author_name,publisher,first_publish_year,number_of_pages_median,cover_i,isbn,series,key';
+    '&limit=20&fields=title,author_name,publisher,first_publish_year,number_of_pages_median,cover_i,isbn,series,key,subject';
   var r = await fetchJson(s, 9000);
   return (r.docs || []).map(mapOpenLibDoc).filter(function(x){ return x.title; });
 }
@@ -1994,6 +2032,7 @@ async function runSearch(q, type){
     $('#bsSeries').value = it.series || '';
     $('#bsAuthor').value = it.author || '';
     $('#bsPublisher').value = it.publisher || '';
+    draftCategory = it.category || '';
     /* 전자책은 쪽수가 없을 수 있다. 앞서 고른 책의 값이 남지 않도록 지운다. */
     $('#bsPages').value = it.pages || '';
     $('#bsIsbn').value = it.isbn || '';
@@ -2010,12 +2049,13 @@ async function runSearch(q, type){
     }
     setStatus(it.pages ? '책 정보를 채웠어요. 확인하고 저장해 주세요.'
       : (it.ebook ? '전자책 정보를 채웠어요. 쪽수가 없으면 비워 두어도 저장됩니다.' : '책 정보를 채웠어요. 쪽수를 확인하는 중…'));
-    if(it.item_id && (!it.pages || !it.isbn)){
+    if(it.item_id && (!it.pages || !it.isbn || !it.category)){
       aladinDetail(it.item_id).then(function(d){
         if(seq !== __searchSeq) return;
         var changed = false;
         if(d.pages && !$('#bsPages').value){ $('#bsPages').value = d.pages; changed = true; }
         if(d.isbn && !$('#bsIsbn').value){ $('#bsIsbn').value = d.isbn; changed = true; }
+        if(d.category && !draftCategory){ draftCategory = d.category; changed = true; }
         if(d.cover_url && !S.coverDraft){
           S.coverDraft = d.cover_url;
           $('#bsCoverUrl').value = d.cover_url;
@@ -2939,6 +2979,28 @@ function renderStats(year){
   var active = months.filter(function(m){ return m.n > 0; }).length;
   var profileName = statScope === 'all' ? '온 가족' : ((S.profiles.filter(function(p){ return p.id === S.activeId; })[0] || {}).name || '');
 
+  /* 분야별 독서 통계 — 한글책·영어책·집듣을 함께 센다. */
+  var catCount = {};
+  books.forEach(function(b){
+    var c = CATEGORIES.indexOf(b.category) >= 0 ? b.category : '';
+    catCount[c] = (catCount[c] || 0) + 1;
+  });
+  var catRows = CATEGORIES.filter(function(c){ return catCount[c] > 0; }).map(function(c){ return { name: c, n: catCount[c] }; });
+  if(catCount['']) catRows.push({ name: '미분류', n: catCount[''] });
+  var catSection = '';
+  if(totalN && catRows.length){
+    catSection = '<div class="hr"></div>' +
+      '<div style="font-size:12.5px;font-weight:900;color:var(--ink2);margin:2px 0 9px">분야별 독서 통계</div>' +
+      '<div class="bars">' + catRows.map(function(r){
+        var pct = Math.round(r.n / totalN * 100);
+        return '<div class="bar-row" style="grid-template-columns:78px 1fr 70px">' +
+          '<span class="m" style="font-size:10.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis" title="' + esc(r.name) + '">' + esc(r.name) + '</span>' +
+          '<div class="bar-track"><div class="bar-fill" style="width:' + Math.max(3, pct) + '%"></div></div>' +
+          '<span class="v">' + r.n + '권 · ' + pct + '%</span></div>';
+      }).join('') + '</div>' +
+      '<div class="note" style="margin-top:8px;font-size:11px">책을 검색해 등록하면 분야가 자동으로 붙어요. 분야 정보가 없는 책은 미분류로 셉니다.</div>';
+  }
+
   $('#statBody').innerHTML =
     '<div class="stat-cards">' +
       '<div class="stat-card"><span>읽은 책</span><b>' + NUM(totalN) + '권</b><em>' + esc(year) + '년</em></div>' +
@@ -2957,6 +3019,7 @@ function renderStats(year){
           seg(han, '') + seg(eng, 'eng') + seg(lis, 'lis') + '</div>' : '') + '</div>' +
         '<span class="v">' + m.n + '권 ' + (m.p ? NUM(m.p) + 'p' : '') + '</span></div>';
     }).join('') + '</div>' +
+    catSection +
     '<div class="hr"></div>' +
     '<div class="note">' + statsNote(books) + '</div>' +
     '<div class="btn-row"><button class="btn-sub" id="statClose">닫기</button>' +
