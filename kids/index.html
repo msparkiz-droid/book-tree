@@ -488,7 +488,6 @@ body{min-height:100vh;min-height:100dvh}
     <div class="profiles" id="profileList"></div>
     <div class="my">
       <div class="section-label">MY</div>
-      <button class="my-btn" id="btnNewBook"><span>📗</span>새 책 등록<em>바코드·직접</em></button>
       <button class="my-btn" id="btnStats"><span>📊</span>년도·월별 독서 통계<em>보기</em></button>
       <button class="my-btn" id="btnPickEdit"><span>✏️</span>책 정보 고치기<em id="myBookCount">0권</em></button>
       <button class="my-btn" id="btnCloud"><span>☁️</span>가족 책나무 연결<em id="cloudState">미설정</em></button>
@@ -1713,6 +1712,11 @@ function mapAladinBox(box, target){
   if(!a) return null;
   var title = cleanText(a, 200);
   if(!title) return null;
+  /* [국내도서]·[외국도서]·[전자책]·[오디오북] — 전자책은 결과에서 배지로 구분한다. */
+  var catEl = box.querySelector('span.tit_category');
+  var cat = catEl ? cleanText(catEl, 20).replace(/[\[\]]/g, '').trim() : '';
+  var isEbook = String(target || '') === 'eBook' || cat === '전자책';
+  var isAudio = cat === '오디오북';
   var series = '';
   var sm = box.querySelector('a[href*="wseriesitem"]');
   if(sm) series = cleanText(sm, 120).replace(/\s*시리즈\s*$/, '');
@@ -1759,9 +1763,18 @@ function mapAladinBox(box, target){
     cover_url: cover,
     link: iid ? (ALADIN_ITEM_URL + iid) : '',
     item_id: iid,
-    foreign: String(target || 'Book') === 'Foreign',
+    foreign: String(target || 'Book') === 'Foreign' || cat === '외국도서',
+    category: cat,
+    ebook: isEbook,
+    audiobook: isAudio,
     source: '알라딘'
   };
+}
+function bookSourceLabel(it){
+  var s = (it && it.source) || '';
+  if(it && it.ebook) return s + ' eBook';
+  if(it && it.audiobook) return s + ' 오디오북';
+  return s;
 }
 async function searchAladin(q, target){
   var url = 'https://www.aladin.co.kr/search/wsearchresult.aspx?SearchTarget=' + (target || 'Book') + '&ViewType=Detail&SearchWord=' + encodeURIComponent(q);
@@ -1899,7 +1912,11 @@ function rankResult(q, latin){
       if(latin && it.foreign) s -= 1;         /* 영어 제목이면 알라딘 외국도서(원서)를 조금 앞에 */
       return s;
     };
-    return score(a) - score(b);
+    var d = score(a) - score(b);
+    if(d) return d;
+    /* 점수가 같으면 종이책을 전자책보다 먼저 보여 준다. */
+    if(!!a.ebook !== !!b.ebook) return a.ebook ? 1 : -1;
+    return 0;
   };
 }
 async function runSearch(q, type){
@@ -1910,13 +1927,15 @@ async function runSearch(q, type){
   var cleaned = q.replace(/[^0-9Xx]/g, '');
   var isbn = (type === 'isbn' || (cleaned.length >= 10 && cleaned.length <= 13 && /^[0-9Xx]+$/.test(cleaned) && /^[0-9Xx\-\s]+$/.test(q))) ? cleaned : '';
   var seq = ++__searchSeq;
-  setStatus(isbn ? ('ISBN ' + isbn + '로 책을 찾는 중…') : '책을 찾는 중… (알라딘 · Open Library)');
+  setStatus(isbn ? ('ISBN ' + isbn + '로 책을 찾는 중…') : '책을 찾는 중… (알라딘 종이책·전자책 · Open Library)');
   box.innerHTML = '';
   var found = [], failed = [];
 
   var koreanOnly = (q.match(/[가-힣]/g) || []).length >= (q.match(/[A-Za-z]/g) || []).length;
   var jobs = [
-    searchAladin(isbn || q, 'Book').then(function(r){ found = found.concat(r); }).catch(function(){ failed.push('알라딘'); })
+    searchAladin(isbn || q, 'Book').then(function(r){ found = found.concat(r); }).catch(function(){ failed.push('알라딘'); }),
+    /* 알라딘은 종이책과 전자책을 따로 검색해야 둘 다 나온다. */
+    searchAladin(isbn || q, 'eBook').then(function(r){ found = found.concat(r); }).catch(function(){ failed.push('알라딘 전자책'); })
   ];
   if(!koreanOnly){
     // 영어 제목은 알라딘 '외국도서'와 Open Library까지 함께 본다.
@@ -1944,7 +1963,8 @@ async function runSearch(q, type){
   var list = [];
   found.forEach(function(it){
     if(!it || !it.title) return;
-    var key = (it.isbn || (it.title + '|' + it.author)).toLowerCase().replace(/\s+/g, '');
+    /* 제목·작가가 같은 종이책과 전자책은 따로 보여 준다. */
+    var key = (it.isbn || (it.title + '|' + it.author + (it.ebook ? '|전자책' : ''))).toLowerCase().replace(/\s+/g, '');
     if(seen[key]) return;
     seen[key] = 1;
     list.push(it);
@@ -1958,14 +1978,15 @@ async function runSearch(q, type){
       : '검색 결과가 없어요. 다른 낱말로 찾아보거나 제목·작가·쪽수를 직접 입력해도 됩니다.', true);
     return;
   }
-  setStatus(list.length + '권을 찾았어요. 맞는 책을 눌러 주세요.' + (failed.length && list.length < 3 ? ' (' + failed.join(', ') + ' 응답 없음)' : ''));
+  var nEbook = list.filter(function(x){ return x.ebook; }).length;
+  setStatus(list.length + '권' + (nEbook ? ' (전자책 ' + nEbook + '권 포함)' : '') + '을 찾았어요. 맞는 책을 눌러 주세요.' + (failed.length && list.length < 3 ? ' (' + failed.join(', ') + ' 응답 없음)' : ''));
   box.innerHTML = '<div class="results">' + list.map(function(it, i){
     return '<div class="result" data-i="' + i + '">' +
       (it.cover_url ? '<img src="' + esc(thumbUrl(it.cover_url)) + '" alt="" loading="lazy" onerror="this.style.display=\'none\'">' : '<div class="cover-ph">📕</div>') +
       '<div style="min-width:0"><div class="r-t">' + esc(it.title) + '</div>' +
       '<div class="r-s">' + esc([it.author, it.publisher, it.pubdate].filter(Boolean).join(' · ')) + '</div>' +
       '<div class="r-s">' + esc(it.series || '') + (it.pages ? (it.series ? ' · ' : '') + it.pages + '쪽' : '') + '</div></div>' +
-      '<span class="r-b">' + esc(it.source || '') + '</span></div>';
+      '<span class="r-b">' + esc(bookSourceLabel(it)) + '</span></div>';
   }).join('') + '</div>';
 
   var fill = function(it){
@@ -1973,8 +1994,9 @@ async function runSearch(q, type){
     $('#bsSeries').value = it.series || '';
     $('#bsAuthor').value = it.author || '';
     $('#bsPublisher').value = it.publisher || '';
-    if(it.pages) $('#bsPages').value = it.pages;
-    if(it.isbn) $('#bsIsbn').value = it.isbn;
+    /* 전자책은 쪽수가 없을 수 있다. 앞서 고른 책의 값이 남지 않도록 지운다. */
+    $('#bsPages').value = it.pages || '';
+    $('#bsIsbn').value = it.isbn || '';
     S.coverDraft = it.cover_url || '';
     $('#bsCoverUrl').value = it.cover_url || '';
     var cbox = $('#bsCover');
@@ -1982,11 +2004,12 @@ async function runSearch(q, type){
       cbox.innerHTML = it.cover_url
         ? '<img src="' + esc(thumbUrl(it.cover_url)) + '" style="width:46px;height:62px;border-radius:6px;object-fit:cover">' +
           '<div style="font-size:11.5px;color:var(--teal-d);line-height:1.5;font-weight:700">표지를 함께 저장합니다.<br>' +
-          '<span style="color:var(--ink3);font-weight:600">' + esc(it.source || '') + '에서 가져옴</span></div>'
+          '<span style="color:var(--ink3);font-weight:600">' + esc(bookSourceLabel(it)) + '에서 가져옴</span></div>'
         : '<div class="cover-ph" style="width:46px;height:62px;border-radius:6px;display:flex;align-items:center;justify-content:center;background:#eef5f3">📕</div>' +
           '<div style="font-size:11.5px;color:var(--ink3);line-height:1.5">표지 없이 저장됩니다.</div>';
     }
-    setStatus(it.pages ? '책 정보를 채웠어요. 확인하고 저장해 주세요.' : '책 정보를 채웠어요. 쪽수를 확인하는 중…');
+    setStatus(it.pages ? '책 정보를 채웠어요. 확인하고 저장해 주세요.'
+      : (it.ebook ? '전자책 정보를 채웠어요. 쪽수가 없으면 비워 두어도 저장됩니다.' : '책 정보를 채웠어요. 쪽수를 확인하는 중…'));
     if(it.item_id && (!it.pages || !it.isbn)){
       aladinDetail(it.item_id).then(function(d){
         if(seq !== __searchSeq) return;
@@ -3096,7 +3119,6 @@ var nb2 = $('#btnNoBarcode2'); if(nb2) nb2.onclick = openNoBarcodeGuide;
 var gd2 = $('#btnGuide2'); if(gd2) gd2.onclick = openGuide;
 
 /* ------------------------------------------------------------------ top buttons & boot */
-$('#btnNewBook').onclick = function(){ openBookForm(null); };
 $('#btnNewBook2').onclick = function(){ openBookForm(null); };
 $('#btnStats').onclick = function(){ openStats(); };
 $('#btnCloud').onclick = function(){ openCloudModal(); };
