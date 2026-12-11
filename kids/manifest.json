@@ -1,0 +1,17 @@
+{
+  "name": "지남매 책나무 (아이들용)",
+  "short_name": "책나무",
+  "description": "책을 담고 별점을 남기는 나의 책나무",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#e9f7f3",
+  "theme_color": "#eaf7f4",
+  "lang": "ko",
+  "icons": [
+    { "src": "../tree-logo.png", "sizes": "256x256", "type": "image/png" },
+    { "src": "../icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "../icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "../apple-touch-icon.png", "sizes": "180x180", "type": "image/png" }
+  ]
+}

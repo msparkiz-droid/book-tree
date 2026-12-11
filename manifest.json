@@ -1,0 +1,17 @@
+{
+  "name": "지남매 책나무",
+  "short_name": "지남매 책나무",
+  "description": "지남매 가족 독서 기록 - iMac과 iPhone에서 함께 쓰는 책나무",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#e9f7f3",
+  "theme_color": "#eaf7f4",
+  "lang": "ko",
+  "icons": [
+    { "src": "tree-logo.png", "sizes": "256x256", "type": "image/png" },
+    { "src": "icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "apple-touch-icon.png", "sizes": "180x180", "type": "image/png" }
+  ]
+}
