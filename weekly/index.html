@@ -788,7 +788,10 @@ button.covbox:active{transform:scale(.98)}
 }
 @media (min-width:1280px){
   .wrap{max-width:1180px;padding-left:34px;padding-right:34px}
-  .head{display:flex;justify-content:space-between;align-items:flex-end;gap:24px}
+  .head{display:grid;grid-template-columns:minmax(0,1fr) auto;column-gap:34px;align-items:end}
+  .head .kicker{grid-column:1;grid-row:1}
+  .head h1{grid-column:1;grid-row:2;font-size:calc(34px * var(--s));margin:4px 0 0}
+  .head .sub{grid-column:2;grid-row:1/3;align-self:end;max-width:520px;text-align:right}
   body{font-size:calc(16px * var(--s))}
 }
 </style>
