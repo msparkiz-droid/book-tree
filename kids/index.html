@@ -82,6 +82,15 @@ h1,h2,h3,h4,p{margin:0}
 .profile-add{
   width:100%;margin-top:9px;border:1.5px dashed var(--line2);border-radius:12px;padding:9px;font-size:15.5px;font-weight:800;color:var(--teal-d);background:#fbfefd
 }
+.profile-actions{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:9px}
+.profile-actions.single{grid-template-columns:1fr}
+.profile-actions .profile-add{margin-top:0;min-width:0;white-space:nowrap}
+.profile-add.setting{border-style:solid;color:var(--ink2);background:#fff;letter-spacing:-.2px}
+.settings-sheet{max-width:460px}
+.settings-sheet .my{margin-top:0}
+.settings-sheet .my .section-label{margin-top:0}
+.settings-sheet .side-note{margin-top:14px}
+.settings-sheet .guide{margin-top:12px}
 .my{margin-top:6px;display:flex;flex-direction:column;gap:5px}
 .my-btn{display:flex;align-items:center;gap:8px;padding:10px 11px;border-radius:11px;font-size:15.5px;font-weight:700;color:var(--ink);background:#f7fbfa;border:1px solid #eef5f3}
 .my-btn span{font-size:17px}
@@ -550,16 +559,8 @@ body{min-height:100vh;min-height:100dvh}
     <div class="side-tabs" id="sideTabs"></div>
     <div class="section-label">내 프로필 고르기</div>
     <div class="profiles" id="profileList"></div>
-    <div class="my">
-      <div class="section-label">MY</div>
-      <button class="my-btn" id="btnStats"><span>📊</span>년도·월별 독서 통계<em>보기</em></button>
-      <button class="my-btn" id="btnPickEdit"><span>✏️</span>책 정보 고치기<em id="myBookCount">0권</em></button>
-      <button class="my-btn" id="btnCloud"><span>☁️</span>가족 책나무 연결<em id="cloudState">미설정</em></button>
-    </div>
-    <p class="side-note" id="sideNote">설정 없이도 <b>이 기기에 자동 저장</b>돼요. 엄마가 보낸 링크로 열었다면 <b>가족 책나무와 저절로 연결</b>됩니다.</p>
-    <div class="guide">
-      <button class="ghost" id="btnNoBarcode">바코드 없는 책은 어떻게?</button>
-      <button class="ghost" id="btnGuide">아이들용 사용법</button>
+    <div class="profile-actions single">
+      <button class="profile-add setting" id="btnSettings">⚙️ 설정</button>
     </div>
   </aside>
 
@@ -595,6 +596,20 @@ body{min-height:100vh;min-height:100dvh}
 </div>
 
 <div class="overlay" id="overlay"><div class="sheet" id="sheet"></div></div>
+<div class="overlay settings" id="settingsOverlay"><div class="sheet settings-sheet" id="settingsSheet">
+  <div class="sheet-head"><h3>⚙️ 설정</h3><button class="x" id="settingsClose">✕</button></div>
+  <div class="my">
+    <div class="section-label">MY</div>
+    <button class="my-btn" id="btnStats"><span>📊</span>년도·월별 독서 통계<em>보기</em></button>
+    <button class="my-btn" id="btnPickEdit"><span>✏️</span>책 정보 고치기<em id="myBookCount">0권</em></button>
+    <button class="my-btn" id="btnCloud"><span>☁️</span>가족 책나무 연결<em id="cloudState">미설정</em></button>
+  </div>
+  <p class="side-note" id="sideNote">설정 없이도 <b>이 기기에 자동 저장</b>돼요. 엄마가 보낸 링크로 열었다면 <b>가족 책나무와 저절로 연결</b>됩니다.</p>
+  <div class="guide">
+    <button class="ghost" id="btnNoBarcode">바코드 없는 책은 어떻게?</button>
+    <button class="ghost" id="btnGuide">아이들용 사용법</button>
+  </div>
+</div></div>
 <div class="overlay confirm" id="confirmOverlay"><div class="sheet confirm-sheet" id="confirmSheet"></div></div>
 
 <div class="overlay scan" id="scanOverlay">
@@ -1181,10 +1196,10 @@ function statsOf(pid){
 
 /* 완독 권수에 따라 자라는 나무 단계 이모티콘 */
 var TREE_STAGES = [
-  { min: 0,  emoji: '🫘', name: '씨앗',      range: '0권' },
-  { min: 1,  emoji: '🌱', name: '새싹',      range: '1~9권' },
-  { min: 10, emoji: '🌲', name: '나무',      range: '10~29권' },
-  { min: 30, emoji: '🌳', name: '풍성한 나무', range: '30권 이상' }
+  { min: 0,   emoji: '🫘', name: '씨앗',      range: '0~50권' },
+  { min: 51,  emoji: '🌱', name: '새싹',      range: '51~100권' },
+  { min: 101, emoji: '🌲', name: '나무',      range: '101~300권' },
+  { min: 301, emoji: '🌳', name: '풍성한 나무', range: '301권 이상' }
 ];
 function treeStage(tn){
   tn = Math.max(0, parseInt(tn, 10) || 0);
@@ -1602,7 +1617,7 @@ document.addEventListener('click', function(e){
   if(e.target && e.target.id === 'sheetClose') closeSheet();
 });
 $('#overlay').onclick = function(e){ if(e.target.id === 'overlay') closeSheet(); };
-document.addEventListener('keydown', function(e){ if(e.key === 'Escape') closeSheet(); });
+document.addEventListener('keydown', function(e){ if(e.key === 'Escape'){ closeSheet(); closeSettings(); } });
 
 /* ------------------------------------------------------------------ book form */
 function openBookForm(id){
@@ -3337,7 +3352,7 @@ function openNoBarcodeGuide(){
 function openGuide(){
   openSheet(sheetHead('지남매 책나무 · 아이들용 사용법') +
     '<div class="note">' +
-      '<b>내 프로필</b><br>왼쪽에서 내 이름을 누르면 내 기록으로 바뀝니다. 프로필 이름은 엄마가 정해요. 이름 앞 나무는 완독한 책이 쌓일수록 🫘 씨앗(0권) → 🌱 새싹(1~9권) → 🌲 나무(10~29권) → 🌳 풍성한 나무(30권~)로 자라요.' +
+      '<b>내 프로필</b><br>왼쪽에서 내 이름을 누르면 내 기록으로 바뀝니다. 프로필 이름은 엄마가 정해요. 이름 앞 나무는 완독한 책이 쌓일수록 🫘 씨앗(0~50권) → 🌱 새싹(51~100권) → 🌲 나무(101~300권) → 🌳 풍성한 나무(301권~)로 자라요.' +
       '<div class="hr"></div><b>분류별 보기</b><br>기본은 <b>한글책</b> 탭이에요. <b>영어책</b>·<b>집듣</b> 탭은 따로 있고, <b>전체</b> 탭은 📖 읽고 있는 중과 완독(📘 한글책 · 📗 영어책 · 🎧 집듣)을 섹션으로 나눠 보여줘요.' +
       '<div class="hr"></div><b>책 등록</b><br>[등록+] → 책 검색(제목·키워드·작가·ISBN·바코드 카메라·바코드 사진) → 정보 확인 → [등록하기]. 표지는 인터넷 서점·Open Library에서 받아 저장됩니다.' +
       '<div class="hr"></div><b>읽고 있는 중 · 쪽수 기록</b><br>책 등록에서 <b>📖 읽고 있는 중</b>을 고르면 <b>총 페이지</b>와 <b>지금 읽은 쪽수</b>를 적어 담을 수 있어요. 목록의 <b>50/287</b> 배지를 누르면 오늘 읽은 곳까지 쪽수를 저장하고(<b>+10 · +20 · +50쪽</b> 버튼으로 빠르게), <b>[✅ 완독]</b>을 누르면 완독으로 바뀌면서 오늘 날짜가 기록됩니다. 위쪽 <b>전체 · 📖 읽는 중 · ✅ 완독</b>으로 골라 볼 수 있어요.' +
@@ -3354,6 +3369,23 @@ $('#btnNoBarcode').onclick = openNoBarcodeGuide;
 $('#btnGuide').onclick = openGuide;
 var nb2 = $('#btnNoBarcode2'); if(nb2) nb2.onclick = openNoBarcodeGuide;
 var gd2 = $('#btnGuide2'); if(gd2) gd2.onclick = openGuide;
+
+/* ------------------------------------------------------------------ settings modal */
+function openSettings(){
+  var el = $('#settingsOverlay'); if(!el) return;
+  el.classList.add('open');
+  el.scrollTop = 0;
+  var sh = $('#settingsSheet'); if(sh) sh.scrollTop = 0;
+}
+function closeSettings(){
+  var el = $('#settingsOverlay'); if(el) el.classList.remove('open');
+}
+$('#btnSettings').onclick = openSettings;
+$('#settingsClose').onclick = closeSettings;
+$('#settingsOverlay').onclick = function(e){ if(e.target.id === 'settingsOverlay') closeSettings(); };
+$('#settingsSheet').addEventListener('click', function(e){
+  if(e.target && e.target.closest && e.target.closest('.my-btn, .ghost')) closeSettings();
+});
 
 /* ------------------------------------------------------------------ top buttons & boot */
 $('#btnNewBook2').onclick = function(){ openBookForm(null); };
