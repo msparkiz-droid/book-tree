@@ -6,9 +6,9 @@
 <meta name="theme-color" content="#eaf7f4">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
-<meta name="apple-mobile-web-app-title" content="지남매 책나무 아이들">
-<meta name="description" content="지남매 책나무 아이들용 - 읽은 책을 담고 별점을 남기는 화면">
-<title>지남매 책나무 · 아이들</title>
+<meta name="apple-mobile-web-app-title" content="지남매 책벌레 아이들">
+<meta name="description" content="지남매 책벌레 아이들용 - 읽은 책을 담고 별점을 남기는 화면">
+<title>지남매 책벌레 · 아이들</title>
 <link rel="icon" type="image/png" sizes="256x256" href="../tree-logo.png">
 <link rel="icon" type="image/png" sizes="192x192" href="../icon-192.png">
 <link rel="manifest" href="manifest.json">
@@ -549,7 +549,7 @@ body{min-height:100vh;min-height:100dvh}
     <div class="brand">
       <div class="logo"><img src="../tree-logo.png" alt="" width="42" height="42" style="display:block;width:100%;height:100%;object-fit:contain"></div>
       <div>
-        <h1>지남매 책나무 <span class="kids-badge">아이들용</span></h1>
+        <h1>지남매 책벌레 <span class="kids-badge">아이들용</span></h1>
         <p>책을 담고 별점을 남기는 나의 책나무</p>
       </div>
     </div>
@@ -638,7 +638,7 @@ body{min-height:100vh;min-height:100dvh}
 (function(){
 "use strict";
 /* =====================================================================
-   지남매 책나무 · 일반 웹앱 (단일 HTML)
+   지남매 책벌레 · 일반 웹앱 (단일 HTML)
    - 저장: 이 기기 localStorage / 클라우드: Firebase Realtime Database REST
    ===================================================================== */
 var $ = function(s, r){ return (r || document).querySelector(s); };
@@ -3240,7 +3240,7 @@ function printBooks(rows, title){
       '<td>' + esc(b.author || '') + '</td><td>' + esc(b.publisher || '') + '</td><td class="r">' + (b.pages || '') + '</td>' +
       '<td>' + esc(fmtDate(b.read_date)) + '</td><td class="r">' + readCount(b) + '</td><td>' + '★'.repeat(b.rating || 0) + '</td></tr>';
   }).join('');
-  var html = '<h1><img src="../tree-logo.png" alt="" width="15" height="15" style="vertical-align:-2px"> 지남매 책나무 — 읽은책 목록</h1>' +
+  var html = '<h1><img src="../tree-logo.png" alt="" width="15" height="15" style="vertical-align:-2px"> 지남매 책벌레 — 읽은책 목록</h1>' +
     '<div class="p-sub">' + esc(title || (S.filter + ' 목록')) + ' · ' + new Date().toLocaleDateString('ko-KR') + ' 기준 · ' + rows.length + '권</div>' +
     '<div class="p-sum">' +
       '<div>한글책 <b>' + st.st['한글책'].n + '</b>권 ' + NUM(st.st['한글책'].p) + 'p</div>' +
@@ -3250,7 +3250,7 @@ function printBooks(rows, title){
     '</div>' +
     '<table><thead><tr><th>#</th><th>구분</th><th>책제목</th><th>시리즈</th><th>작가</th><th>출판사</th><th>쪽수</th><th>읽은날짜</th><th>횟수</th><th>평가</th></tr></thead>' +
     '<tbody>' + tr + '</tbody></table>' +
-    '<div class="p-foot">지남매 책나무 · ' + esc(C.room ? '클라우드 동기화 사용 중' : '이 기기에 저장') + '</div>';
+    '<div class="p-foot">지남매 책벌레 · ' + esc(C.room ? '클라우드 동기화 사용 중' : '이 기기에 저장') + '</div>';
   $('#printArea').innerHTML = html;
   window.print();
 }
@@ -3356,7 +3356,7 @@ function openNoBarcodeGuide(){
   $('#nbClose').onclick = closeSheet;
 }
 function openGuide(){
-  openSheet(sheetHead('지남매 책나무 · 아이들용 사용법') +
+  openSheet(sheetHead('지남매 책벌레 · 아이들용 사용법') +
     '<div class="note">' +
       '<b>내 프로필</b><br>왼쪽에서 내 이름을 누르면 내 기록으로 바뀝니다. 프로필 이름은 엄마가 정해요. 이름 앞 나무는 완독한 책이 쌓일수록 ' + POT_SVG + ' 화분(0~50권) → 🌱 새싹(51~100권) → 🌲 나무(101~300권) → 🌳 풍성한 나무(301권~)로 자라요.' +
       '<div class="hr"></div><b>분류별 보기</b><br>기본은 <b>한글책</b> 탭이에요. <b>영어책</b>·<b>집듣</b> 탭은 따로 있고, <b>전체</b> 탭은 📖 읽고 있는 중과 완독(📘 한글책 · 📗 영어책 · 🎧 집듣)을 섹션으로 나눠 보여줘요.' +

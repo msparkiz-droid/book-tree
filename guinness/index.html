@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#F6F2E8">
+<meta name="theme-color" content="#f6f4ef">
 <link rel="icon" type="image/png" sizes="256x256" href="../tree-logo.png">
 <link rel="apple-touch-icon" sizes="180x180" href="../apple-touch-icon.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -15,15 +15,16 @@
 <style>
   :root {
     --scale: 1;
-    --ground: #F6F2E8;
-    --card: #FFFFFF;
-    --fill: #F4EFE3;
-    --fill2: #E9E2D1;
-    --text: #1F1A12;
-    --quiet: #6A6253;
-    --faint: #9C9383;
-    --key: #231C10;
-    --on-key: #FFFFFF;
+    --ground: #f6f4ef;
+    --card: #ffffff;
+    --fill: #edeae2;
+    --fill2: #e3dfd3;
+    --text: #1f1c17;
+    --quiet: #5f5a50;
+    --faint: #8d877a;
+    --key: #2d6a4f;
+    --key2: #40916c;
+    --on-key: #ffffff;
     --gold: #8A5200;
     --gold-bg: #A66300;
     --gold-on: #FFFFFF;
@@ -32,7 +33,7 @@
     --hwan-soft: #E8F0FD;
     --won: #C0267A;
     --won-soft: #FCE9F3;
-    --green: #1B7A46;
+    --green: #40916c;
     --red: #B3261E;
     --red-soft: #FBE9E7;
     --shadow: 0 8px 28px rgb(0 0 0 / .16);
@@ -41,15 +42,16 @@
   }
   @media (prefers-color-scheme: dark) {
     :root {
-      --ground: #14110C;
-      --card: #1F1B14;
-      --fill: #2A251C;
-      --fill2: #3A3327;
-      --text: #F5F0E4;
-      --quiet: #BCB3A2;
-      --faint: #8D8474;
-      --key: #F5F0E4;
-      --on-key: #17130D;
+      --ground: #14120f;
+      --card: #1f1c17;
+      --fill: #2a2620;
+      --fill2: #35302a;
+      --text: #f2ede3;
+      --quiet: #b6ad9d;
+      --faint: #8c8476;
+      --key: #6dc49a;
+      --key2: #52b788;
+      --on-key: #0f231a;
       --gold: #F2C15B;
       --gold-bg: #F2C15B;
       --gold-on: #17130D;
@@ -58,7 +60,7 @@
       --hwan-soft: rgba(133, 172, 255, .14);
       --won: #F594C4;
       --won-soft: rgba(245, 148, 196, .14);
-      --green: #62D29A;
+      --green: #6dc49a;
       --red: #FF8A7A;
       --red-soft: rgba(255, 138, 122, .14);
     }
@@ -648,7 +650,7 @@
   .memobtn {
     appearance: none;
     border: 0;
-    background: var(--key);
+    background: linear-gradient(135deg, var(--key), var(--key2));
     color: var(--on-key);
     font-size: calc(13px * var(--scale));
     font-weight: 800;
@@ -912,7 +914,7 @@
   .addrow button {
     appearance: none;
     border: 0;
-    background: var(--key);
+    background: linear-gradient(135deg, var(--key), var(--key2));
     color: var(--on-key);
     font-size: calc(14px * var(--scale));
     font-weight: 800;

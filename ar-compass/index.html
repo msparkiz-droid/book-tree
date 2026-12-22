@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-  <meta name="theme-color" content="#F6F7F9" />
+  <meta name="theme-color" content="#f6f4ef" />
   <link rel="icon" type="image/png" sizes="256x256" href="../tree-logo.png" />
   <link rel="apple-touch-icon" sizes="180x180" href="../apple-touch-icon.png" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
@@ -12,16 +12,17 @@
   <style>
 
     :root {
-      --ground: #F6F7F9;
-      --card: #FFFFFF;
-      --fill: #F1F3F6;
-      --text: #111214;
-      --quiet: #5B616A;
-      --faint: #8C929C;
-      --key: #111214;
-      --on-key: #FFFFFF;
-      --green: #146C43;
-      --green-soft: #E6F3EC;
+      --ground: #f6f4ef;
+      --card: #ffffff;
+      --fill: #edeae2;
+      --text: #1f1c17;
+      --quiet: #5f5a50;
+      --faint: #8d877a;
+      --key: #2d6a4f;
+      --key2: #40916c;
+      --on-key: #ffffff;
+      --green: #2d6a4f;
+      --green-soft: #e8f1ec;
       --amber: #8A5A00;
       --amber-soft: #FAF0DA;
       --red: #B42318;
@@ -34,16 +35,17 @@
     }
     @media (prefers-color-scheme: dark) {
       :root {
-        --ground: #101114;
-        --card: #1B1D22;
+        --ground: #14120f;
+        --card: #1f1c17;
         --fill: rgba(255, 255, 255, 0.07);
-        --text: #F4F5F7;
-        --quiet: #B6BAC4;
-        --faint: #808795;
-        --key: #F4F5F7;
-        --on-key: #111214;
-        --green: #56D39A;
-        --green-soft: rgba(86, 211, 154, 0.14);
+        --text: #f2ede3;
+        --quiet: #b6ad9d;
+        --faint: #8c8476;
+        --key: #6dc49a;
+        --key2: #52b788;
+        --on-key: #0f231a;
+        --green: #6dc49a;
+        --green-soft: rgba(109, 196, 154, 0.14);
         --amber: #F0C05A;
         --amber-soft: rgba(240, 192, 90, 0.14);
         --red: #FF8A7A;
@@ -258,7 +260,7 @@
       transition: transform 120ms ease-out, opacity 120ms ease-out;
     }
     .btn:active { transform: scale(0.97); }
-    .btn.primary { background: var(--key); color: var(--on-key); }
+    .btn.primary { background: linear-gradient(135deg, var(--key), var(--key2)); color: var(--on-key); }
     .btn.secondary { background: var(--fill); color: var(--text); }
     .btn.ghost { background: transparent; color: var(--text); }
     .btn.danger { background: var(--red-soft); color: var(--red); }

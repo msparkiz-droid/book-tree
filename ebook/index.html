@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#faf7f2">
+<meta name="theme-color" content="#f6f4ef">
 <link rel="icon" type="image/png" sizes="256x256" href="../tree-logo.png">
 <link rel="apple-touch-icon" sizes="180x180" href="../apple-touch-icon.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -12,34 +12,37 @@
 <style>
   :root {
     --s: 1;
-    --bg: #faf7f2;
+    --bg: #f6f4ef;
     --surface: #ffffff;
-    --surface-soft: #f2ece1;
-    --ink: #1e2421;
-    --muted: #626862;
-    --accent: #276754;
-    --accent-soft: #e6f2ed;
-    --accent-ink: #174538;
+    --surface-soft: #edeae2;
+    --ink: #1f1c17;
+    --muted: #5f5a50;
+    --accent: #2d6a4f;
+    --accent2: #40916c;
+    --accent-soft: #e8f1ec;
+    --accent-ink: #235c44;
     --warn: #8a4d14;
     --warn-soft: #fdf2e6;
-    --border: #e5ded2;
+    --border: #e4dfd3;
     --shadow: 0 2px 10px rgba(30, 36, 33, 0.05);
   }
   @media (prefers-color-scheme: dark) {
     :root {
-      --bg: #131715;
-      --surface: #1c221f;
-      --surface-soft: #252c28;
-      --ink: #f0ede6;
-      --muted: #a1a6a1;
-      --accent: #5cb89c;
-      --accent-soft: #1d352d;
-      --accent-ink: #b9ebd9;
+      --bg: #14120f;
+      --surface: #1f1c17;
+      --surface-soft: #2a2620;
+      --ink: #f2ede3;
+      --muted: #b6ad9d;
+      --accent: #6dc49a;
+      --accent2: #52b788;
+      --accent-soft: #1c2f25;
+      --accent-ink: #b7e4cb;
       --warn: #e09f5a;
       --warn-soft: #33271a;
-      --border: #2e3632;
+      --border: #35302a;
       --shadow: 0 2px 12px rgba(0, 0, 0, 0.28);
     }
+    .search-box button, .open-btn { color: #0f231a; }
   }
   * { box-sizing: border-box; }
   html, body {
@@ -125,7 +128,7 @@
   }
   .search-box button {
     border: 0;
-    background: var(--accent);
+    background: linear-gradient(135deg, var(--accent), var(--accent2));
     color: #fff;
     font-family: inherit;
     font-size: calc(14.5px * var(--s));
@@ -221,7 +224,7 @@
     justify-content: center;
     gap: 5px;
     text-decoration: none;
-    background: var(--accent);
+    background: linear-gradient(135deg, var(--accent), var(--accent2));
     color: #fff;
     font-size: calc(13.5px * var(--s));
     font-weight: 700;
