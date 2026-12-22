@@ -619,24 +619,32 @@
   .stepval.on { color: var(--text); }
 
   /* ── memo ── */
+  .memo-row { display: flex; align-items: center; gap: 8px; min-width: 0; }
   #memoInput {
+    flex: 1 1 auto;
     width: 100%;
-    min-height: 130px;
-    resize: vertical;
+    min-width: 0;
+    height: 44px;
+    min-height: 44px;
     border: 0;
-    border-radius: 14px;
+    border-radius: 11px;
     background: var(--fill);
     color: var(--text);
-    padding: 11px 12px;
+    padding: 0 12px;
     font-size: calc(14.5px * var(--scale));
-    line-height: 1.6;
+    font-weight: 600;
+    line-height: 1.3;
     outline: none;
     display: block;
+    -webkit-appearance: none;
+    appearance: none;
+    color-scheme: light dark;
   }
   #memoInput:focus { box-shadow: 0 0 0 2px var(--key); }
-  #memoInput::placeholder { color: var(--faint); }
-  .memo-foot { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-top: 8px; }
+  #memoInput::placeholder { color: var(--faint); font-weight: 500; }
+  .memo-foot { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-top: 6px; }
   .memo-status { font-size: calc(11.5px * var(--scale)); color: var(--quiet); }
+  .memo-count { font-size: calc(11.5px * var(--scale)); color: var(--quiet); white-space: nowrap; font-variant-numeric: tabular-nums; }
   .memobtn {
     appearance: none;
     border: 0;
@@ -647,6 +655,8 @@
     min-height: 44px;
     padding: 0 16px;
     border-radius: 999px;
+    flex: 0 0 auto;
+    white-space: nowrap;
     transition: transform .12s ease-out;
   }
   .memobtn:active { transform: scale(.97); }
@@ -1032,10 +1042,13 @@
         <div class="card-head">
           <h2 id="memoTitle">📝 메모</h2>
         </div>
-        <textarea id="memoInput" maxlength="8000" placeholder="아이들별 기네스 약속, 지급 내역, 특이사항을 자유롭게 적어 두세요." aria-label="메모"></textarea>
+        <div class="memo-row">
+          <input type="text" id="memoInput" maxlength="8000" placeholder="약속·지급 내역·특이사항 한 줄 메모" aria-label="메모" autocomplete="off" enterkeyhint="done">
+          <button type="button" class="memobtn" id="memoSaveBtn">저장</button>
+        </div>
         <div class="memo-foot">
           <span class="memo-status" id="memoStatus">자동 저장</span>
-          <button type="button" class="memobtn" id="memoSaveBtn">저장</button>
+          <span class="memo-count" id="memoCount">0자</span>
         </div>
       </section>
     </div>
@@ -1794,7 +1807,15 @@
   function renderMemoInit() {
     var ta = $('#memoInput');
     if (document.activeElement !== ta) ta.value = state.memos || '';
+    updateMemoCount();
     renderSaveState();
+  }
+
+  function updateMemoCount() {
+    var el = $('#memoCount');
+    if (!el) return;
+    var ta = $('#memoInput');
+    el.textContent = (ta ? ta.value.length : 0) + '자';
   }
 
   function renderSaveState() {
@@ -2120,6 +2141,7 @@
   function onMemoInput() {
     var ta = $('#memoInput');
     var val = ta.value.slice(0, MEMO_MAX);
+    updateMemoCount();
     if (val === state.memos) return;
     state.memos = val;
     queuePatch({ memos: val }, { immediate: false });
@@ -2401,8 +2423,16 @@
     $('#memoSaveBtn').addEventListener('click', function () {
       var ta = $('#memoInput');
       state.memos = ta.value.slice(0, MEMO_MAX);
+      updateMemoCount();
       queuePatch({ memos: state.memos }, { immediate: true });
       toast('메모를 저장했어요');
+    });
+    $('#memoInput').addEventListener('keydown', function (e) {
+      if (e.key === 'Enter' && !e.isComposing && e.keyCode !== 229) {
+        e.preventDefault();
+        $('#memoSaveBtn').click();
+        this.blur();
+      }
     });
 
     var main = $('main');
