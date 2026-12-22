@@ -1223,7 +1223,7 @@ function statsOf(pid){
 
 /* 완독 권수에 따라 자라는 나무 단계 이모티콘 */
 var TREE_STAGES = [
-  { min: 0,   emoji: '🫘', name: '씨앗',      range: '0~50권' },
+  { min: 0,   emoji: '',    name: '화분',      range: '0~50권' },
   { min: 51,  emoji: '🌱', name: '새싹',      range: '51~100권' },
   { min: 101, emoji: '🌲', name: '나무',      range: '101~300권' },
   { min: 301, emoji: '🌳', name: '풍성한 나무', range: '301권 이상' }
@@ -1234,13 +1234,19 @@ function treeStage(tn){
   for(var i = 0; i < TREE_STAGES.length; i++){ if(tn >= TREE_STAGES[i].min) s = TREE_STAGES[i]; }
   for(var j = 0; j < TREE_STAGES.length; j++){ if(TREE_STAGES[j].min > tn){ next = TREE_STAGES[j]; break; } }
   return {
-    emoji: s.emoji, name: s.name, range: s.range, tn: tn,
+    emoji: s.emoji, name: s.name, range: s.range, tn: tn, min: s.min,
     next: next ? next.min : null, nextEmoji: next ? next.emoji : null
   };
 }
 function treeStageTitle(tn){
   var s = treeStage(tn);
   return s.name + ' · 완독 ' + s.tn + '권' + (s.next != null ? ' · ' + s.next + '권이면 ' + s.nextEmoji : ' · 가장 높은 단계');
+}
+/* 0~50권 화분: 새싹 없는 빈 토분(흙만) 인라인 SVG */
+var POT_SVG = '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false" style="width:1.05em;height:1.05em;vertical-align:-0.15em;display:inline-block"><ellipse cx="12" cy="8.8" rx="7.5" ry="2.7" fill="#46301f"/><rect x="3.2" y="9.4" width="17.6" height="4" rx="1.4" fill="#c47a4b"/><path d="M5.3 13.4h13.4l-1.9 6.8c-.2 1-.9 1.5-1.9 1.5H9.1c-1 0-1.7-.5-1.9-1.5l-1.9-6.8z" fill="#a2572f"/></svg>';
+function treeStageIcon(tn){
+  var s = treeStage(tn);
+  return s.min === 0 ? POT_SVG : s.emoji;
 }
 
 /* ------------------------------------------------------------------ render */
@@ -1283,7 +1289,7 @@ function renderProfiles(){
     return '<div class="profile ' + (p.id === S.activeId ? 'on' : '') + '" data-pid="' + esc(p.id) + '">' +
       '<div class="p-head">' +
         '<span class="p-name" title="' + esc(stageTitle) + '"><span class="num">' + (i+1) + '/</span> ' +
-          '<span class="tree-emoji" title="' + esc(stageTitle) + '" aria-label="' + esc(stage.name) + '">' + stage.emoji + '</span> ' + esc(p.name) + '</span>' +
+          '<span class="tree-emoji" title="' + esc(stageTitle) + '" aria-label="' + esc(stage.name) + '">' + treeStageIcon(st.tn) + '</span> ' + esc(p.name) + '</span>' +
         '<button class="mini" data-add="' + esc(p.id) + '">등록+</button>' +
         '<button class="mini gear" data-gear="' + esc(p.id) + '">⚙</button>' +
       '</div>' +
@@ -1303,7 +1309,7 @@ function renderProfiles(){
   var st = statsOf(S.activeId);
   var activeStage = treeStage(st.tn);
   var apn = $('#activeProfileName');
-  apn.textContent = activeStage.emoji + ' ' + (p ? p.name : '프로필') + ' · ' + st.tn + '권 · ' + NUM(st.tp) + '쪽' +
+  apn.innerHTML = treeStageIcon(st.tn) + ' ' + esc(p ? p.name : '프로필') + ' · ' + st.tn + '권 · ' + NUM(st.tp) + '쪽' +
     (st.rn ? ' · 📖 읽는 중 ' + st.rn + '권' : '');
   apn.title = treeStageTitle(st.tn);
   $('#myBookCount').textContent = st.tn + '권';
@@ -1689,7 +1695,7 @@ function openProfileForm(pid){
         return '<button type="button" data-emoji="' + e + '" class="mini" style="font-size:19px;padding:6px 8px;' +
           (on ? 'border-color:var(--teal);background:var(--teal-soft)' : '') + '">' + e + '</button>';
       }).join('') + '</div>' +
-      '<p class="note" style="font-size:13.5px;margin-top:8px">이름 앞 나무는 완독 권수에 따라 저절로 자라요 · 🫘 씨앗(0~50권) → 🌱 새싹(51~100권) → 🌲 나무(101~300권) → 🌳 풍성한 나무(301권~)</p></div>' +
+      '<p class="note" style="font-size:13.5px;margin-top:8px">이름 앞 나무는 완독 권수에 따라 저절로 자라요 · ' + POT_SVG + ' 화분(0~50권) → 🌱 새싹(51~100권) → 🌲 나무(101~300권) → 🌳 풍성한 나무(301권~)</p></div>' +
     '<div class="btn-row"><button class="btn-sub" id="pfCancel">취소</button><button class="btn-main" id="pfSave">저장</button></div>' +
     (isNew ? '' : '<div class="hr"></div><button class="btn-danger" style="width:100%;border-radius:12px;padding:11px;font-weight:800" id="pfDel">이 프로필과 기록 삭제</button>'));
   var emoji = p.emoji || '🌱';
@@ -1746,7 +1752,7 @@ function openBookForm(id){
 
   openSheet(sheetHead(b ? '책정보 수정' : '새 책 등록') +
     '<div style="display:flex;gap:8px;align-items:center;margin-bottom:12px;font-size:15px;color:var(--ink2);font-weight:700">' +
-      '<span class="badge k-한글책" style="background:var(--teal)">' + esc(p ? treeStage(statsOf(p.id).tn).emoji + ' ' + p.name : '') + '</span> 프로필에 기록합니다' +
+      '<span class="badge k-한글책" style="background:var(--teal)">' + (p ? treeStageIcon(statsOf(p.id).tn) + ' ' + esc(p.name) : '') + '</span> 프로필에 기록합니다' +
     '</div>' +
     '<div class="field"><label>책 검색 (제목·키워드·작가·ISBN·바코드)</label>' +
       '<div class="search-box"><input id="bsQuery" placeholder="예: 마당을 나온 암탉 / 암탉 / 황선미 / 9788971968710">' +
@@ -3680,7 +3686,7 @@ function openNoBarcodeGuide(){
 function openGuide(){
   openSheet(sheetHead('지남매 책나무 이용안내') +
     '<div class="note">' +
-      '<b>가족 프로필</b><br>프로필을 누르면 그 아이의 기록으로 바뀝니다. 이름 옆 <b>⚙</b>를 누르면 이름·아이콘을 바꾸거나 프로필을 추가·삭제할 수 있어요. 이름 앞 나무는 완독 권수에 따라 🫘 씨앗(0~50권) → 🌱 새싹(51~100권) → 🌲 나무(101~300권) → 🌳 풍성한 나무(301권~)로 자라요.' +
+      '<b>가족 프로필</b><br>프로필을 누르면 그 아이의 기록으로 바뀝니다. 이름 옆 <b>⚙</b>를 누르면 이름·아이콘을 바꾸거나 프로필을 추가·삭제할 수 있어요. 이름 앞 나무는 완독 권수에 따라 ' + POT_SVG + ' 화분(0~50권) → 🌱 새싹(51~100권) → 🌲 나무(101~300권) → 🌳 풍성한 나무(301권~)로 자라요.' +
       '<div class="hr"></div><b>분류별 보기</b><br>기본은 <b>한글책</b> 탭이고, <b>영어책</b>·<b>집듣</b> 탭에서 각각 따로 볼 수 있어요. <b>전체</b> 탭은 📖 읽고 있는 중과 완독(📘 한글책 · 📗 영어책 · 🎧 집듣)을 섹션으로 나눠 보여줍니다.' +
       '<div class="hr"></div><b>책 등록</b><br>[등록+] → 책 검색(제목·키워드·작가·ISBN·바코드 카메라·바코드 사진) → 정보 확인 → [등록하기]. 표지는 인터넷 서점·Open Library에서 받아 저장됩니다.' +
       '<div class="hr"></div><b>읽고 있는 중 · 쪽수 기록</b><br>책 등록에서 <b>📖 읽고 있는 중</b>을 고르면 <b>총 페이지</b>와 <b>지금 읽은 쪽수</b>를 적어 담을 수 있어요. 목록의 <b>50/287</b> 배지를 누르면 오늘 읽은 곳까지 쪽수를 저장하고(<b>+10 · +20 · +50쪽</b> 버튼으로 빠르게), <b>[✅ 완독]</b>을 누르면 완독으로 바뀌면서 오늘 날짜가 기록됩니다. 위쪽 <b>전체 · 📖 읽는 중 · ✅ 완독</b>으로 골라 볼 수 있어요.' +
