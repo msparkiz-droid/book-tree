@@ -543,6 +543,132 @@
   }
   .memobtn:active { transform: scale(.97); }
 
+  /* ── guinness wallet ── */
+  .wallets { display: grid; grid-template-columns: minmax(0, 1fr); gap: 10px; }
+  @media (min-width: 640px) {
+    .wallets { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+  }
+  .wallet {
+    background: var(--fill);
+    border-radius: 16px;
+    padding: 10px;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+  .w-head { display: flex; align-items: center; gap: 8px; }
+  .w-tag { margin-left: auto; font-size: calc(11.5px * var(--scale)); font-weight: 700; color: var(--quiet); white-space: nowrap; }
+  .w-remain {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 8px;
+    background: var(--card);
+    border-radius: 14px;
+    padding: 8px 12px;
+  }
+  .w-remain-label { font-size: calc(13px * var(--scale)); font-weight: 700; color: var(--quiet); white-space: nowrap; }
+  .w-remain-num {
+    font-family: Jua, Pretendard, sans-serif;
+    font-size: calc(30px * var(--scale));
+    line-height: 1.05;
+    color: var(--kid);
+    white-space: nowrap;
+  }
+  .w-remain-num.neg { color: var(--red); }
+  .w-bar { height: 7px; border-radius: 99px; background: var(--fill2); overflow: hidden; }
+  .w-bar i { display: block; height: 100%; border-radius: 99px; background: var(--kid); transition: width .2s ease-out; }
+  .w-sub { font-size: calc(12.5px * var(--scale)); color: var(--quiet); font-weight: 600; line-height: 1.4; }
+  .w-sub b { color: var(--text); font-weight: 800; }
+  .w-form {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    background: var(--card);
+    border-radius: 14px;
+    padding: 8px;
+    min-width: 0;
+  }
+  .w-form-row { display: grid; grid-template-columns: minmax(0, .8fr) minmax(0, 1.2fr); gap: 6px; }
+  .w-field { display: flex; flex-direction: column; gap: 3px; min-width: 0; }
+  .w-flabel { font-size: calc(11.5px * var(--scale)); font-weight: 700; color: var(--quiet); padding-left: 2px; }
+  .w-field input {
+    width: 100%;
+    min-width: 0;
+    min-height: 44px;
+    border: 0;
+    border-radius: 11px;
+    background: var(--fill);
+    color: var(--text);
+    padding: 0 10px;
+    font-size: calc(14.5px * var(--scale));
+    font-weight: 600;
+    outline: none;
+    color-scheme: light dark;
+  }
+  .w-field input:focus { box-shadow: 0 0 0 2px var(--key); }
+  .w-field input::placeholder { color: var(--faint); font-weight: 500; }
+  .w-usebtn {
+    appearance: none;
+    border: 0;
+    margin-top: 2px;
+    min-height: 46px;
+    border-radius: 12px;
+    background: var(--kid);
+    color: var(--kid-on);
+    font-size: calc(15px * var(--scale));
+    font-weight: 800;
+    transition: transform .12s ease-out;
+  }
+  .w-usebtn:active { transform: scale(.97); }
+  .w-list-head { display: flex; align-items: baseline; justify-content: space-between; gap: 6px; padding: 2px 2px 0; }
+  .w-list-title { font-size: calc(12.5px * var(--scale)); font-weight: 800; color: var(--quiet); }
+  .w-list-count { font-size: calc(11.5px * var(--scale)); color: var(--quiet); white-space: nowrap; }
+  .w-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 4px; }
+  .w-item {
+    display: grid;
+    grid-template-columns: auto auto minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 6px;
+    background: var(--card);
+    border-radius: 11px;
+    padding: 3px 3px 3px 10px;
+    min-height: 46px;
+  }
+  .w-item-date { font-size: calc(12px * var(--scale)); font-weight: 700; color: var(--quiet); white-space: nowrap; }
+  .w-item-count { font-size: calc(13.5px * var(--scale)); font-weight: 800; color: var(--kid); white-space: nowrap; }
+  .w-item-memo { font-size: calc(13.5px * var(--scale)); font-weight: 600; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .w-item-memo.none { color: var(--faint); font-weight: 500; }
+  .w-del {
+    appearance: none;
+    border: 0;
+    min-height: 44px;
+    min-width: 44px;
+    padding: 0 8px;
+    border-radius: 10px;
+    background: var(--red-soft);
+    color: var(--red);
+    font-size: calc(12px * var(--scale));
+    font-weight: 800;
+    flex-shrink: 0;
+    transition: transform .12s ease-out;
+  }
+  .w-del:active { transform: scale(.95); }
+  .w-more {
+    appearance: none;
+    border: 0;
+    width: 100%;
+    min-height: 44px;
+    border-radius: 11px;
+    background: var(--card);
+    color: var(--quiet);
+    font-size: calc(12.5px * var(--scale));
+    font-weight: 800;
+  }
+  .w-more:active { transform: scale(.98); }
+  .w-empty { font-size: calc(12.5px * var(--scale)); color: var(--quiet); padding: 8px 2px; margin: 0; background: var(--card); border-radius: 11px; text-align: center; }
+
   /* ── footer ── */
   .foot {
     display: flex;
@@ -742,6 +868,86 @@
     <div class="weekstrip" id="weekStrip" role="group" aria-label="이번 주 날짜"></div>
   </section>
 
+  <section class="card" aria-labelledby="walletTitle">
+    <div class="card-head">
+      <h2 id="walletTitle">👛 기네스 지갑</h2>
+      <span class="sub">보유 · 사용 · 남은 양</span>
+    </div>
+    <p class="hintline">지급표에서 받은 기네스 가운데 쓴 만큼을 여기에 기록하면 남은 기네스를 바로 보여줘요. 남은 기네스 = 받은 기네스 − 사용한 기네스.</p>
+    <div class="wallets" id="wallets">
+      <div class="wallet kid-hwan" data-kid="hwan">
+        <div class="w-head">
+          <span class="kid-pill">환</span>
+          <span class="w-tag">기네스 지갑</span>
+        </div>
+        <div class="w-remain" aria-live="polite">
+          <span class="w-remain-label">남은 기네스</span>
+          <span class="w-remain-num">0개</span>
+        </div>
+        <div class="w-bar" aria-hidden="true"><i style="width:0%"></i></div>
+        <div class="w-sub">받은 기네스 <b>0개</b> · 사용한 기네스 <b>0개</b></div>
+        <form class="w-form" data-kid="hwan" novalidate>
+          <div class="w-form-row">
+            <label class="w-field">
+              <span class="w-flabel">사용 개수</span>
+              <input type="number" id="usageCount-hwan" inputmode="numeric" min="1" max="99" step="1" value="1" autocomplete="off" aria-label="환 사용할 기네스 개수">
+            </label>
+            <label class="w-field">
+              <span class="w-flabel">날짜</span>
+              <input type="date" id="usageDate-hwan" aria-label="환 기네스 사용 날짜">
+            </label>
+          </div>
+          <label class="w-field">
+            <span class="w-flabel">사용 메모</span>
+            <input type="text" id="usageMemo-hwan" maxlength="120" placeholder="예: 장난감, 게임시간, 간식" autocomplete="off" aria-label="환 기네스 사용 메모">
+          </label>
+          <button type="submit" class="w-usebtn">사용하기(−)</button>
+        </form>
+        <div class="w-list-head">
+          <span class="w-list-title">최근 사용 내역</span>
+          <span class="w-list-count"></span>
+        </div>
+        <ul class="w-list" id="wList-hwan"></ul>
+        <button type="button" class="w-more" data-act="usagemore" data-kid="hwan" hidden></button>
+      </div>
+      <div class="wallet kid-won" data-kid="won">
+        <div class="w-head">
+          <span class="kid-pill">원</span>
+          <span class="w-tag">기네스 지갑</span>
+        </div>
+        <div class="w-remain" aria-live="polite">
+          <span class="w-remain-label">남은 기네스</span>
+          <span class="w-remain-num">0개</span>
+        </div>
+        <div class="w-bar" aria-hidden="true"><i style="width:0%"></i></div>
+        <div class="w-sub">받은 기네스 <b>0개</b> · 사용한 기네스 <b>0개</b></div>
+        <form class="w-form" data-kid="won" novalidate>
+          <div class="w-form-row">
+            <label class="w-field">
+              <span class="w-flabel">사용 개수</span>
+              <input type="number" id="usageCount-won" inputmode="numeric" min="1" max="99" step="1" value="1" autocomplete="off" aria-label="원 사용할 기네스 개수">
+            </label>
+            <label class="w-field">
+              <span class="w-flabel">날짜</span>
+              <input type="date" id="usageDate-won" aria-label="원 기네스 사용 날짜">
+            </label>
+          </div>
+          <label class="w-field">
+            <span class="w-flabel">사용 메모</span>
+            <input type="text" id="usageMemo-won" maxlength="120" placeholder="예: 장난감, 게임시간, 간식" autocomplete="off" aria-label="원 기네스 사용 메모">
+          </label>
+          <button type="submit" class="w-usebtn">사용하기(−)</button>
+        </form>
+        <div class="w-list-head">
+          <span class="w-list-title">최근 사용 내역</span>
+          <span class="w-list-count"></span>
+        </div>
+        <ul class="w-list" id="wList-won"></ul>
+        <button type="button" class="w-more" data-act="usagemore" data-kid="won" hidden></button>
+      </div>
+    </div>
+  </section>
+
   <div class="cols">
     <div class="col-main">
       <section class="card" aria-labelledby="checkTitle">
@@ -829,6 +1035,9 @@
   var DATE_RE = /^\d{4}-\d{2}-\d{2}$/;
   var CID_RE = /^[A-Za-z0-9_-]{1,40}$/;
   var MEMO_MAX = 8000;
+  var USAGE_ID_RE = /^[A-Za-z0-9_-]{1,40}$/;
+  var USAGE_MEMO_MAX = 120;
+  var USAGE_SHOW = 5;
   var FONT_KEY = 'guinness:fontLarge';
   var SEL_KEY = 'guinness:selDate';
 
@@ -911,7 +1120,7 @@
 
   /* ───────────── state ───────────── */
   function defaultState() {
-    return { meta: { name: '지남매기네스', schema: 1 }, criteria: clone(DEFAULT_CRITERIA), checks: {}, payouts: {}, memos: '' };
+    return { meta: { name: '지남매기네스', schema: 1 }, criteria: clone(DEFAULT_CRITERIA), checks: {}, payouts: {}, usages: {}, memos: '' };
   }
   function normalizeClient(raw) {
     raw = isObj(raw) ? raw : {};
@@ -971,8 +1180,31 @@
       });
     }
 
+    var usages = {};
+    if (isObj(raw.usages)) {
+      Object.keys(raw.usages).forEach(function (uid) {
+        var u = raw.usages[uid];
+        if (!USAGE_ID_RE.test(uid) || !isObj(u)) return;
+        if (KID_IDS.indexOf(u.child) < 0) return;
+        if (!DATE_RE.test(String(u.date || ''))) return;
+        var count = parseInt(u.count, 10);
+        if (!isFinite(count) || count < 1) return;
+        count = Math.min(99, count);
+        var created = Number(u.created_at);
+        if (!isFinite(created) || created < 0) created = 0;
+        usages[uid] = {
+          id: uid,
+          child: u.child,
+          count: count,
+          date: String(u.date),
+          memo: typeof u.memo === 'string' ? u.memo.slice(0, USAGE_MEMO_MAX) : '',
+          created_at: Math.floor(created)
+        };
+      });
+    }
+
     var memos = typeof raw.memos === 'string' ? raw.memos.slice(0, MEMO_MAX) : '';
-    return { meta: { name: '지남매기네스', schema: 1 }, criteria: criteria, checks: checks, payouts: payouts, memos: memos };
+    return { meta: { name: '지남매기네스', schema: 1 }, criteria: criteria, checks: checks, payouts: payouts, usages: usages, memos: memos };
   }
 
   function isChecked(date, kid, cid) {
@@ -1015,6 +1247,32 @@
       if (p && p.paid) n += p.count;
     });
     return n;
+  }
+  function totalUsageCount(kid) {
+    var n = 0;
+    Object.keys(state.usages).forEach(function (id) {
+      var u = state.usages[id];
+      if (u && u.child === kid) n += u.count;
+    });
+    return n;
+  }
+  function walletOf(kid) {
+    var received = totalPayCount(kid);
+    var used = totalUsageCount(kid);
+    return { received: received, used: used, remain: received - used };
+  }
+  function usagesOf(kid) {
+    return Object.keys(state.usages).map(function (id) { return state.usages[id]; })
+      .filter(function (u) { return u && u.child === kid; })
+      .sort(function (a, b) {
+        if (a.date !== b.date) return a.date < b.date ? 1 : -1;
+        if (a.created_at !== b.created_at) return b.created_at - a.created_at;
+        return a.id < b.id ? 1 : -1;
+      });
+  }
+  function fmtUsageDate(ymd) {
+    var ty = todayKST().slice(0, 4);
+    return (ymd.slice(0, 4) === ty ? '' : ymd.slice(0, 4) + '년 ') + fmtMonthDay(ymd);
   }
   function currentSig() { return JSON.stringify(normalizeClient(state)); }
 
@@ -1168,6 +1426,54 @@
         '</div>' +
         '</div>';
     }).join('');
+
+    renderWallets();
+  }
+
+  var usageExpanded = { hwan: false, won: false };
+
+  function renderWallets() {
+    KIDS.forEach(function (k) {
+      var box = document.querySelector('.wallet[data-kid="' + k.id + '"]');
+      if (!box) return;
+      var w = walletOf(k.id);
+      var remainEl = $('.w-remain', box);
+      var numEl = $('.w-remain-num', box);
+      numEl.textContent = w.remain + '개';
+      numEl.classList.toggle('neg', w.remain < 0);
+      remainEl.setAttribute('aria-label', k.name + ' 남은 기네스 ' + w.remain + '개');
+      $('.w-sub', box).innerHTML = '받은 기네스 <b>' + w.received + '개</b> · 사용한 기네스 <b>' + w.used + '개</b>';
+      var barPct = w.received > 0 ? Math.max(0, Math.min(100, Math.round(w.used / w.received * 100))) : 0;
+      $('.w-bar i', box).style.width = barPct + '%';
+
+      var list = usagesOf(k.id);
+      $('.w-list-count', box).textContent = list.length ? '총 ' + list.length + '건' : '';
+      var ul = $('.w-list', box);
+      var more = $('.w-more', box);
+      if (!list.length) {
+        ul.innerHTML = '<li class="w-empty">아직 사용 기록이 없어요.</li>';
+        more.hidden = true;
+        return;
+      }
+      var open = !!usageExpanded[k.id];
+      var shown = open ? list : list.slice(0, USAGE_SHOW);
+      ul.innerHTML = shown.map(function (u) {
+        var when = fmtUsageDate(u.date) + ' ' + u.count + '개' + (u.memo ? ' ' + u.memo : '');
+        return '<li class="w-item">' +
+          '<span class="w-item-date">' + esc(fmtUsageDate(u.date)) + '</span>' +
+          '<span class="w-item-count">−' + u.count + '개</span>' +
+          (u.memo ? '<span class="w-item-memo" title="' + esc(u.memo) + '">' + esc(u.memo) + '</span>'
+                  : '<span class="w-item-memo none">메모 없음</span>') +
+          '<button type="button" class="w-del" data-act="usagedel" data-id="' + esc(u.id) + '" aria-label="' + esc(when) + ' 사용 기록 지우기">삭제</button>' +
+          '</li>';
+      }).join('');
+      if (list.length > USAGE_SHOW) {
+        more.hidden = false;
+        more.textContent = open ? '접기' : '전체 ' + list.length + '건 보기 (최근 ' + USAGE_SHOW + '건만 표시 중)';
+      } else {
+        more.hidden = true;
+      }
+    });
   }
 
   function renderMemoInit() {
@@ -1243,7 +1549,7 @@
   /* app.py 의 _flatten_update 를 그대로 옮김:
      RTDB PATCH 는 첫 단계 자식만 합치는 성질이라, 중첩된 변경(체크·지급)은
      'checks/날짜/아이/기준': true 처럼 '경로/키' 다중 경로 업데이트로 보낸다.
-     값이 null 이면 RTDB 규칙대로 그 경로를 지운다(체크 해제·지급 취소). */
+     값이 null 이면 RTDB 규칙대로 그 경로를 지운다(체크 해제·지급 취소·사용 기록 삭제). */
   function flattenUpdate(patch, prefix) {
     var out = {};
     prefix = prefix || '';
@@ -1255,6 +1561,7 @@
       if (isObj(v)) {
         if (!Object.keys(v).length) return;
         if (path.indexOf('payouts/') === 0 && path.split('/').length === 3) { out[path] = v; return; }
+        if (path.indexOf('usages/') === 0 && path.split('/').length === 2) { out[path] = v; return; }
         var sub = flattenUpdate(v, path + '/');
         Object.keys(sub).forEach(function (sk) { out[sk] = sub[sk]; });
         return;
@@ -1409,6 +1716,86 @@
     if (next === curN) return;
     setPayout(date, kid, next);
     renderPayout();
+  }
+
+  /* ───────────── guinness wallet (사용 기록) ───────────── */
+  function usageId() {
+    var id;
+    do {
+      id = 'u_' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
+    } while (state.usages[id]);
+    return id;
+  }
+
+  function kidName(kid) {
+    for (var i = 0; i < KIDS.length; i++) if (KIDS[i].id === kid) return KIDS[i].name;
+    return kid;
+  }
+
+  function addUsage(kid, countRaw, dateRaw, memoRaw) {
+    if (KID_IDS.indexOf(kid) < 0) return false;
+    var raw = String(countRaw == null ? '' : countRaw).trim();
+    var count = parseInt(raw, 10);
+    if (!raw || !isFinite(count) || count < 1 || count > 99) {
+      toast('사용 개수는 1~99 사이로 넣어 주세요');
+      return false;
+    }
+    var date = DATE_RE.test(String(dateRaw || '')) ? String(dateRaw) : todayKST();
+    var memo = String(memoRaw || '').replace(/\s+/g, ' ').trim().slice(0, USAGE_MEMO_MAX);
+    var id = usageId();
+    var entry = { id: id, child: kid, count: count, date: date, memo: memo, created_at: Date.now() };
+    state.usages[id] = entry;
+    var p = {};
+    p[id] = clone(entry);
+    queuePatch({ usages: p }, { immediate: true });
+    renderWallets();
+    toast(kidName(kid) + ' 기네스 ' + count + '개 사용' + (memo ? ' · ' + memo : '') + ' 기록했어요');
+    return true;
+  }
+
+  function deleteUsage(id) {
+    var u = state.usages[id];
+    if (!u) return;
+    var back = clone(u);
+    delete state.usages[id];
+    var p = {};
+    p[id] = null;
+    queuePatch({ usages: p }, { immediate: true });
+    renderWallets();
+    toast('사용 기록을 지웠어요', {
+      action: '되돌리기', duration: 6000,
+      onAction: function () {
+        if (state.usages[id]) return;
+        state.usages[id] = clone(back);
+        var p2 = {};
+        p2[id] = clone(back);
+        queuePatch({ usages: p2 }, { immediate: true });
+        renderWallets();
+        toast('사용 기록을 되돌렸어요');
+      }
+    });
+  }
+
+  function submitUsage(kid) {
+    var ci = document.getElementById('usageCount-' + kid);
+    var di = document.getElementById('usageDate-' + kid);
+    var mi = document.getElementById('usageMemo-' + kid);
+    if (!ci || !di || !mi) return;
+    if (!addUsage(kid, ci.value, di.value, mi.value)) {
+      try { ci.focus(); } catch (e) {}
+      return;
+    }
+    ci.value = '1';
+    mi.value = '';
+    di.value = todayKST();
+  }
+
+  function resetUsageDates() {
+    var today = todayKST();
+    KID_IDS.forEach(function (kid) {
+      var di = document.getElementById('usageDate-' + kid);
+      if (di && !di.value) di.value = today;
+    });
   }
 
   function onMemoInput() {
@@ -1683,6 +2070,18 @@
       else if (a === 'paytoggle') togglePaid(act.getAttribute('data-date'), act.getAttribute('data-kid'));
       else if (a === 'payminus') changePayCount(act.getAttribute('data-date'), act.getAttribute('data-kid'), -1);
       else if (a === 'payplus') changePayCount(act.getAttribute('data-date'), act.getAttribute('data-kid'), 1);
+      else if (a === 'usagedel') deleteUsage(act.getAttribute('data-id'));
+      else if (a === 'usagemore') {
+        var ek = act.getAttribute('data-kid');
+        usageExpanded[ek] = !usageExpanded[ek];
+        renderWallets();
+      }
+    });
+    $('#wallets').addEventListener('submit', function (e) {
+      var form = e.target.closest('form.w-form');
+      if (!form) return;
+      e.preventDefault();
+      submitUsage(form.getAttribute('data-kid'));
     });
     main.addEventListener('input', function (e) {
       if (e.target && e.target.id === 'memoInput') onMemoInput();
@@ -1722,6 +2121,7 @@
       var sd = sessionStorage.getItem(SEL_KEY);
       if (sd && DATE_RE.test(sd)) selDate = sd;
     } catch (e) {}
+    resetUsageDates();
     saveState = 'saving';
     renderEverything();
     fetchLoad(true);
