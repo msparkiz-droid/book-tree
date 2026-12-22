@@ -868,6 +868,53 @@
     <div class="weekstrip" id="weekStrip" role="group" aria-label="이번 주 날짜"></div>
   </section>
 
+  <div class="cols">
+    <div class="col-main">
+      <section class="card" aria-labelledby="checkTitle">
+        <div class="card-head">
+          <h2 id="checkTitle">기준 체크표</h2>
+          <button type="button" class="save-state" id="saveState" aria-live="polite">저장됨</button>
+        </div>
+        <div class="stats" id="dayStats"></div>
+        <div class="kidcols" id="kidCols"></div>
+      </section>
+
+      <section class="card" aria-labelledby="weekTitle">
+        <div class="card-head">
+          <h2 id="weekTitle">이번 주 한눈에</h2>
+          <span class="sub" id="weekRange"></span>
+        </div>
+        <p class="hintline">월~일 칸을 누르면 바로 체크·해제돼요.</p>
+        <div id="weekGrids"></div>
+      </section>
+    </div>
+
+    <div class="col-side">
+      <section class="card" aria-labelledby="payoutTitle">
+        <div class="card-head">
+          <h2 id="payoutTitle">기네스 지급표</h2>
+          <span class="sub">지급 여부 · 개수</span>
+        </div>
+        <p class="hintline">칸을 누르면 그 날짜가 1개 지급으로 바뀌어요. 개수는 아래 − + 로 조절해요.</p>
+        <div id="payoutWeek"></div>
+        <div class="paytotals" id="payoutTotals"></div>
+        <h3 class="subhead" id="payoutDetailTitle">선택한 날짜 지급 내역</h3>
+        <div id="payoutDetail"></div>
+      </section>
+
+      <section class="card" aria-labelledby="memoTitle">
+        <div class="card-head">
+          <h2 id="memoTitle">📝 메모</h2>
+        </div>
+        <textarea id="memoInput" maxlength="8000" placeholder="아이들별 기네스 약속, 지급 내역, 특이사항을 자유롭게 적어 두세요." aria-label="메모"></textarea>
+        <div class="memo-foot">
+          <span class="memo-status" id="memoStatus">자동 저장</span>
+          <button type="button" class="memobtn" id="memoSaveBtn">저장</button>
+        </div>
+      </section>
+    </div>
+  </div>
+
   <section class="card" aria-labelledby="walletTitle">
     <div class="card-head">
       <h2 id="walletTitle">👛 기네스 지갑</h2>
@@ -947,53 +994,6 @@
       </div>
     </div>
   </section>
-
-  <div class="cols">
-    <div class="col-main">
-      <section class="card" aria-labelledby="checkTitle">
-        <div class="card-head">
-          <h2 id="checkTitle">기준 체크표</h2>
-          <button type="button" class="save-state" id="saveState" aria-live="polite">저장됨</button>
-        </div>
-        <div class="stats" id="dayStats"></div>
-        <div class="kidcols" id="kidCols"></div>
-      </section>
-
-      <section class="card" aria-labelledby="weekTitle">
-        <div class="card-head">
-          <h2 id="weekTitle">이번 주 한눈에</h2>
-          <span class="sub" id="weekRange"></span>
-        </div>
-        <p class="hintline">월~일 칸을 누르면 바로 체크·해제돼요.</p>
-        <div id="weekGrids"></div>
-      </section>
-    </div>
-
-    <div class="col-side">
-      <section class="card" aria-labelledby="payoutTitle">
-        <div class="card-head">
-          <h2 id="payoutTitle">기네스 지급표</h2>
-          <span class="sub">지급 여부 · 개수</span>
-        </div>
-        <p class="hintline">칸을 누르면 그 날짜가 1개 지급으로 바뀌어요. 개수는 아래 − + 로 조절해요.</p>
-        <div id="payoutWeek"></div>
-        <div class="paytotals" id="payoutTotals"></div>
-        <h3 class="subhead" id="payoutDetailTitle">선택한 날짜 지급 내역</h3>
-        <div id="payoutDetail"></div>
-      </section>
-
-      <section class="card" aria-labelledby="memoTitle">
-        <div class="card-head">
-          <h2 id="memoTitle">📝 메모</h2>
-        </div>
-        <textarea id="memoInput" maxlength="8000" placeholder="아이들별 기네스 약속, 지급 내역, 특이사항을 자유롭게 적어 두세요." aria-label="메모"></textarea>
-        <div class="memo-foot">
-          <span class="memo-status" id="memoStatus">자동 저장</span>
-          <button type="button" class="memobtn" id="memoSaveBtn">저장</button>
-        </div>
-      </section>
-    </div>
-  </div>
 
   <footer class="foot" id="connInfo"></footer>
 </main>
