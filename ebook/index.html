@@ -1,0 +1,523 @@
+<!DOCTYPE html>
+<html lang="ko" data-wide>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#faf7f2">
+<link rel="icon" type="image/png" sizes="256x256" href="../tree-logo.png">
+<link rel="apple-touch-icon" sizes="180x180" href="../apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="내 전자도서관 이북 검색">
+<title>내 전자도서관 이북 검색</title>
+<style>
+  :root {
+    --s: 1;
+    --bg: #faf7f2;
+    --surface: #ffffff;
+    --surface-soft: #f2ece1;
+    --ink: #1e2421;
+    --muted: #626862;
+    --accent: #276754;
+    --accent-soft: #e6f2ed;
+    --accent-ink: #174538;
+    --warn: #8a4d14;
+    --warn-soft: #fdf2e6;
+    --border: #e5ded2;
+    --shadow: 0 2px 10px rgba(30, 36, 33, 0.05);
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #131715;
+      --surface: #1c221f;
+      --surface-soft: #252c28;
+      --ink: #f0ede6;
+      --muted: #a1a6a1;
+      --accent: #5cb89c;
+      --accent-soft: #1d352d;
+      --accent-ink: #b9ebd9;
+      --warn: #e09f5a;
+      --warn-soft: #33271a;
+      --border: #2e3632;
+      --shadow: 0 2px 12px rgba(0, 0, 0, 0.28);
+    }
+  }
+  * { box-sizing: border-box; }
+  html, body {
+    margin: 0;
+    padding: 0;
+    background: var(--bg);
+    color: var(--ink);
+    font-family: 'Pretendard', -apple-system, BlinkMacSystemFont, sans-serif;
+    -webkit-font-smoothing: antialiased;
+  }
+  .wrap {
+    max-width: 860px;
+    margin: 0 auto;
+    padding: 18px 16px calc(34px + env(safe-area-inset-bottom));
+  }
+  header {
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 12px;
+    margin-bottom: 14px;
+    flex-wrap: wrap;
+  }
+  .title-area { min-width: 0; }
+  .title-area h1 {
+    margin: 0;
+    font-family: 'Hahmlet', Georgia, serif;
+    font-size: calc(22px * var(--s));
+    font-weight: 700;
+    letter-spacing: -0.02em;
+    line-height: 1.3;
+  }
+  .title-area p {
+    margin: 4px 0 0;
+    font-size: calc(13px * var(--s));
+    color: var(--muted);
+    line-height: 1.45;
+  }
+  .fbar {
+    display: inline-flex;
+    background: var(--surface-soft);
+    border-radius: 999px;
+    padding: 3px;
+    flex-shrink: 0;
+  }
+  .fbar button {
+    border: 0;
+    background: transparent;
+    color: var(--muted);
+    font-family: inherit;
+    font-size: 12.5px;
+    font-weight: 600;
+    padding: 6px 10px;
+    border-radius: 999px;
+    cursor: pointer;
+    min-height: 34px;
+  }
+  .fbar button.on {
+    background: var(--surface);
+    color: var(--ink);
+    box-shadow: var(--shadow);
+  }
+  .search-box {
+    display: flex;
+    gap: 8px;
+    background: var(--surface);
+    border: 1.5px solid var(--border);
+    border-radius: 14px;
+    padding: 6px 6px 6px 14px;
+    box-shadow: var(--shadow);
+    margin-bottom: 10px;
+  }
+  .search-box:focus-within { border-color: var(--accent); }
+  .search-box input {
+    flex: 1;
+    min-width: 0;
+    border: 0;
+    outline: 0;
+    background: transparent;
+    color: var(--ink);
+    font-family: inherit;
+    font-size: calc(16px * var(--s));
+  }
+  .search-box button {
+    border: 0;
+    background: var(--accent);
+    color: #fff;
+    font-family: inherit;
+    font-size: calc(14.5px * var(--s));
+    font-weight: 700;
+    padding: 10px 16px;
+    border-radius: 10px;
+    cursor: pointer;
+    flex-shrink: 0;
+    min-height: 44px;
+  }
+  .search-box button:active { transform: scale(.97); }
+  .chips-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-bottom: 12px;
+  }
+  .chip {
+    border: 1px solid var(--border);
+    background: var(--surface);
+    color: var(--ink);
+    font-family: inherit;
+    font-size: calc(12.5px * var(--s));
+    padding: 6px 11px;
+    border-radius: 999px;
+    cursor: pointer;
+    min-height: 34px;
+  }
+  .chip:active { transform: scale(.97); }
+  .summary-txt {
+    font-size: calc(13.5px * var(--s));
+    color: var(--muted);
+    margin-bottom: 12px;
+    line-height: 1.5;
+  }
+  .summary-txt b { color: var(--ink); }
+  .notice {
+    background: var(--surface-soft);
+    border-radius: 12px;
+    padding: 10px 13px;
+    font-size: calc(12.5px * var(--s));
+    color: var(--muted);
+    line-height: 1.55;
+    margin-bottom: 14px;
+  }
+  .lib-grid {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 12px;
+  }
+  @media (min-width: 720px) {
+    .lib-grid { grid-template-columns: 1fr 1fr; }
+  }
+  .lib-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 14px;
+    box-shadow: var(--shadow);
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    min-width: 0;
+  }
+  .lib-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; }
+  .lib-title { font-weight: 800; font-size: calc(16px * var(--s)); line-height: 1.3; }
+  .lib-sub { font-size: calc(12.5px * var(--s)); color: var(--muted); margin-top: 3px; line-height: 1.45; }
+  .badge {
+    font-size: calc(11.5px * var(--s));
+    font-weight: 700;
+    padding: 3px 9px;
+    border-radius: 999px;
+    white-space: nowrap;
+    flex-shrink: 0;
+    background: var(--surface-soft);
+    color: var(--muted);
+  }
+  .lib-list { display: flex; flex-direction: column; gap: 8px; }
+  .lib-item {
+    background: var(--bg);
+    border-radius: 12px;
+    padding: 11px 12px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+  .lib-item-name { font-weight: 700; font-size: calc(14.5px * var(--s)); line-height: 1.35; }
+  .lib-item-meta { font-size: calc(12.5px * var(--s)); color: var(--muted); line-height: 1.45; margin-top: 2px; }
+  .lib-links { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+  .open-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 5px;
+    text-decoration: none;
+    background: var(--accent);
+    color: #fff;
+    font-size: calc(13.5px * var(--s));
+    font-weight: 700;
+    padding: 10px 14px;
+    border-radius: 10px;
+    min-height: 44px;
+    line-height: 1.3;
+    word-break: keep-all;
+  }
+  .open-btn:active { transform: scale(.97); }
+  .open-btn.idle { background: var(--accent-soft); color: var(--accent-ink); }
+  .home-link {
+    font-size: calc(12.5px * var(--s));
+    color: var(--accent);
+    text-decoration: none;
+    font-weight: 600;
+    padding: 8px 4px;
+  }
+  .home-link:hover { text-decoration: underline; }
+  .foot-note {
+    margin-top: 18px;
+    text-align: center;
+    font-size: calc(12px * var(--s));
+    color: var(--muted);
+    line-height: 1.6;
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="title-area">
+      <h1>내 전자도서관 이북 검색</h1>
+      <p>제주한라 · 꿈바당 · 강남 · 강진 · 광주통합 · 광주서구 · 대구학생</p>
+    </div>
+    <div class="fbar" role="group" aria-label="글씨 크기">
+      <button type="button" data-scale="1">보통</button>
+      <button type="button" data-scale="1.15">크게</button>
+      <button type="button" data-scale="1.3">더 크게</button>
+    </div>
+  </header>
+
+  <form class="search-box" id="searchForm" autocomplete="off">
+    <input id="qInput" type="search" placeholder="책 제목이나 저자를 입력하세요 (예: 나목)" aria-label="책 제목이나 저자">
+    <button id="searchBtn" type="submit">검색</button>
+  </form>
+
+  <div class="chips-row" id="historyRow"></div>
+
+  <div class="summary-txt" id="summaryTxt">책 제목을 입력하면 7개 전자도서관의 검색 결과 바로가기가 만들어져요.</div>
+
+  <div class="notice">
+    도서관마다 미리 회원가입·로그인(제주 도민증, 시민 인증 등)이 필요할 수 있어요. 대출 가능 여부는 각 도서관의 검색 결과 화면에서 확인해 주세요.
+  </div>
+
+  <div class="lib-grid" id="libGrid"></div>
+
+  <p class="foot-note">내 전자도서관 이북 검색 · 지남매 통합 홈의 6개 앱 중 하나예요.</p>
+</div>
+
+<script>
+(function(){
+  'use strict';
+  var GROUPS = [
+    {
+      group: '제주한라도서관',
+      badge: '제주',
+      items: [
+        { name: '제주한라도서관 · 교보 구독형', platform: '교보전자도서관', note: '제주 도민 · 대기 없는 구독형', home: 'https://hallalib.dkyobobook.co.kr', type: 'kyobo' },
+        { name: '제주한라도서관 · 예스24', platform: '예스24전자도서관', note: '자체 포트(:8081)로 직접 열어서 확인', home: 'http://hallalib.jeju.go.kr:8081', type: 'direct', template: 'http://hallalib.jeju.go.kr:8081/search/?srch_order=total&src_key={q}' }
+      ]
+    },
+    {
+      group: '꿈바당도서관',
+      badge: '제주',
+      items: [
+        { name: '꿈바당도서관 · 북큐브', platform: '북큐브', note: '제주 꿈바당어린이도서관', home: 'http://jjdream.bookcube.biz', type: 'bookcube' }
+      ]
+    },
+    {
+      group: '강남구전자도서관',
+      badge: '강남',
+      items: [
+        { name: '강남구전자도서관 · 통합', platform: '교보 · 통합', note: '강남구민·직장인·학생', home: 'https://ebook.gangnam.go.kr', type: 'gangnam' }
+      ]
+    },
+    {
+      group: '강진군전자도서관',
+      badge: '강진',
+      items: [
+        { name: '강진군전자도서관 · 교보 소장형', platform: '교보전자도서관', note: '자체 포트(:446)로 직접 열어서 확인 (구독형 종료)', home: 'https://www.gjlib.go.kr:446/elibrary-front', type: 'direct', template: 'https://www.gjlib.go.kr:446/elibrary-front/search/searchList.ink?schClst=all&schDvsn=000&orderByKey=&schTxt={q}' }
+      ]
+    },
+    {
+      group: '광주통합전자도서관',
+      badge: '광주',
+      items: [
+        { name: '광주광역시립 · 교보 구독형', platform: '교보전자도서관', note: '광주시민 정회원', home: 'https://citylib.dkyobobook.co.kr', type: 'kyobo' },
+        { name: '광주교육청 · 교보 구독형', platform: '교보전자도서관', note: '광주교육청 통합도서관', home: 'https://libgen.dkyobobook.co.kr', type: 'kyobo' },
+        { name: '광주교육청 · 교보 소장형', platform: '교보 소장형', note: '소장형 전자책', home: 'https://libebook.gen.go.kr/elibrary-front', type: 'kyobo' }
+      ]
+    },
+    {
+      group: '광주서구 통합전자도서관',
+      badge: '광주서구',
+      items: [
+        { name: '광주서구 · 교보 구독형', platform: '교보전자도서관', note: '광주 서구 정회원', home: 'https://seogulib.dkyobobook.co.kr', type: 'kyobo' }
+      ]
+    },
+    {
+      group: '대구학생전자도서관',
+      badge: '대구',
+      items: [
+        { name: '대구학생 · 교보 구독형', platform: '교보전자도서관', note: '대구 학생·학부모·교직원', home: 'https://dgelib-r.dkyobobook.co.kr', type: 'kyobo' },
+        { name: '대구학생 · 교보/예스24 소장형', platform: '교보 · YES24 · 북큐브', note: '교보·YES24·북큐브 소장형 통합', home: 'https://dgelib.dkyobobook.co.kr', type: 'kyobo' },
+        { name: '대구학생 · 북큐브', platform: '북큐브', note: '대구학생 북큐브', home: 'http://dgelib.bookcube.biz', type: 'bookcube' }
+      ]
+    }
+  ];
+
+  var qInput = document.getElementById('qInput');
+  var libGrid = document.getElementById('libGrid');
+  var summaryTxt = document.getElementById('summaryTxt');
+  var historyRow = document.getElementById('historyRow');
+  var HISTORY_KEY = 'ebook_history_v1';
+  var SCALE_KEY = 'ebook_font_scale';
+  var historyList = ['나목', '박완서'];
+  try {
+    var savedH = JSON.parse(localStorage.getItem(HISTORY_KEY) || 'null');
+    if(Array.isArray(savedH) && savedH.length) historyList = savedH;
+  } catch(e){}
+
+  /* ---------- 글씨 크기 ---------- */
+  var scaleBtns = document.querySelectorAll('.fbar button');
+  function applyScale(v){
+    var val = String(v || '1');
+    document.documentElement.style.setProperty('--s', val);
+    scaleBtns.forEach(function(b){ b.classList.toggle('on', b.dataset.scale === val); });
+  }
+  var savedScale = '1';
+  try { savedScale = localStorage.getItem(SCALE_KEY) || '1'; } catch(e){}
+  applyScale(savedScale);
+  scaleBtns.forEach(function(b){ b.addEventListener('click', function(){
+    try { localStorage.setItem(SCALE_KEY, b.dataset.scale); } catch(e){}
+    applyScale(b.dataset.scale);
+  }); });
+
+  /* ---------- EUC-KR 인코딩 (강남구 전자도서관 검색 주소용) ---------- */
+  var euckrMap = null;
+  function buildEuckrMap(){
+    var map = {};
+    try {
+      var dec = new TextDecoder('euc-kr');
+      for(var lead = 0x81; lead <= 0xFE; lead++){
+        for(var trail = 0x41; trail <= 0xFE; trail++){
+          if(trail === 0x7F) continue;
+          var ch = dec.decode(new Uint8Array([lead, trail]));
+          if(ch && ch !== '\uFFFD' && ch.length === 1 && !map[ch]) map[ch] = [lead, trail];
+        }
+      }
+    } catch(e){}
+    for(var c = 0; c < 0x80; c++) map[String.fromCharCode(c)] = [c];
+    return map;
+  }
+  function encodeEuckr(str){
+    if(!euckrMap) euckrMap = buildEuckrMap();
+    var out = '';
+    for(var i = 0; i < str.length; i++){
+      var ch = str[i];
+      var bytes = euckrMap[ch];
+      if(bytes){
+        for(var j = 0; j < bytes.length; j++) out += '%' + bytes[j].toString(16).toUpperCase().padStart(2, '0');
+      } else {
+        out += encodeURIComponent(ch);
+      }
+    }
+    return out;
+  }
+
+  function searchUrl(item, q){
+    if(!q) return '';
+    var qUtf = encodeURIComponent(q);
+    if(item.type === 'direct') return item.template.replace('{q}', qUtf);
+    var base = item.home;
+    if(item.type === 'kyobo'){
+      return base + '/search/searchList.ink?schClst=all&schDvsn=000&orderByKey=&schTxt=' + qUtf;
+    }
+    if(item.type === 'bookcube'){
+      return base + '/FxLibrary/product/list/?page=1&keyoption2=0&category=&searchoption=1&searchType=search&keyword=' + qUtf;
+    }
+    if(item.type === 'gangnam'){
+      return base + '/elibbook/book_info.asp?strSearch=' + encodeEuckr(q) + '&search=title';
+    }
+    return base;
+  }
+
+  function renderCards(q){
+    libGrid.innerHTML = '';
+    GROUPS.forEach(function(g){
+      var card = document.createElement('section');
+      card.className = 'lib-card';
+      var head = document.createElement('div');
+      head.className = 'lib-head';
+      head.innerHTML = '<div><div class="lib-title">' + esc(g.group) + '</div><div class="lib-sub">' + g.items.length + '개 전자도서관</div></div>' +
+        '<span class="badge">' + esc(g.badge) + '</span>';
+      card.appendChild(head);
+
+      var list = document.createElement('div');
+      list.className = 'lib-list';
+      g.items.forEach(function(it){
+        var box = document.createElement('div');
+        box.className = 'lib-item';
+        var info = document.createElement('div');
+        info.innerHTML = '<div class="lib-item-name">' + esc(it.name) + '</div>' +
+          '<div class="lib-item-meta">' + esc(it.platform) + ' · ' + esc(it.note) + '</div>';
+        box.appendChild(info);
+
+        var links = document.createElement('div');
+        links.className = 'lib-links';
+        var url = searchUrl(it, q);
+        var a = document.createElement('a');
+        a.className = 'open-btn' + (q ? '' : ' idle');
+        a.target = '_blank';
+        a.rel = 'noopener';
+        if(q){
+          a.href = url;
+          a.textContent = '“' + q + '” 검색결과 열기 ↗';
+          var homeA = document.createElement('a');
+          homeA.className = 'home-link';
+          homeA.href = it.home;
+          homeA.target = '_blank';
+          homeA.rel = 'noopener';
+          homeA.textContent = '첫 화면 ↗';
+          links.appendChild(a);
+          links.appendChild(homeA);
+        } else {
+          a.href = it.home;
+          a.textContent = '도서관 열기 ↗';
+          links.appendChild(a);
+        }
+        box.appendChild(links);
+        list.appendChild(box);
+      });
+      card.appendChild(list);
+      libGrid.appendChild(card);
+    });
+  }
+
+  function renderHistory(){
+    historyRow.innerHTML = '';
+    historyList.slice(0, 6).forEach(function(q){
+      var b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'chip';
+      b.textContent = q;
+      b.addEventListener('click', function(){
+        qInput.value = q;
+        runSearch(q);
+      });
+      historyRow.appendChild(b);
+    });
+  }
+
+  function runSearch(q){
+    q = String(q || '').trim();
+    if(!q){
+      summaryTxt.innerHTML = '책 제목을 입력하면 7개 전자도서관의 검색 결과 바로가기가 만들어져요.';
+      renderCards('');
+      return;
+    }
+    qInput.value = q;
+    historyList = [q].concat(historyList.filter(function(x){ return x !== q; })).slice(0, 8);
+    try { localStorage.setItem(HISTORY_KEY, JSON.stringify(historyList)); } catch(e){}
+    renderHistory();
+    summaryTxt.innerHTML = '<b>“' + esc(q) + '”</b> — 7개 전자도서관에서 검색 결과를 새 창으로 열어 보세요.';
+    renderCards(q);
+  }
+
+  function esc(s){
+    return String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+  }
+
+  document.getElementById('searchForm').addEventListener('submit', function(e){
+    e.preventDefault();
+    runSearch(qInput.value);
+  });
+
+  renderHistory();
+  renderCards('');
+  // 주소에 ?q=검색어 가 붙어 있으면 바로 검색해요.
+  try {
+    var params = new URLSearchParams(location.search);
+    var initialQ = params.get('q');
+    if(initialQ) runSearch(initialQ);
+  } catch(e){}
+})();
+</script>
+</body>
+</html>

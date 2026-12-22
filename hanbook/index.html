@@ -1,0 +1,1067 @@
+<!DOCTYPE html>
+<html lang="ko" data-wide>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#fbf8f2">
+<link rel="icon" type="image/png" sizes="256x256" href="../tree-logo.png">
+<link rel="apple-touch-icon" sizes="180x180" href="../apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="한책 책나무">
+<title>한책 책나무</title>
+<style>
+:root{
+  --s:1;
+  --paper:#fbf8f2;
+  --paper2:#f3ede2;
+  --card:#ffffff;
+  --ink:#1e1c18;
+  --ink2:#5e584f;
+  --line:#e5ddd0;
+  --line2:#d4c9b8;
+  --accent:#266348;
+  --accent-bg:#eaf3ee;
+  --warn:#b3640a;
+  --warn-bg:#fdf4e4;
+  --danger:#b52b2b;
+  --danger-bg:#fdecec;
+  --shadow:0 2px 10px rgba(30,28,24,.06);
+  --f-title:"Hahmlet",Georgia,serif;
+  --f-body:"Pretendard",-apple-system,BlinkMacSystemFont,sans-serif;
+  --f-mono:"JetBrains Mono",ui-monospace,monospace;
+}
+@media (prefers-color-scheme:dark){
+  :root{
+    --paper:#161513;
+    --paper2:#1f1d1a;
+    --card:#24211d;
+    --ink:#f2ede4;
+    --ink2:#b4ab9d;
+    --line:#34302a;
+    --line2:#464038;
+    --accent:#66c296;
+    --accent-bg:#1b2e25;
+    --warn:#f0a848;
+    --warn-bg:#332614;
+    --danger:#f07171;
+    --danger-bg:#361c1c;
+    --shadow:0 2px 12px rgba(0,0,0,.35);
+  }
+}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0;background:var(--paper);color:var(--ink);font-family:var(--f-body);-webkit-font-smoothing:antialiased}
+body{padding-bottom:calc(28px + env(safe-area-inset-bottom))}
+.wrap{max-width:760px;margin:0 auto;padding:14px 14px 20px}
+
+/* Header */
+.hd{display:flex;align-items:center;justify-content:space-between;gap:10px;padding-bottom:12px;border-bottom:1px solid var(--line)}
+.brand{display:flex;align-items:center;gap:8px;min-width:0}
+.brand-ic{width:34px;height:34px;border-radius:10px;background:var(--accent-bg);color:var(--accent);display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.brand h1{margin:0;font-family:var(--f-title);font-size:calc(19px * var(--s));font-weight:700;letter-spacing:-.02em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+
+/* Font size bar */
+.fbar{display:inline-flex;background:var(--paper2);border:1px solid var(--line);border-radius:99px;padding:2px;flex-shrink:0}
+.fbar button{border:0;background:transparent;color:var(--ink2);font-family:var(--f-body);font-size:12px;font-weight:600;padding:5px 9px;border-radius:99px;cursor:pointer}
+.fbar button.on{background:var(--card);color:var(--ink);box-shadow:0 1px 3px rgba(0,0,0,.1)}
+
+/* Search box */
+.search-card{margin-top:14px;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px;box-shadow:var(--shadow)}
+.search-row{display:flex;gap:8px;align-items:stretch}
+.search-in{flex:1;min-width:0;border:1.5px solid var(--line2);background:var(--paper);color:var(--ink);border-radius:12px;padding:11px 13px;font-family:var(--f-body);font-size:calc(15px * var(--s));outline:none}
+.search-in:focus{border-color:var(--accent)}
+.btn-go{border:0;background:var(--accent);color:#fff;font-family:var(--f-body);font-size:calc(15px * var(--s));font-weight:700;padding:0 16px;border-radius:12px;cursor:pointer;white-space:nowrap}
+.btn-go:active{transform:scale(.97)}
+.scan-row{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:10px;flex-wrap:wrap}
+.btn-scan{display:inline-flex;align-items:center;gap:7px;border:1.5px dashed var(--accent);background:var(--accent-bg);color:var(--accent);font-family:var(--f-body);font-size:calc(14px * var(--s));font-weight:700;padding:9px 14px;border-radius:11px;cursor:pointer}
+.btn-scan:active{transform:scale(.98)}
+.hint{font-size:calc(12.5px * var(--s));color:var(--ink2);margin:0;line-height:1.45}
+input[type="file"]{display:none}
+
+/* Notice */
+.notice{margin-top:12px;background:var(--paper2);border:1px solid var(--line);border-radius:12px;padding:10px 13px;font-size:calc(12.5px * var(--s));line-height:1.55;color:var(--ink2)}
+.notice b{color:var(--ink);font-weight:700}
+
+/* Status banner */
+.status{margin-top:12px;padding:11px 14px;border-radius:12px;font-size:calc(14px * var(--s));line-height:1.5;display:none}
+.status.show{display:block}
+.status.info{background:var(--paper2);border:1px solid var(--line);color:var(--ink)}
+.status.err{background:var(--danger-bg);border:1px solid color-mix(in srgb,var(--danger) 35%,transparent);color:var(--danger)}
+
+/* Candidate picker */
+.cands{margin-top:14px;display:none}
+.cands.show{display:block}
+.sec-h{font-size:calc(13.5px * var(--s));font-weight:700;color:var(--ink2);margin:0 0 8px 2px;display:flex;align-items:center;justify-content:space-between}
+.cand-list{display:grid;grid-template-columns:1fr;gap:8px}
+@media (min-width:600px){.cand-list{grid-template-columns:1fr 1fr}}
+.cand{display:flex;gap:11px;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:13px;padding:10px;cursor:pointer;text-align:left;width:100%;color:var(--ink);font-family:var(--f-body)}
+.cand:active{transform:scale(.99)}
+.cand img{width:50px;height:70px;object-fit:cover;border-radius:6px;background:var(--paper2);flex-shrink:0;border:1px solid var(--line)}
+.cand-meta{min-width:0;flex:1}
+.cand-ti{font-weight:700;font-size:calc(14.5px * var(--s));line-height:1.35;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.cand-sub{font-size:calc(12.5px * var(--s));color:var(--ink2);margin-top:4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+
+/* Book Report Card */
+.report{margin-top:16px;background:var(--card);border:1px solid var(--line);border-radius:18px;padding:16px;box-shadow:var(--shadow);display:none}
+.report.show{display:block}
+.book-top{display:flex;gap:14px;align-items:flex-start}
+.book-cov{width:88px;height:124px;border-radius:9px;object-fit:cover;background:var(--paper2);border:1px solid var(--line);flex-shrink:0;box-shadow:0 3px 8px rgba(0,0,0,.1)}
+.book-info{min-width:0;flex:1}
+.badge-overall{display:inline-flex;align-items:center;gap:5px;font-size:calc(12.5px * var(--s));font-weight:800;padding:4px 10px;border-radius:99px;margin-bottom:7px}
+.badge-overall.safe{background:var(--accent-bg);color:var(--accent)}
+.badge-overall.mild{background:var(--warn-bg);color:var(--warn)}
+.badge-overall.warn{background:var(--warn-bg);color:var(--warn);border:1px solid color-mix(in srgb,var(--warn) 40%,transparent)}
+.badge-overall.danger{background:var(--danger-bg);color:var(--danger);border:1px solid color-mix(in srgb,var(--danger) 40%,transparent)}
+.book-ti{margin:0;font-family:var(--f-title);font-size:calc(20px * var(--s));line-height:1.3;font-weight:700;word-break:keep-all}
+.book-au{margin:6px 0 0;font-size:calc(13.5px * var(--s));color:var(--ink2);line-height:1.45}
+.book-isbn{margin:6px 0 0;font-family:var(--f-mono);font-size:calc(12px * var(--s));color:var(--ink2)}
+.heur-note{margin:0 0 8px;font-size:calc(12px * var(--s));line-height:1.5;color:var(--warn);background:var(--warn-bg);border-radius:8px;padding:7px 9px;word-break:keep-all}
+.cats{display:flex;flex-wrap:wrap;gap:5px;margin-top:8px}
+.cat-tag{font-size:calc(11.5px * var(--s));padding:2px 8px;border-radius:6px;background:var(--paper2);color:var(--ink2);border:1px solid var(--line)}
+
+/* Family reading guide */
+.fam-box{margin-top:15px;display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.fam-item{background:var(--paper);border:1px solid var(--line);border-radius:12px;padding:9px 8px;text-align:center}
+.fam-who{font-size:calc(12px * var(--s));color:var(--ink2);font-weight:600}
+.fam-val{margin-top:4px;font-size:calc(13px * var(--s));font-weight:800;line-height:1.3;word-break:keep-all}
+
+/* 6 Harm Criteria */
+.crit-sec{margin-top:16px;padding-top:14px;border-top:1px solid var(--line)}
+.crit-title{margin:0 0 10px;font-size:calc(14.5px * var(--s));font-weight:800}
+.crit-grid{display:grid;grid-template-columns:1fr;gap:8px}
+@media (min-width:600px){.crit-grid{grid-template-columns:1fr 1fr}}
+.crit-card{border-radius:12px;padding:11px 12px;border:1px solid var(--line);background:var(--paper)}
+.crit-card.mild,.crit-card.warn,.crit-card.caution{background:var(--warn-bg);border-color:color-mix(in srgb,var(--warn) 35%,var(--line))}
+.crit-card.높음{background:var(--danger-bg);border-color:color-mix(in srgb,var(--danger) 40%,var(--line))}
+.crit-head{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.crit-name{font-size:calc(13.5px * var(--s));font-weight:700;color:var(--ink2)}
+.crit-pill{font-size:calc(12.5px * var(--s));font-weight:800;padding:2px 9px;border-radius:99px;background:var(--accent-bg);color:var(--accent)}
+.crit-card.mild .crit-pill,.crit-card.warn .crit-pill,.crit-card.caution .crit-pill{background:color-mix(in srgb,var(--warn) 18%,transparent);color:var(--warn)}
+.crit-card.높음 .crit-pill{background:color-mix(in srgb,var(--danger) 18%,transparent);color:var(--danger)}
+.crit-note{margin:6px 0 0;font-size:calc(13px * var(--s));line-height:1.5;color:var(--ink);word-break:keep-all}
+
+/* Summary */
+.sum-sec{margin-top:16px;padding-top:14px;border-top:1px solid var(--line)}
+.sum-p{margin:0;font-size:calc(15px * var(--s));line-height:1.72;color:var(--ink);word-break:keep-all}
+.basis{margin:10px 0 0;font-size:calc(12px * var(--s));color:var(--ink2);line-height:1.45}
+
+details.raw-box{margin-top:12px;border:1px solid var(--line);border-radius:12px;background:var(--paper);padding:9px 12px}
+details.raw-box summary{cursor:pointer;font-size:calc(13px * var(--s));font-weight:700;color:var(--ink2)}
+.raw-txt{margin-top:9px;font-size:calc(13px * var(--s));line-height:1.65;color:var(--ink2);white-space:pre-line;word-break:keep-all}
+
+.actions-row{margin-top:14px;display:flex;gap:8px;flex-wrap:wrap}
+.act-link{display:inline-flex;align-items:center;gap:6px;text-decoration:none;font-size:calc(13.5px * var(--s));font-weight:700;padding:9px 13px;border-radius:11px;border:1px solid var(--line2);background:var(--paper2);color:var(--ink)}
+.act-link.pri{background:var(--accent-bg);border-color:color-mix(in srgb,var(--accent) 40%,transparent);color:var(--accent)}
+
+/* Recent books */
+.recent{margin-top:20px}
+.rec-list{display:flex;flex-direction:column;gap:8px}
+.rec-item{display:flex;align-items:center;gap:10px;background:var(--card);border:1px solid var(--line);border-radius:13px;padding:9px 11px}
+.rec-btn{display:flex;align-items:center;gap:10px;flex:1;min-width:0;border:0;background:transparent;padding:0;text-align:left;color:var(--ink);font-family:var(--f-body);cursor:pointer}
+.rec-btn img{width:38px;height:54px;object-fit:cover;border-radius:5px;background:var(--paper2);flex-shrink:0;border:1px solid var(--line)}
+.rec-ti{font-size:calc(14px * var(--s));font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rec-sub{font-size:calc(12px * var(--s));color:var(--ink2);margin-top:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rec-del{border:0;background:transparent;color:var(--ink2);font-size:16px;padding:6px 8px;cursor:pointer;border-radius:8px;flex-shrink:0}
+.foot-note{margin-top:18px;font-size:calc(12px * var(--s));color:var(--ink2);line-height:1.6;text-align:center}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="hd">
+    <div class="brand">
+      <div class="brand-ic" aria-hidden="true">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><line x1="21" y1="21" x2="16.65" y2="16.65"/><line x1="8" y1="11" x2="14" y2="11"/></svg>
+      </div>
+      <h1>한책 책나무</h1>
+    </div>
+    <div class="fbar" role="group" aria-label="글씨 크기">
+      <button type="button" data-scale="1">보통</button>
+      <button type="button" data-scale="1.15">크게</button>
+      <button type="button" data-scale="1.3">더 크게</button>
+    </div>
+  </header>
+
+  <section class="search-card">
+    <form id="searchForm" class="search-row">
+      <input id="qInput" class="search-in" type="search" placeholder="책 제목 또는 바코드(ISBN) 입력" autocomplete="off">
+      <button class="btn-go" type="submit">확인</button>
+    </form>
+    <div class="scan-row" id="scanRow" style="display:none">
+      <label class="btn-scan" for="barcodeFile">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg>
+        바코드 사진 찍기 / 올리기
+      </label>
+      <input id="barcodeFile" type="file" accept="image/*" capture="environment">
+      <p class="hint">책 뒤 바코드를 찍으면 ISBN으로 바로 찾아드려요.</p>
+    </div>
+    <p class="hint" id="searchHint" style="margin-top:10px">알라딘 · 예스24 · Open Library에서 책을 찾고, 책소개·분류로 <b>6가지 심의 기준</b>을 자동으로 살펴드려요.</p>
+  </section>
+
+  <div class="notice">
+    <b>참고용 자동 분석이에요.</b> 책소개와 분류의 키워드로 판단하므로 책 전체 내용을 반영하지 못할 수 있어요. 리뷰까지 자세한 심의는 미니앱 <b>「한책 책나무」</b>에서 “피치에게 리뷰까지 더 자세히 물어보기”로 확인해 주세요.
+  </div>
+
+  <div id="statusBox" class="status"></div>
+
+  <section id="candSec" class="cands">
+    <h2 class="sec-h">검색된 책 — 맞는 책을 골라 주세요</h2>
+    <div id="candList" class="cand-list"></div>
+  </section>
+
+  <article id="reportCard" class="report"></article>
+
+  <section id="recentSec" class="recent" style="display:none">
+    <h2 class="sec-h">최근 확인한 책</h2>
+    <div id="recentList" class="rec-list"></div>
+  </section>
+
+  <p class="foot-note">한책 책나무 · 지남매 통합 홈의 6개 앱 중 하나예요.</p>
+</div>
+
+<script>
+(function(){
+  'use strict';
+  var esc = function(s){ return String(s == null ? '' : s).replace(/[&<>"']/g, function(m){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]; }); };
+  var cleanWs = function(s){ return String(s || '').replace(/\u00a0/g, ' ').replace(/\s+/g, ' ').trim(); };
+  var coverSrc = function(url){ return url ? String(url).replace(/^http:/i, 'https:') : ''; };
+
+  /* ---------- font scale ---------- */
+  var scaleBtns = document.querySelectorAll('.fbar button');
+  function applyScale(val){
+    var v = String(val || '1');
+    document.documentElement.style.setProperty('--s', v);
+    scaleBtns.forEach(function(b){ b.classList.toggle('on', b.dataset.scale === v); });
+  }
+  var savedScale = '1';
+  try { savedScale = localStorage.getItem('hanbook_font_scale') || '1'; } catch(e){}
+  applyScale(savedScale);
+  scaleBtns.forEach(function(b){ b.addEventListener('click', function(){
+    try { localStorage.setItem('hanbook_font_scale', b.dataset.scale); } catch(e){}
+    applyScale(b.dataset.scale);
+  }); });
+
+  var statusBox = document.getElementById('statusBox');
+  var candSec = document.getElementById('candSec');
+  var candList = document.getElementById('candList');
+  var reportCard = document.getElementById('reportCard');
+  var recentSec = document.getElementById('recentSec');
+  var recentList = document.getElementById('recentList');
+  var qInput = document.getElementById('qInput');
+
+  function setStatus(msg, kind){
+    if(!msg){ statusBox.className = 'status'; statusBox.textContent = ''; return; }
+    statusBox.className = 'status show ' + (kind || 'info');
+    statusBox.textContent = msg;
+  }
+
+  /* ---------- reader proxy (알라딘·예스24는 CORS를 막아 두어 r.jina.ai를 거쳐요) ---------- */
+  var READ_HOST = 'https://r.jina.ai/';
+  function readerFetch(target, fmt, ms){
+    var ctrl = new AbortController();
+    var t = setTimeout(function(){ ctrl.abort(); }, ms || 25000);
+    function opts(headers){ return { signal: ctrl.signal, cache: 'no-store', headers: headers || {} }; }
+    var heads = fmt ? { 'X-Return-Format': fmt } : {};
+    return fetch(READ_HOST + target, opts(heads)).then(function(r){
+      if(!r.ok){ var e = new Error('HTTP ' + r.status); e.status = r.status; throw e; }
+      return r.text();
+    }).catch(function(err){
+      if(err && err.status) throw err;
+      return fetch(READ_HOST + target, opts({})).then(function(r){
+        if(!r.ok){ var e = new Error('HTTP ' + r.status); e.status = r.status; throw e; }
+        return r.text();
+      });
+    }).finally(function(){ clearTimeout(t); });
+  }
+  function fetchJson(url, ms){
+    var ctrl = new AbortController();
+    var t = setTimeout(function(){ ctrl.abort(); }, ms || 9000);
+    return fetch(url, { signal: ctrl.signal, cache: 'no-store' }).then(function(r){
+      if(!r.ok) throw new Error('HTTP ' + r.status);
+      return r.json();
+    }).finally(function(){ clearTimeout(t); });
+  }
+
+  /* ---------- 검색: 알라딘 → 예스24 → Open Library ---------- */
+  var ALADIN_ITEM_URL = 'https://www.aladin.co.kr/shop/wproduct.aspx?ItemId=';
+
+  function cleanBookTitle(t){
+    t = cleanWs(t || '');
+    t = t.replace(/\s*\|.*$/, '').replace(/\s*\([^)]*\)\s*$/, '').replace(/\s*[-–—]\s*.*$/, '');
+    return t.trim();
+  }
+  function cleanAuthorShort(author){
+    if(!author) return '';
+    var a = String(author).replace(/\([^)]*\)/g, '');
+    a = a.split(/[,/|]|저|지음|글|역/)[0];
+    return cleanWs(a);
+  }
+
+  function mapAladinBox(box){
+    var a = box.querySelector('a.bo3');
+    if(!a) return null;
+    var title = cleanWs(a.textContent).slice(0, 200);
+    if(!title) return null;
+    var catEl = box.querySelector('span.tit_category');
+    var cat = catEl ? cleanWs(catEl.textContent).replace(/[\[\]]/g, '').trim() : '';
+    var authors = [];
+    box.querySelectorAll('a[href*="AuthorSearch"]').forEach(function(x){
+      var name = cleanWs(x.textContent).slice(0, 60);
+      if(!name) return;
+      var tail = '';
+      var n = x.nextSibling;
+      while(n && tail.length < 30){ tail += String(n.textContent || ''); n = n.nextSibling; }
+      var role = (tail.match(/\(([^)]{1,12})\)/) || [])[1] || '';
+      if(/그림|옮긴이|감수|편집|사진|장정/.test(role) && !/지은이|글|원저|원작/.test(role)) return;
+      if(authors.indexOf(name) < 0) authors.push(name);
+    });
+    var publisher = '';
+    var pm = box.querySelector('a[href*="PublisherSearch"]');
+    if(pm) publisher = cleanWs(pm.textContent).slice(0, 80);
+    var pubdate = '';
+    var dm = cleanWs(box.textContent).match(/(\d{4})년\s*(\d{1,2})월/);
+    if(dm) pubdate = dm[1] + '-' + ('0' + dm[2]).slice(-2);
+    var cover = '';
+    var im = box.querySelector('img[src*="/cover200/"]') || box.querySelector('img[src*="/cover500/"]') || box.querySelector('img[src*="/cover150/"]');
+    if(im) cover = String(im.getAttribute('src') || '').replace(/\/cover(150|200|500)\//, '/cover500/');
+    if(!cover){
+      var im2 = box.querySelector('img[src*="image.aladin.co.kr/product/"]');
+      if(im2) cover = String(im2.getAttribute('src') || '');
+    }
+    var iid = box.getAttribute('itemId') || '';
+    if(!iid){
+      var m = String(box.innerHTML || '').match(/ItemId=(\d+)/);
+      if(m) iid = m[1];
+    }
+    return {
+      source: 'aladin', id: iid, title: title, author: authors.join(', '), publisher: publisher,
+      pub_date: pubdate, cover: cover, url: iid ? (ALADIN_ITEM_URL + iid) : '', category_label: cat
+    };
+  }
+
+  function searchAladin(q){
+    var url = 'https://www.aladin.co.kr/search/wsearchresult.aspx?SearchTarget=Book&ViewType=Detail&SearchWord=' + encodeURIComponent(q);
+    return readerFetch(url, 'html', 30000).then(function(html){
+      if(!html || html.length < 400) return [];
+      var doc = new DOMParser().parseFromString(html, 'text/html');
+      var out = [];
+      doc.querySelectorAll('div.ss_book_box').forEach(function(b){
+        var it = mapAladinBox(b);
+        if(it && it.id) out.push(it);
+      });
+      var ql = cleanWs(q).toLowerCase();
+      out.sort(function(a, b){
+        function rank(it){
+          var t = it.title.toLowerCase();
+          return (t === ql ? 0 : 1) * 100 + (t.indexOf(ql) === 0 ? 0 : 1) * 10 + Math.min(t.length, 9) / 100;
+        }
+        return rank(a) - rank(b);
+      });
+      return out.slice(0, 10);
+    });
+  }
+
+  function searchYes24(q){
+    var url = 'https://www.yes24.com/Product/searchapi/bulletsearch/goods?query=' + encodeURIComponent(q);
+    return readerFetch(url, 'text', 20000).then(function(txt){
+      txt = String(txt || '');
+      var s = txt.indexOf('{'), e = txt.lastIndexOf('}');
+      if(s < 0 || e <= s) return [];
+      var data;
+      try { data = JSON.parse(txt.slice(s, e + 1)); } catch(err){ return []; }
+      var rows = data.lstSearchKeywordResult || [];
+      var out = [];
+      rows.forEach(function(row){
+        var g = row && row.GOODDS_INDEXES;
+        if(!g || !g.GOODS_NO) return;
+        var title = String(g.GOODS_NM || '').replace(/<[^>]+>/g, '').replace(/\s+/g, ' ').trim();
+        if(!title) return;
+        var auth = String(g.AUTH_INFO || '');
+        var first = String(auth.split('`')[0] || '').replace(/<[^>]+>/g, '');
+        first = first.replace(/(지은이|옮긴이|저|역|글|그림|편)\s*$/g, '').replace(/[,/]/g, ' ').replace(/\s+/g, ' ').trim();
+        if(!first) first = String(String(auth.split('`')[1] || '').split(',')[0] || '').trim();
+        var dm = String(g.ISS_DM || '');
+        out.push({
+          source: 'yes24', id: String(g.GOODS_NO), title: title, author: first,
+          publisher: String(g.COMPANY2 || ''), pub_date: dm.length >= 6 ? (dm.slice(0, 4) + '-' + dm.slice(4, 6)) : '',
+          cover: 'https://image.yes24.com/goods/' + g.GOODS_NO + '/L',
+          url: 'https://www.yes24.com/Product/Goods/' + g.GOODS_NO
+        });
+      });
+      var ql = cleanWs(q).toLowerCase().replace(/\s+/g, '');
+      var hit = out.filter(function(it){
+        return it.title.toLowerCase().replace(/\s+/g, '').indexOf(ql) >= 0 || it.author.toLowerCase().replace(/\s+/g, '').indexOf(ql) >= 0;
+      });
+      return (hit.length ? hit : out).slice(0, 10);
+    });
+  }
+
+  function searchOpenLib(q, isbn){
+    if(isbn){
+      return fetchJson('https://openlibrary.org/api/books?bibkeys=ISBN:' + encodeURIComponent(isbn) + '&format=json&jscmd=data', 10000).then(function(j){
+        var k = 'ISBN:' + isbn, d = j && j[k];
+        if(!d) return [];
+        var cover = (d.cover && (d.cover.large || d.cover.medium || d.cover.small)) || '';
+        return [{
+          source: 'openlibrary', id: d.key || k, title: d.title || '', author: (d.authors || []).map(function(a){ return a.name; }).join(', '),
+          publisher: (d.publishers || []).map(function(p){ return p.name; }).join(', '), pub_date: String(d.publish_date || '').slice(-4),
+          cover: cover, url: d.url || ('https://openlibrary.org/books/ISBN:' + isbn)
+        }];
+      });
+    }
+    var url = 'https://openlibrary.org/search.json?q=' + encodeURIComponent(q) + '&limit=10&fields=title,author_name,publisher,first_publish_year,cover_i,isbn,key';
+    return fetchJson(url, 10000).then(function(r){
+      return (r.docs || []).map(function(d){
+        return {
+          source: 'openlibrary', id: d.key || '', title: d.title || '', author: (d.author_name || []).slice(0, 3).join(', '),
+          publisher: (d.publisher || [])[0] || '', pub_date: d.first_publish_year ? String(d.first_publish_year) : '',
+          cover: d.cover_i ? ('https://covers.openlibrary.org/b/id/' + d.cover_i + '-M.jpg') : '',
+          url: d.key ? ('https://openlibrary.org' + d.key) : ''
+        };
+      }).filter(function(x){ return x.title; });
+    });
+  }
+
+  /* ---------- 상세: 알라딘·예스24·Open Library ---------- */
+  function fetchAladinDetail(itemId){
+    if(!itemId) return Promise.reject(new Error('no id'));
+    var url = ALADIN_ITEM_URL + itemId;
+    return readerFetch(url, 'html', 30000).then(function(html){
+      var doc = new DOMParser().parseFromString(html, 'text/html');
+      var ogT = doc.querySelector('meta[property="og:title"]');
+      var ogD = doc.querySelector('meta[property="og:description"]');
+      var ogI = doc.querySelector('meta[property="og:image"]');
+      var rawTitle = cleanWs(ogT ? ogT.getAttribute('content') : '').replace(' - 알라딘', '');
+      var title = rawTitle, authFallback = '';
+      if(rawTitle.indexOf('|') >= 0){ var sp = rawTitle.split('|'); title = cleanWs(sp[0]); authFallback = cleanWs(sp[1] || ''); }
+      title = title || ('도서 #' + itemId);
+      var ogDesc = cleanWs(ogD ? ogD.getAttribute('content') : '');
+      var cover = ogI ? (ogI.getAttribute('content') || '') : '';
+
+      var subEl = doc.querySelector('li.Ere_sub2_title');
+      var subLi = subEl ? cleanWs(subEl.textContent) : '';
+      var author = '', publisher = '', pubDate = '';
+      if(subEl){
+        var mDate = subLi.match(/(\d{4}-\d{2}-\d{2}|\d{4}년\s*\d{1,2}월)/);
+        if(mDate) pubDate = mDate[1];
+        var authParts = [];
+        subEl.querySelectorAll('a[href*="AuthorSearch"]').forEach(function(a){
+          var n = cleanWs(a.textContent);
+          if(n && authParts.indexOf(n) < 0) authParts.push(n);
+        });
+        if(authParts.length) author = authParts.join(', ');
+        var pubA = subEl.querySelector('a[href*="PublisherSearch"]');
+        if(pubA) publisher = cleanWs(pubA.textContent);
+        if(!author || !publisher){
+          var parts = subLi.split('|').map(function(s){ return s.trim(); });
+          if(!author && parts.length) author = parts[0].replace(/\s*\([^)]*\)/g, '').trim();
+          if(!publisher && parts.length >= 2) publisher = cleanWs(parts[1]);
+        }
+      }
+      if(!author) author = authFallback;
+
+      var cats = [];
+      doc.querySelectorAll('ul#ulCategory a').forEach(function(a){
+        var c = cleanWs(a.textContent);
+        if(c && cats.indexOf(c) < 0 && c !== '국내도서' && c !== '접기') cats.push(c);
+      });
+
+      var isbn = '', introParts = [];
+      doc.querySelectorAll('div.Ere_prod_mconts_box').forEach(function(box){
+        var txt = cleanWs(box.textContent);
+        if(!isbn){
+          var mi = txt.match(/ISBN\s*[:：]\s*(97[89]\d{10}|\d{10})/);
+          if(mi) isbn = mi[1];
+        }
+        if(txt.indexOf('편집장의 선택') >= 0 || txt.indexOf('책소개') >= 0){
+          var cleaned = txt.replace(/^(?:(?:편집장의 선택|책소개)\s*)+/, '').trim();
+          if(cleaned && introParts.indexOf(cleaned) < 0) introParts.push(cleaned);
+        }
+      });
+      if(!isbn){ var mi2 = cleanWs(doc.body ? doc.body.textContent : '').match(/ISBN13?\s*[:：]?\s*(97[89]\d{10})/); if(mi2) isbn = mi2[1]; }
+      var intro = introParts.length ? introParts.join('\n\n') : ogDesc;
+      var bodyTxt = cleanWs(doc.body ? doc.body.textContent : '');
+      var isAdult = /19세 이상|성인인증|청소년 이용불가/.test(bodyTxt);
+
+      var book = {
+        key: 'aladin:' + itemId, source: 'aladin', id: String(itemId), isbn: isbn, title: title,
+        author: author, publisher: publisher, pub_date: pubDate, cover: cover, url: url,
+        categories: cats.slice(0, 6), summary: makeSummary(intro, '', ogDesc),
+        intro: intro.slice(0, 1800), pub_review: ''
+      };
+      if(!applyKnownAdvisory(book)){
+        book.advisory = analyzeContent(book.title, book.categories, book.intro, '', '', [], [], isAdult);
+        book.heuristic = true;
+        book.basis_note = '알라딘 책소개·분류 기반 자동 분석';
+      }
+      return book;
+    });
+  }
+
+  function fetchYes24Detail(gid){
+    var url = 'https://www.yes24.com/Product/Goods/' + gid;
+    return readerFetch(url, 'html', 30000).then(function(html){
+      var doc = new DOMParser().parseFromString(html, 'text/html');
+      var ogT = doc.querySelector('meta[property="og:title"]'), ogD = doc.querySelector('meta[property="og:description"]'), ogI = doc.querySelector('meta[property="og:image"]');
+      var h2 = doc.querySelector('h2.gd_name');
+      var title = cleanWs(h2 ? h2.textContent : (ogT ? ogT.getAttribute('content') : '')) || ('도서 #' + gid);
+      var authEl = doc.querySelector('span.gd_auth');
+      var pubEl = doc.querySelector('span.gd_pub a') || doc.querySelector('span.gd_pub');
+      var dateEl = doc.querySelector('span.gd_date');
+      var author = cleanWs(authEl ? authEl.textContent : '');
+      var publisher = cleanWs(pubEl ? pubEl.textContent : '');
+      var pubDate = cleanWs(dateEl ? dateEl.textContent : '');
+      var cover = ogI ? (ogI.getAttribute('content') || '') : '';
+      if(!cover){ var im = doc.querySelector('em.imgBdr img'); if(im) cover = im.getAttribute('src') || ''; }
+      var cats = [];
+      doc.querySelectorAll('#infoset_goodsCate a').forEach(function(a){
+        var c = cleanWs(a.textContent);
+        if(c && cats.indexOf(c) < 0 && c !== '국내도서') cats.push(c);
+      });
+      var specific = doc.querySelector('#infoset_specific');
+      var isbn = '';
+      if(specific){ var mi = cleanWs(specific.textContent).match(/(97[89]\d{10})/); if(mi) isbn = mi[1]; }
+      function txtOf(sel){
+        return cleanWs(Array.prototype.map.call(doc.querySelectorAll(sel), function(e){ return e.textContent; }).join('\n'));
+      }
+      var intro = txtOf('#infoset_introduce .infoWrap_txt') || cleanWs(ogD ? ogD.getAttribute('content') : '');
+      var pubReview = txtOf('#infoset_pubReivew .infoWrap_txt');
+      var toc = txtOf('#infoset_toc .infoWrap_txt');
+      var bodyTxt = cleanWs(doc.body ? doc.body.textContent : '');
+      var isAdult = /19세 미만|성인인증/.test(bodyTxt);
+      var book = {
+        key: 'yes24:' + gid, source: 'yes24', id: String(gid), isbn: isbn, title: title,
+        author: author, publisher: publisher, pub_date: pubDate, cover: cover, url: url,
+        categories: cats.slice(0, 6), summary: makeSummary(intro, pubReview, ogD ? ogD.getAttribute('content') : ''),
+        intro: intro.slice(0, 1800), pub_review: pubReview.slice(0, 1800)
+      };
+      if(!applyKnownAdvisory(book)){
+        book.advisory = analyzeContent(book.title, book.categories, book.intro, book.pub_review, toc, [], [], isAdult);
+        book.heuristic = true;
+        book.basis_note = '예스24 책소개·분류 기반 자동 분석';
+      }
+      return book;
+    });
+  }
+
+  function fetchOpenLibDetail(item){
+    var key = item.id;
+    var url = (key && key.indexOf('/works/') === 0) ? ('https://openlibrary.org' + key + '.json') : '';
+    var p = url ? fetchJson(url, 12000).catch(function(){ return null; }) : Promise.resolve(null);
+    return p.then(function(d){
+      var desc = '';
+      if(d && d.description){ desc = typeof d.description === 'string' ? d.description : (d.description.value || ''); }
+      var subjects = (d && (d.subjects || d.subject_places)) || [];
+      if(typeof subjects === 'string') subjects = [subjects];
+      var book = {
+        key: 'openlibrary:' + key, source: 'openlibrary', id: key, isbn: '', title: item.title,
+        author: item.author, publisher: item.publisher, pub_date: item.pub_date, cover: item.cover,
+        url: item.url || ('https://openlibrary.org' + key), categories: subjects.slice(0, 6),
+        summary: desc ? makeSummary(desc, '', '') : '줄거리 정보가 부족한 책이에요. 알라딘·예스24에서 책소개를 확인해 주세요.',
+        intro: desc.slice(0, 1800), pub_review: ''
+      };
+      if(!applyKnownAdvisory(book)){
+        book.advisory = analyzeContent(book.title, book.categories, book.intro, '', '', [], [], false);
+        book.heuristic = true;
+        book.basis_note = 'Open Library 소개·주제 기반 자동 분석';
+      }
+      return book;
+    });
+  }
+
+  function loadDetailItem(item){
+    setStatus('책 줄거리와 심의 기준을 불러오고 있어요...', 'info');
+    candSec.classList.remove('show');
+    var p;
+    if(item.source === 'aladin') p = fetchAladinDetail(item.id);
+    else if(item.source === 'yes24') p = fetchYes24Detail(item.id);
+    else p = fetchOpenLibDetail(item);
+    return p.then(function(book){
+      setStatus('');
+      renderBook(book);
+      var next = [book].concat(currentRecent.filter(function(x){ return x.key !== book.key; })).slice(0, 10);
+      saveRecent(next);
+      renderRecent(next);
+    }).catch(function(e){
+      setStatus('책 정보를 불러오지 못했어요. 서점 페이지에서 직접 확인해 주세요. (' + (e && e.message ? e.message : 'network') + ')', 'err');
+    });
+  }
+
+  /* ---------- 미니앱 「한책 책나무」에서 리뷰까지 확인해 둔 책 (2026-12-17 기준) ---------- */
+  var KNOWN_TITLES = {
+    '파친코': {
+      overall: '성인 소재 포함 · 아이 비권장', overall_tone: 'danger',
+      criteria: [
+        { name: '선정성', label: '선정성 있음', level: '높음', note: '성인·선정적 소재(매춘)가 확인돼요. (예: "…선자와 한수의 관계에서 시작해 불륜, 부부관계, 매춘, 동성 간의 성적 관계 등 여러 형태의 성과 욕망이... 어쩌면 그…")' },
+        { name: '성적 묘사', label: '성적 묘사 있음', level: '높음', note: '책소개·독자 리뷰에서 성적 묘사·관계(성적 묘사)가 확인돼요. (예: "…만남과... 하지만 서사의 흐름에 불필요해 보이는 성적 묘사가 너무 많았고, 뿌려놓은 수많은 복선과 떡밥들이 회수되지 않은 채…")' },
+        { name: '동성애', label: '동성애 요소 있음', level: 'caution', note: '동성애·퀴어 관련 인물이나 서사(동성 간, 동성애)가 포함돼 있어요. (예: "…한수의 관계에서 시작해 불륜, 부부관계, 매춘, 동성 간의 성적 관계 등 여러 형태의 성과 욕망이... 어쩌면 그래서 소설인…")' },
+        { name: '폭력', label: '폭력 약간', level: 'mild', note: '갈등·폭력·사건 소재(전쟁)가 언급돼요.' },
+        { name: '욕설', label: '욕설 없음', level: 'none', note: '책소개·리뷰에서 욕설·비속어 관련 언급은 확인되지 않았어요. (실제 대사 속 구어체는 본문에 있을 수 있어요)' },
+        { name: '비하', label: '비하 없음', level: 'none', note: '책소개·리뷰에서 혐오·비하 소재가 확인되지 않았어요.' }
+      ],
+      family_guide: { won: '비권장 (성인 소재)', hwan: '엄마 확인 필요 (성인 소재)', mom: '성인 독서 가능' },
+      basis: 'YES24·알라딘 도서 정보, 독자 리뷰, 웹 서평 검색을 함께 분석한 결과예요.'
+    },
+    '투명한 나선': {
+      overall: '⚠️ 소재 무거움 (확인 필요)', overall_tone: 'warn',
+      criteria: [
+        { name: '선정성', label: '선정성 약간', level: 'mild', note: '불륜·임신·성인 관계 소재(호스티스, 선정적)가 등장해요. (예: "…완독하였습니다용 하지만 정말 궁금한 점은 일본은 호스티스나 이런 밤 문화가 이렇게나 만연한게 맞...나..? 아니 뭔 경찰이…")' },
+        { name: '성적 묘사', label: '성적 묘사 없음', level: 'none', note: '책소개와 독자 리뷰에서 직접적인 성적 묘사 언급이 확인되지 않았어요.' },
+        { name: '동성애', label: '동성애 요소 있음', level: 'caution', note: '동성애·퀴어 관련 인물이나 서사(게이)가 포함돼 있어요. (예: "…편집장의 선택히가시노 게이고 ‘탐정 갈릴레오’ 열 번째 이야기일본 해상보안청 헬리콥터가 지바현…")' },
+        { name: '폭력', label: '폭력 있음', level: 'warn', note: '강한 사건·폭력 소재(시신, 시체, 총상, 살인)가 포함돼 있어요.' },
+        { name: '욕설', label: '욕설 없음', level: 'none', note: '책소개·리뷰에서 욕설·비속어 관련 언급은 확인되지 않았어요. (실제 대사 속 구어체는 본문에 있을 수 있어요)' },
+        { name: '비하', label: '비하 없음', level: 'none', note: '책소개·리뷰에서 혐오·비하 소재가 확인되지 않았어요.' }
+      ],
+      family_guide: { won: '다소 무거움 · 엄마 확인 권장', hwan: '추리·사회물 선호 시 가능', mom: '무난' },
+      basis: 'YES24·알라딘 도서 정보, 독자 리뷰, 웹 서평 검색을 함께 분석한 결과예요.'
+    },
+    '긴긴밤': {
+      overall: '전체 무난', overall_tone: 'safe',
+      criteria: [
+        { name: '선정성', label: '선정성 없음', level: 'none', note: '책소개와 독자 리뷰에서 선정적인 소재나 묘사가 확인되지 않았어요.' },
+        { name: '성적 묘사', label: '성적 묘사 없음', level: 'none', note: '책소개와 독자 리뷰에서 직접적인 성적 묘사 언급이 확인되지 않았어요.' },
+        { name: '동성애', label: '동성애 없음', level: 'none', note: '책소개·리뷰·분류에서 동성애나 퀴어 관련 언급이 확인되지 않았어요.' },
+        { name: '폭력', label: '폭력 없음', level: 'none', note: '책소개·리뷰에서 폭력적인 사건이나 묘사가 확인되지 않았어요.' },
+        { name: '욕설', label: '욕설 없음', level: 'none', note: '책소개·리뷰에서 욕설·비속어 관련 언급은 확인되지 않았어요. (실제 대사 속 구어체는 본문에 있을 수 있어요)' },
+        { name: '비하', label: '비하 없음', level: 'none', note: '책소개·리뷰에서 혐오·비하 소재가 확인되지 않았어요.' }
+      ],
+      family_guide: { won: '무난', hwan: '무난', mom: '무난' },
+      basis: 'YES24·알라딘 도서 정보, 독자 리뷰, 웹 서평 검색을 함께 분석한 결과예요.'
+    }
+  };
+  function coreTitle(t){
+    return String(t || '').replace(/\([^)]*\)/g, ' ').replace(/\s+/g, ' ').trim()
+      .replace(/\s+(?:[1-9]\d*|[상하중]|세트|합본|개정판|특별판)$/, '').trim();
+  }
+  function applyKnownAdvisory(book){
+    var k = KNOWN_TITLES[coreTitle(book.title)];
+    if(!k) return false;
+    book.advisory = k;
+    book.known = true;
+    book.basis_note = '미니앱 「한책 책나무」에서 리뷰까지 확인한 결과 (2026-12-17 기준)';
+    return true;
+  }
+
+  /* ---------- 6가지 심의 기준 자동 분석 (미니앱과 같은 규칙) ---------- */
+  function makeSummary(intro, pubReview, ogDesc){
+    var sents = splitSentences(pubReview);
+    if(sents.length < 2) sents = sents.concat(splitSentences(intro));
+    if(!sents.length && ogDesc) sents = splitSentences(ogDesc);
+    var picked = [], total = 0;
+    for(var i = 0; i < sents.length; i++){
+      var s = sents[i];
+      if(picked.indexOf(s) >= 0) continue;
+      picked.push(s); total += s.length;
+      if(picked.length >= 4 || total >= 340) break;
+    }
+    if(!picked.length) return '출판사 제공 줄거리 정보가 충분하지 않습니다. 아래 원문 또는 알라딘·예스24에서 확인해 주세요.';
+    return picked.join(' ');
+  }
+  function splitSentences(text){
+    if(!text) return [];
+    var t = String(text).replace(/\r\n?/g, '\n');
+    var cleaned = [];
+    t.split('\n').forEach(function(ln){
+      var s = ln.trim(); if(!s) return;
+      if(/^[★☆◆◇■□●○▶▷※\-=]+/.test(s) && s.length < 60) return;
+      if(/^<[^>]+>$/.test(s)) return;
+      cleaned.push(s);
+    });
+    var joined = cleaned.join(' ').replace(/\s+/g, ' ').trim();
+    var parts = [], start = 0;
+    for(var i = 0; i < joined.length; i++){
+      var ch = joined[i];
+      if('.!?'.indexOf(ch) >= 0 || '다요죠'.indexOf(ch) >= 0){
+        if(i === joined.length - 1 || /\s/.test(joined[i + 1])){
+          parts.push(joined.slice(start, i + 1).trim());
+          var j = i + 1; while(j < joined.length && /\s/.test(joined[j])) j++;
+          start = j; i = j - 1;
+        }
+      }
+    }
+    if(start < joined.length) parts.push(joined.slice(start).trim());
+    var out = [];
+    parts.forEach(function(p){
+      p = p.trim();
+      if(p.length < 12) return;
+      if(/(수상작|베스트셀러|시리즈\s*누적|출간\s*즉시|예약판매|초판\s*한정)/.test(p) && out.length === 0) return;
+      out.push(p);
+    });
+    return out;
+  }
+
+  var NEG_AFTER_RE = /^\s*(?:은|는|이|가|도|을|를|에)?\s*(?:거의|전혀|하나도|딱히|별로|그다지)?\s*(?:없|아니|않|안\s*나|안나|무해|적|드물)/;
+  var NEG_BEFORE_RE = /(?:전혀|하나도|없이|없는)\s*$/;
+
+  function findPositiveHits(texts, keywords){
+    var hits = [], evidences = [];
+    for(var ti = 0; ti < texts.length; ti++){
+      var txt = texts[ti];
+      if(!txt) continue;
+      for(var ki = 0; ki < keywords.length; ki++){
+        var kw = keywords[ki];
+        var low = txt.toLowerCase(), kl = kw.toLowerCase();
+        var pos = 0;
+        while(true){
+          var idx = low.indexOf(kl, pos);
+          if(idx < 0) break;
+          var start = idx, end = idx + kw.length;
+          var before = txt.slice(Math.max(0, start - 16), start);
+          var after = txt.slice(end, Math.min(txt.length, end + 28));
+          pos = end;
+          if(NEG_AFTER_RE.test(after) || NEG_BEFORE_RE.test(before)) continue;
+          if(hits.indexOf(kw) < 0) hits.push(kw);
+          var snip = txt.slice(Math.max(0, start - 28), Math.min(txt.length, end + 38)).trim();
+          if(evidences.length < 2 && evidences.indexOf(snip) < 0) evidences.push(snip);
+          break;
+        }
+      }
+    }
+    return [hits, evidences];
+  }
+
+  function analyzeContent(title, cats, intro, pubReview, toc, reviews, webSnips, isAdult){
+    var officialTexts = [title, (cats || []).join(' '), intro, pubReview, toc].filter(Boolean);
+    var reviewTexts = (reviews || []).concat(webSnips || []);
+    var allTexts = officialTexts.concat(reviewTexts);
+    var catStr = (cats || []).join(' ');
+    var isKidsCat = /유아|어린이|초등|동화|그림책|학습만화/.test(catStr);
+    var isTeenCat = catStr.indexOf('청소년') >= 0;
+
+    // 1. 선정성
+    var sexHigh = ['19세 미만', '성인물', '성인 웹툰', '노골적 성', '성매매', '성산업', '매춘', '사창가', '윤락', '포르노', '관음'];
+    var sexCaution = ['성폭력', '성추행', '성폭행', '성범죄', '강간', '몰카', '디지털 성범죄', '그루밍', '원조교제', '성적 착취', '성적 학대', '성적물화', '성적 대상화'];
+    var sexMild = ['불륜', '외도', '유흥', '클럽', '호스티스', '혼전임신', '임신', '낙태', '선정성', '선정적', '수위가 높'];
+    var r = findPositiveHits(allTexts, sexHigh), sexHitsHigh = r[0], sexEvHigh = r[1];
+    r = findPositiveHits(allTexts, sexCaution); var sexHitsCaution = r[0], sexEvCaution = r[1];
+    r = findPositiveHits(allTexts, sexMild); var sexHitsMild = r[0], sexEvMild = r[1];
+    var sexLevel, sexLabel, sexNote;
+    if(isAdult || sexHitsHigh.length){
+      sexLevel = '높음'; sexLabel = '선정성 있음';
+      sexNote = '성인·선정적 소재(' + (sexHitsHigh.slice(0, 3).join(', ') || '성인 등급') + ')가 확인돼요.' + (sexEvHigh.length ? ' (예: "…' + sexEvHigh[0] + '…")' : '');
+    } else if(sexHitsCaution.length){
+      sexLevel = 'caution'; sexLabel = '선정성 주의';
+      sexNote = '성폭력·성적 대상화 등 주의 소재(' + sexHitsCaution.slice(0, 3).join(', ') + ')가 포함돼 있어요.' + (sexEvCaution.length ? ' (예: "…' + sexEvCaution[0] + '…")' : '');
+    } else if(sexHitsMild.length && !isKidsCat){
+      sexLevel = 'mild'; sexLabel = '선정성 약간';
+      sexNote = '불륜·임신·성인 관계 소재(' + sexHitsMild.slice(0, 3).join(', ') + ')가 등장해요.' + (sexEvMild.length ? ' (예: "…' + sexEvMild[0] + '…")' : '');
+    } else {
+      sexLevel = 'none'; sexLabel = '선정성 없음';
+      sexNote = '책소개와 분류에서 선정적인 소재나 묘사가 확인되지 않았어요.';
+    }
+
+    // 2. 성적 묘사
+    var depictHigh = ['19세 미만', '성관계', '성행위', '성적 묘사', '성적 표현', '성적 장면', '성적 수위', '정사 장면', '정사신', '베드신', '에로', '음란', '포르노', '노골적 성', '성애 묘사', '육체 관계', '육체적 관계', '야한 장면', '성적인 묘사'];
+    var depictMild = ['키스', '스킨십', '유혹', '관능적', '치정', '노출', '수위'];
+    r = findPositiveHits(allTexts, depictHigh); var depictHitsHigh = r[0], depictEvHigh = r[1];
+    r = findPositiveHits(allTexts, depictMild); var depictHitsMild = r[0], depictEvMild = r[1];
+    var depictLevel, depictLabel, depictNote;
+    if(isAdult || depictHitsHigh.length){
+      depictLevel = '높음'; depictLabel = '성적 묘사 있음';
+      depictNote = '책소개·분류에서 성적 묘사·관계(' + (depictHitsHigh.slice(0, 3).join(', ') || '성인 등급') + ')가 확인돼요.' + (depictEvHigh.length ? ' (예: "…' + depictEvHigh[0] + '…")' : '');
+    } else if(depictHitsMild.length && !isKidsCat){
+      depictLevel = 'mild'; depictLabel = '수위·스킨십 언급';
+      depictNote = '스킨십·수위 관련 언급(' + depictHitsMild.slice(0, 3).join(', ') + ')이 있어요.' + (depictEvMild.length ? ' (예: "…' + depictEvMild[0] + '…")' : '');
+    } else {
+      depictLevel = 'none'; depictLabel = '성적 묘사 없음';
+      depictNote = '책소개와 분류에서 직접적인 성적 묘사 언급이 확인되지 않았어요.';
+    }
+
+    // 3. 동성애
+    var lgbtDirect = ['동성애', '동성 간', '동성애자', '퀴어', '성소수자', '게이', '레즈비언', '트랜스젠더', '바이섹슈얼', '양성애', 'LGBT', 'BL', 'GL', '퀴어문학', '퀴어 소설', '동성 커플', '동성 사랑'];
+    var lgbtMild = ['성 정체성', '젠더'];
+    r = findPositiveHits(allTexts, lgbtDirect); var lgbtHitsDirect = r[0], lgbtEvDirect = r[1];
+    r = findPositiveHits(allTexts, lgbtMild); var lgbtHitsMild = r[0], lgbtEvMild = r[1];
+    var lgbtLevel, lgbtLabel, lgbtNote;
+    if(lgbtHitsDirect.length){
+      lgbtLevel = 'caution'; lgbtLabel = '동성애 요소 있음';
+      lgbtNote = '동성애·퀴어 관련 인물이나 서사(' + lgbtHitsDirect.slice(0, 3).join(', ') + ')가 포함돼 있어요.' + (lgbtEvDirect.length ? ' (예: "…' + lgbtEvDirect[0] + '…")' : '');
+    } else if(lgbtHitsMild.length){
+      lgbtLevel = 'mild'; lgbtLabel = '관련 소재 언급';
+      lgbtNote = '성 정체성·젠더 관련 키워드(' + lgbtHitsMild.slice(0, 3).join(', ') + ')가 언급돼요.' + (lgbtEvMild.length ? ' (예: "…' + lgbtEvMild[0] + '…")' : '');
+    } else {
+      lgbtLevel = 'none'; lgbtLabel = '동성애 없음';
+      lgbtNote = '책소개·분류에서 동성애나 퀴어 관련 언급이 확인되지 않았어요.';
+    }
+
+    // 4. 폭력
+    var vioHigh = ['살인', '살해', '시신', '시체', '주검', '총상', '총격', '흉기', '고문', '학살', '자살', '자해', '강도', '테러', '연쇄살인', '참수', '유혈', '처참'];
+    var vioMild = ['폭력', '폭행', '학대', '아동학대', '가정폭력', '데이트 폭력', '교제 폭력', '가스라이팅', '학교폭력', '따돌림', '왕따', '전쟁', '범죄', '사건', '죽음', '복수', '협박', '진압', '참상', '야쿠자'];
+    r = findPositiveHits(allTexts, vioHigh); var vioHitsHigh = r[0], vioEvHigh = r[1];
+    r = findPositiveHits(allTexts, vioMild); var vioHitsMild = r[0], vioEvMild = r[1];
+    var vioLevel, vioLabel, vioNote;
+    if(vioHitsHigh.length){
+      vioLevel = 'warn'; vioLabel = '폭력 있음';
+      vioNote = '강한 사건·폭력 소재(' + vioHitsHigh.concat(vioHitsMild).slice(0, 4).join(', ') + ')가 포함돼 있어요.';
+    } else if(vioHitsMild.length){
+      vioLevel = 'mild'; vioLabel = '폭력 약간';
+      vioNote = '갈등·폭력·사건 소재(' + vioHitsMild.slice(0, 3).join(', ') + ')가 언급돼요.';
+    } else {
+      vioLevel = 'none'; vioLabel = '폭력 없음';
+      vioNote = '책소개와 분류에서 폭력적인 사건이나 묘사가 확인되지 않았어요.';
+    }
+
+    // 5. 욕설
+    var profWords = ['욕설', '비속어', '거친 말', '육두문자', '쌍욕', '폭언', '막말'];
+    r = findPositiveHits(allTexts, profWords); var profHits = r[0];
+    var profLevel, profLabel, profNote;
+    if(profHits.length){
+      profLevel = 'mild'; profLabel = '욕설 약간';
+      profNote = '거친 표현·언어(' + profHits.slice(0, 2).join(', ') + ') 관련 언급이 있어요.';
+    } else {
+      profLevel = 'none'; profLabel = '욕설 없음';
+      profNote = '책소개와 분류에서 욕설·비속어 관련 언급은 확인되지 않았어요. (실제 대사 속 구어체는 본문에 있을 수 있어요)';
+    }
+
+    // 6. 비하
+    var hateWords = ['차별', '혐오', '인종차별', '성차별', '외모 비하', '비하', '편견', '낙인', '계급', '노예', '소수자 혐오'];
+    r = findPositiveHits(allTexts, hateWords); var hateHits = r[0];
+    var hateLevel, hateLabel, hateNote;
+    if(hateHits.length){
+      hateLevel = 'mild'; hateLabel = '비하·차별 소재';
+      hateNote = '차별이나 편견(' + hateHits.slice(0, 3).join(', ') + ')을 다루는 내용이 포함돼 있어요.';
+    } else {
+      hateLevel = 'none'; hateLabel = '비하 없음';
+      hateNote = '책소개와 분류에서 혐오·비하 소재가 확인되지 않았어요.';
+    }
+
+    // 종합 등급
+    var overall, overallTone, wonGuide, hwanGuide, momGuide;
+    if(isAdult || sexLevel === '높음' || depictLevel === '높음'){
+      overall = '성인 소재 포함 · 아이 비권장'; overallTone = 'danger';
+      wonGuide = '비권장 (성인 소재)'; hwanGuide = '엄마 확인 필요 (성인 소재)'; momGuide = '성인 독서 가능';
+    } else if(sexLevel === 'caution' || vioLevel === 'warn'){
+      overall = '⚠️ 소재 무거움 (확인 필요)'; overallTone = 'warn';
+      if(isKidsCat){ wonGuide = '무난 (어린이 분류)'; hwanGuide = '무난'; }
+      else { wonGuide = '다소 무거움 · 엄마 확인 권장'; hwanGuide = '추리·사회물 선호 시 가능'; }
+      momGuide = '무난';
+    } else if(sexLevel === 'mild' || depictLevel === 'mild' || lgbtLevel === 'caution' || lgbtLevel === 'mild' || vioLevel === 'mild' || hateLevel === 'mild'){
+      overall = '소재 약간 주의'; overallTone = 'mild';
+      wonGuide = (isKidsCat || isTeenCat) ? '무난 (어린이·청소년 분류)' : '내용 확인 후 권장';
+      hwanGuide = '무난'; momGuide = '무난';
+    } else {
+      overall = '전체 무난'; overallTone = 'safe';
+      wonGuide = '무난'; hwanGuide = '무난'; momGuide = '무난';
+    }
+
+    return {
+      overall: overall, overall_tone: overallTone,
+      criteria: [
+        { name: '선정성', label: sexLabel, level: sexLevel, note: sexNote },
+        { name: '성적 묘사', label: depictLabel, level: depictLevel, note: depictNote },
+        { name: '동성애', label: lgbtLabel, level: lgbtLevel, note: lgbtNote },
+        { name: '폭력', label: vioLabel, level: vioLevel, note: vioNote },
+        { name: '욕설', label: profLabel, level: profLevel, note: profNote },
+        { name: '비하', label: hateLabel, level: hateLevel, note: hateNote }
+      ],
+      family_guide: { won: wonGuide, hwan: hwanGuide, mom: momGuide },
+      basis: '알라딘·예스24·Open Library의 책소개·분류 키워드를 자동 분석한 참고용 결과예요. 리뷰까지 자세한 심의는 미니앱 「한책 책나무」에서 확인해 주세요.'
+    };
+  }
+
+  /* ---------- 최근 확인한 책 (localStorage) ---------- */
+  var RECENT_KEY = 'hanbook_recent_v1';
+  var LastKey = 'hanbook_last_key';
+  var currentRecent = [];
+  try { currentRecent = JSON.parse(localStorage.getItem(RECENT_KEY) || '[]'); if(!Array.isArray(currentRecent)) currentRecent = []; } catch(e){ currentRecent = []; }
+  function saveRecent(list){
+    currentRecent = list || [];
+    try { localStorage.setItem(RECENT_KEY, JSON.stringify(currentRecent)); } catch(e){}
+  }
+
+  /* ---------- render ---------- */
+  function renderCandidates(items){
+    if(!items || !items.length){ candSec.classList.remove('show'); candList.innerHTML = ''; return; }
+    candList.innerHTML = items.map(function(it, idx){
+      return '<button type="button" class="cand" data-idx="' + idx + '">' +
+        (it.cover ? '<img src="' + esc(coverSrc(it.cover)) + '" alt="" loading="lazy" referrerpolicy="no-referrer">' : '<img alt="">') +
+        '<div class="cand-meta">' +
+          '<div class="cand-ti">' + esc(it.title) + '</div>' +
+          '<div class="cand-sub">' + esc([it.author, it.publisher, it.pub_date].filter(Boolean).join(' · ')) + '</div>' +
+        '</div>' +
+      '</button>';
+    }).join('');
+    candSec.classList.add('show');
+    candList.querySelectorAll('.cand').forEach(function(btn){
+      btn.addEventListener('click', function(){
+        var it = items[Number(btn.dataset.idx)];
+        loadDetailItem(it);
+      });
+    });
+  }
+
+  function renderBook(b){
+    if(!b){ reportCard.classList.remove('show'); reportCard.innerHTML = ''; return; }
+    var adv = b.advisory || {};
+    var fam = adv.family_guide || {};
+    var crits = adv.criteria || [];
+    var catsHtml = (b.categories || []).slice(0, 4).map(function(c){ return '<span class="cat-tag">' + esc(c) + '</span>'; }).join('');
+    var aladinLink = b.url || ('https://www.aladin.co.kr/search/wsearchresult.aspx?SearchTarget=Book&SearchWord=' + encodeURIComponent(b.title || ''));
+    var yes24Link = 'https://www.yes24.com/Product/Search?domain=BOOK&query=' + encodeURIComponent(b.title || '');
+    var nlLink = 'https://www.nl.go.kr/NL/contents/search.do?kwd=' + encodeURIComponent(b.title || '');
+
+    reportCard.innerHTML =
+      '<div class="book-top">' +
+        (b.cover ? '<img class="book-cov" src="' + esc(coverSrc(b.cover)) + '" alt="표지" referrerpolicy="no-referrer">' : '') +
+        '<div class="book-info">' +
+          '<div class="badge-overall ' + esc(adv.overall_tone || 'safe') + '">' + esc(adv.overall || '확인 완료') + (b.heuristic ? ' · 책소개 기준' : '') + '</div>' +
+          (b.heuristic ? '<p class="heur-note">책소개·분류만으로 자동 분석했어요 — 리뷰에서 알려진 묘사는 빠질 수 있어요. 리뷰까지 확인한 심의는 미니앱 「한책 책나무」에서 보여 드려요.</p>' : '') +
+          '<h2 class="book-ti">' + esc(b.title) + '</h2>' +
+          ((b.author || b.publisher) ? '<p class="book-au">' + esc([b.author, b.publisher, b.pub_date].filter(Boolean).join(' · ')) + '</p>' : '') +
+          (b.isbn ? '<p class="book-isbn">ISBN ' + esc(b.isbn) + '</p>' : '') +
+          (catsHtml ? '<div class="cats">' + catsHtml + '</div>' : '') +
+        '</div>' +
+      '</div>' +
+
+      '<div class="fam-box">' +
+        '<div class="fam-item"><div class="fam-who">초6·중1 원이</div><div class="fam-val">' + esc(fam.won || '확인 필요') + '</div></div>' +
+        '<div class="fam-item"><div class="fam-who">중2·중3 환이</div><div class="fam-val">' + esc(fam.hwan || '확인 필요') + '</div></div>' +
+        '<div class="fam-item"><div class="fam-who">엄마 (성인)</div><div class="fam-val">' + esc(fam.mom || '무난') + '</div></div>' +
+      '</div>' +
+
+      '<div class="crit-sec">' +
+        '<h3 class="crit-title">선정성 · 성적 묘사 · 동성애 · 폭력 · 욕설 · 비하 심의 기준</h3>' +
+        '<div class="crit-grid">' +
+          crits.map(function(c){
+            return '<div class="crit-card ' + esc(c.level || 'none') + '">' +
+              '<div class="crit-head"><span class="crit-name">' + esc(c.name) + '</span><span class="crit-pill">' + esc(c.label) + '</span></div>' +
+              '<p class="crit-note">' + esc(c.note) + '</p>' +
+            '</div>';
+          }).join('') +
+        '</div>' +
+      '</div>' +
+
+      '<div class="sum-sec">' +
+        '<h3 class="crit-title">줄거리 요약</h3>' +
+        '<p class="sum-p">' + esc(b.summary) + '</p>' +
+        '<p class="basis">' + esc(adv.basis || '') + (b.basis_note ? ' · ' + esc(b.basis_note) : '') + '</p>' +
+        ((b.pub_review || b.intro) ? '<details class="raw-box"><summary>출판사 서평 · 책소개 원문 보기</summary><div class="raw-txt">' + esc(b.pub_review || b.intro) + '</div></details>' : '') +
+      '</div>' +
+
+      '<div class="actions-row">' +
+        '<a class="act-link pri" href="' + esc(aladinLink) + '" target="_blank" rel="noopener">알라딘에서 보기 ↗</a>' +
+        '<a class="act-link" href="' + esc(yes24Link) + '" target="_blank" rel="noopener">예스24에서 찾기 ↗</a>' +
+        '<a class="act-link" href="' + esc(nlLink) + '" target="_blank" rel="noopener">국립중앙도서관 검색 ↗</a>' +
+      '</div>';
+
+    reportCard.classList.add('show');
+    try { localStorage.setItem(LastKey, b.key || ''); } catch(e){}
+  }
+
+  function renderRecent(list){
+    currentRecent = list || [];
+    if(!currentRecent.length){ recentSec.style.display = 'none'; return; }
+    recentSec.style.display = 'block';
+    recentList.innerHTML = currentRecent.map(function(b, idx){
+      return '<div class="rec-item">' +
+        '<button type="button" class="rec-btn" data-idx="' + idx + '">' +
+          (b.cover ? '<img src="' + esc(coverSrc(b.cover)) + '" alt="" loading="lazy" referrerpolicy="no-referrer">' : '') +
+          '<div style="min-width:0;flex:1">' +
+            '<div class="rec-ti">' + esc(b.title) + '</div>' +
+            '<div class="rec-sub">' + esc((b.advisory && b.advisory.overall ? b.advisory.overall + ' · ' : '') + (b.author || '')) + '</div>' +
+          '</div>' +
+        '</button>' +
+        '<button type="button" class="rec-del" data-key="' + esc(b.key) + '" aria-label="기록 삭제">✕</button>' +
+      '</div>';
+    }).join('');
+    recentList.querySelectorAll('.rec-btn').forEach(function(btn){
+      btn.addEventListener('click', function(){
+        var b = currentRecent[Number(btn.dataset.idx)];
+        candSec.classList.remove('show'); setStatus('');
+        renderBook(b);
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      });
+    });
+    recentList.querySelectorAll('.rec-del').forEach(function(btn){
+      btn.addEventListener('click', function(){
+        var key = btn.dataset.key;
+        var next = currentRecent.filter(function(x){ return x.key !== key; });
+        saveRecent(next); renderRecent(next);
+      });
+    });
+  }
+
+  /* ---------- 검색 실행 ---------- */
+  var searchSeq = 0;
+  function doSearch(q){
+    var query = cleanWs(q);
+    if(!query){ setStatus('책 제목이나 바코드 숫자(ISBN)를 입력해 주세요.', 'err'); return; }
+    var digits = query.replace(/[^0-9Xx]/g, '');
+    var isIsbn = /^(97[89]\d{10}|\d{9}[0-9Xx])$/.test(digits);
+    var term = isIsbn ? digits : query;
+    var seq = ++searchSeq;
+    setStatus('책을 찾고 있어요... (알라딘 · 예스24 · Open Library)', 'info');
+    candSec.classList.remove('show');
+
+    searchAladin(term).catch(function(){ return []; }).then(function(items){
+      if(seq !== searchSeq) return;
+      if(items && items.length) return { source: 'aladin', items: items };
+      return searchYes24(term).catch(function(){ return []; }).then(function(ys){
+        if(ys && ys.length) return { source: 'yes24', items: ys };
+        return searchOpenLib(query, isIsbn ? digits : '').catch(function(){ return []; }).then(function(ol){
+          return { source: 'openlibrary', items: ol };
+        });
+      });
+    }).then(function(res){
+      if(seq !== searchSeq) return;
+      var items = (res && res.items) || [];
+      if(!items.length){
+        setStatus('검색 결과가 없어요. 제목을 조금 다르게 입력하거나 바코드 숫자 13자리를 입력해 보세요.', 'err');
+        return;
+      }
+      if(isIsbn || items.length === 1){ loadDetailItem(items[0]); return; }
+      setStatus('');
+      renderCandidates(items);
+    }).catch(function(){
+      if(seq !== searchSeq) return;
+      setStatus('검색 연결이 잠시 원활하지 않아요. 다시 시도해 주세요.', 'err');
+    });
+  }
+
+  document.getElementById('searchForm').addEventListener('submit', function(e){
+    e.preventDefault();
+    doSearch(qInput.value);
+  });
+
+  /* ---------- 바코드 사진 (BarcodeDetector가 되는 브라우저에서만) ---------- */
+  if('BarcodeDetector' in window){
+    var scanRow = document.getElementById('scanRow');
+    scanRow.style.display = 'flex';
+    document.getElementById('searchHint').style.display = 'none';
+    var fileEl = document.getElementById('barcodeFile');
+    fileEl.addEventListener('change', function(){
+      var file = this.files && this.files[0];
+      if(!file) return;
+      var self = this;
+      setStatus('바코드 사진을 읽고 있어요...', 'info');
+      (async function(){
+        try {
+          var bitmap = await createImageBitmap(file);
+          var detector = new window.BarcodeDetector({ formats: ['ean_13', 'ean_8', 'upc_a', 'upc_e', 'code_128'] });
+          var codes = await detector.detect(bitmap);
+          var isbn = '';
+          for(var i = 0; i < codes.length; i++){
+            var raw = String(codes[i].rawValue || '').replace(/[^0-9Xx]/g, '');
+            if(/^(97[89]\d{10}|\d{9}[0-9Xx])$/.test(raw)){ isbn = raw; break; }
+          }
+          if(!isbn){ setStatus('바코드를 인식하지 못했어요. ISBN 숫자를 직접 입력해 주세요.', 'err'); return; }
+          qInput.value = isbn;
+          setStatus('바코드(' + isbn + ')를 읽었어요! 책 정보를 찾고 있어요...', 'info');
+          doSearch(isbn);
+        } catch(e){
+          setStatus('바코드 사진을 처리하지 못했어요. ISBN 숫자를 직접 입력해 주세요.', 'err');
+        } finally { self.value = ''; }
+      })();
+    });
+  }
+
+  /* ---------- 시작 ---------- */
+  renderRecent(currentRecent);
+  if(currentRecent.length){
+    var lastKey = null;
+    try { lastKey = localStorage.getItem(LastKey); } catch(e){}
+    var picked = currentRecent.filter(function(b){ return b.key === lastKey; })[0] || currentRecent[0];
+    renderBook(picked);
+  }
+})();
+</script>
+</body>
+</html>
