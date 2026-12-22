@@ -455,6 +455,46 @@
     .book-title { font-size: calc(18px * var(--scale)); font-weight: 800; line-height: 1.25; letter-spacing: -0.01em; }
     .book-title .ko-title { font-size: calc(13.5px * var(--scale)); font-weight: 600; color: var(--quiet); margin-left: 4px; }
     .book-author { font-size: calc(13.5px * var(--scale)); color: var(--quiet); }
+    .book-author-row { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; }
+    .author-link {
+      appearance: none; border: none; background: var(--fill); color: var(--text);
+      font-family: inherit; font-size: calc(12.5px * var(--scale)); font-weight: 700;
+      padding: 8px 12px; min-height: 44px; border-radius: 999px;
+      display: inline-flex; align-items: center; gap: 4px; cursor: pointer;
+      transition: transform 120ms ease-out;
+    }
+    .author-link:active { transform: scale(0.97); }
+    .author-strip {
+      display: flex; gap: 10px; overflow-x: auto; padding-bottom: 4px; min-width: 0;
+      scrollbar-width: none; -webkit-overflow-scrolling: touch;
+    }
+    .author-strip::-webkit-scrollbar { display: none; }
+    .author-card {
+      appearance: none; border: none; background: var(--fill); color: var(--text);
+      font-family: inherit; border-radius: 12px; padding: 8px;
+      width: 122px; flex-shrink: 0; min-width: 0;
+      display: flex; flex-direction: column; gap: 6px;
+      text-align: left; cursor: pointer; transition: transform 120ms ease-out;
+    }
+    .author-card:active { transform: scale(0.97); }
+    .author-card img {
+      width: 106px; height: 142px; object-fit: cover; border-radius: 8px;
+      background: var(--card); flex-shrink: 0; display: block;
+    }
+    .author-card-imgph {
+      width: 106px; height: 142px; border-radius: 8px; background: var(--card); flex-shrink: 0;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 26px; color: var(--faint);
+    }
+    .author-card-badge {
+      font-size: calc(13px * var(--scale)); font-weight: 800; color: var(--blue);
+      white-space: nowrap; flex-shrink: 0; line-height: 1.2;
+    }
+    .author-card-title {
+      font-size: calc(12.5px * var(--scale)); font-weight: 700; line-height: 1.3;
+      display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
     .book-isbn { font-size: calc(12px * var(--scale)); color: var(--quiet); }
 
     .ar-box {
@@ -620,13 +660,17 @@
     <!-- 첫 화면 상단: 책 제목·작가·ISBN 검색 -->
     <section class="card search-card" aria-label="책 제목·작가·ISBN 검색">
       <form id="searchForm" class="search-form" autocomplete="off">
-        <label class="field-label" for="searchInput">책 제목으로 검색하면 AR 지수 · 한국어 줄거리 · 5대 심의를 바로 보여 줘요</label>
+        <label class="field-label" for="searchInput" id="searchLabel">책 제목으로 검색하면 AR 지수 · 한국어 줄거리 · 5대 심의를 바로 보여 줘요</label>
+        <div class="chips-row" id="searchModeRow" aria-label="검색 기준">
+          <button type="button" class="chip on" data-act="search-mode" data-mode="book" aria-pressed="true">책 제목·ISBN</button>
+          <button type="button" class="chip" data-act="search-mode" data-mode="author" aria-pressed="false">✍️ 작가명</button>
+        </div>
         <div class="search-row">
           <input id="searchInput" type="search" enterkeyhint="search" placeholder="제목 · 작가 · ISBN (예: Holes)" />
           <button type="submit" class="btn primary" id="searchBtn">검색</button>
         </div>
         <div class="chips-row chips-scroll" id="quickSearch" aria-label="대표 도서 빠른 검색"></div>
-        <p class="helper">1순위 내장 확정 AR 도서(<span id="seedHelpCount">266</span>권) → 시드에 없으면 Open Library 공개 메타데이터로 추정치를 찾아요. 확정값이 아니면 <b>추정치(Estimated)</b> 배지와 산출 근거, <b>AR BookFinder 검색 링크</b>도 함께 드려요.</p>
+        <p class="helper">1순위 내장 확정 AR 도서(<span id="seedHelpCount">266</span>권) → 시드에 없으면 Open Library 공개 메타데이터로 추정치를 찾아요. ✍️ <b>작가명</b> 칩을 고르고 작가 이름으로 검색하면 그 작가의 다른 책을 AR 지수와 함께 모아 보여 줘요.</p>
       </form>
     </section>
 
@@ -767,7 +811,8 @@
         showFiltered: false,
         moreBooks: []
       },
-      search: { loading: false, results: [], message: "", query: "", source: "", searched: false },
+      search: { loading: false, results: [], message: "", query: "", source: "", searched: false, mode: "book", authorBooks: null },
+      authorBooks: { query: "", author: "", loading: false, error: "", books: [] },
       shelf: {},
       sheetBookId: null,
       sync: { busy: false, online: null, lastAt: null, saveState: "saved", spin: false },
@@ -1325,6 +1370,10 @@
       if (state.seedById[id]) return state.seedById[id];
       const fromSearch = (state.search.results || []).find((b) => b.id === id);
       if (fromSearch) return fromSearch;
+      const fromAuthorSearch = ((state.search.authorBooks && state.search.authorBooks.books) || []).find((b) => b.id === id);
+      if (fromAuthorSearch) return fromAuthorSearch;
+      const fromAuthorBooks = (state.authorBooks.books || []).find((b) => b.id === id);
+      if (fromAuthorBooks) return fromAuthorBooks;
       if (state.rec.payload) {
         for (const arr of [state.rec.payload.recommended, state.rec.payload.filtered]) {
           const hit = (arr || []).map((x) => x.book).find((b) => b.id === id);
@@ -1758,32 +1807,196 @@
       return '<div class="link-row"><a class="link" href="' + esc(BF_SEARCH + encodeURIComponent(qq)) + '" target="_blank" rel="noopener">AR BookFinder에서 “' + esc(qq) + '” 검색 ↗</a></div>';
     }
 
+    function authorNorm(s) {
+      return String(s == null ? "" : s).toLowerCase().replace(/[^a-z0-9가-힣 ]/g, " ").replace(/\s+/g, " ").trim();
+    }
+
+    function authorMatch(query, author) {
+      const q = authorNorm(query);
+      const a = authorNorm(author);
+      if (!q || !a) return false;
+      if (q === a) return true;
+      const qt = q.split(" ").filter(Boolean);
+      const at = new Set(a.split(" "));
+      return qt.every((t) => at.has(t)) || (qt.length >= 2 && a.indexOf(q) >= 0);
+    }
+
+    function titleDedupeKey(title) {
+      return cleanWs(String(title || "").toLowerCase())
+        .replace(/\([^)]*\)/g, " ")
+        .replace(/[^a-z0-9가-힣 ]/g, " ")
+        .replace(/\s+/g, " ")
+        .trim();
+    }
+
+    function authorStripHtml(books) {
+      return '<div class="author-strip">' + books.map((b) => {
+        const ar = effectiveAr(b);
+        const est = !!(b.ar && b.ar.estimated && !b.ar.confirmed);
+        const badge = "AR " + fmtAr(ar.value) + (est ? " · 추정" : "");
+        const cover = b.cover_url
+          ? '<img src="' + esc(b.cover_url) + '" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.style.display=\'none\'" />'
+          : '<span class="author-card-imgph" aria-hidden="true">📘</span>';
+        return '<button type="button" class="author-card" data-act="open-book" data-id="' + esc(b.id) + '">' +
+          cover +
+          '<span class="author-card-badge">' + esc(badge) + '</span>' +
+          '<span class="author-card-title">' + esc(b.title) + '</span>' +
+        '</button>';
+      }).join("") + '</div>';
+    }
+
+    async function searchOpenLibraryAuthor(author) {
+      const fields = "key,title,author_name,first_publish_year,cover_i,number_of_pages_median,isbn,language";
+      const url = "https://openlibrary.org/search.json?author=" + encodeURIComponent(author) + "&limit=20&fields=" + encodeURIComponent(fields);
+      const ctl = new AbortController();
+      const timer = setTimeout(() => ctl.abort(), 8000);
+      let res;
+      try {
+        res = await fetch(url, { headers: { Accept: "application/json" }, signal: ctl.signal });
+      } finally {
+        clearTimeout(timer);
+      }
+      if (!res.ok) throw new Error("HTTP " + res.status);
+      const data = await res.json();
+      return (data && Array.isArray(data.docs)) ? data.docs : [];
+    }
+
+    async function fetchAuthorBooks(author) {
+      const q = cleanWs(author);
+      const qn = authorNorm(q);
+      const seedExact = [];
+      const seedLoose = [];
+      for (const b of state.seed) {
+        const an = authorNorm(b.author || "");
+        if (an === qn) seedExact.push(b);
+        else if (authorMatch(q, b.author)) seedLoose.push(b);
+      }
+      const books = seedExact.concat(seedLoose);
+      const seenIds = new Set(books.map((b) => b.id));
+      const seenTitles = new Set(books.map((b) => titleDedupeKey(b.title)));
+      let liveError = "";
+      let docs = [];
+      try {
+        docs = await searchOpenLibraryAuthor(q);
+      } catch (e) {
+        liveError = "Open Library 연결이 원활하지 않아요.";
+      }
+      for (const doc of docs) {
+        if (books.length >= 40) break;
+        const title = cleanWs(doc.title || "");
+        if (!title) continue;
+        const tk = titleDedupeKey(title);
+        if (!tk || seenTitles.has(tk)) continue;
+        const authorNames = Array.isArray(doc.author_name) ? doc.author_name : [];
+        if (authorNames.length && !authorNames.some((a) => authorMatch(q, a))) continue;
+        const langs = Array.isArray(doc.language) ? doc.language : [];
+        if (langs.length && langs.indexOf("eng") < 0) continue;
+        const seedHit = state.seed.find((b) => titleDedupeKey(b.title) === tk);
+        if (seedHit) {
+          if (!seenIds.has(seedHit.id)) { books.push(seedHit); seenIds.add(seedHit.id); seenTitles.add(tk); }
+          continue;
+        }
+        let isbn13 = "";
+        for (const code of (doc.isbn || [])) {
+          if (typeof code === "string" && code.length === 13 && code.indexOf("978") === 0) { isbn13 = code; break; }
+        }
+        const cover = doc.cover_i ? ("https://covers.openlibrary.org/b/id/" + doc.cover_i + "-M.jpg") : "";
+        const eb = estimatedBook(title, authorNames[0] || q, isbn13, cover, doc.number_of_pages_median, doc.key || "");
+        if (seenIds.has(eb.id)) continue;
+        books.push(eb); seenIds.add(eb.id); seenTitles.add(tk);
+      }
+      books.sort((a, b) => {
+        const av = (a.ar && a.ar.atos != null) ? Number(a.ar.atos) : 999;
+        const bv = (b.ar && b.ar.atos != null) ? Number(b.ar.atos) : 999;
+        return av - bv || String(a.title).localeCompare(String(b.title));
+      });
+      const capped = books.slice(0, 40);
+      const hasSeed = capped.some((b) => b.is_seed);
+      const hasLive = capped.some((b) => !b.is_seed);
+      const displayAuthor = (seedExact[0] && seedExact[0].author) || (capped[0] && capped[0].author) || q;
+      let message = "";
+      if (!capped.length) {
+        message = liveError
+          ? "Open Library 연결이 지연되고 있어 작가의 책을 찾지 못했어요. 잠시 후 다시 시도해 주세요."
+          : "이 작가의 다른 책을 찾지 못했어요. 작가 이름의 영어 철자를 확인해 보세요.";
+      }
+      return {
+        ok: true,
+        query: q,
+        author: displayAuthor,
+        books: capped,
+        source: hasSeed && hasLive ? "seed+openlibrary" : (hasSeed ? "seed" : (hasLive ? "openlibrary" : "none")),
+        message: message
+      };
+    }
+
+    function setSearchMode(mode) {
+      mode = mode === "author" ? "author" : "book";
+      state.search.mode = mode;
+      $$("#searchModeRow .chip").forEach((c) => {
+        const on = c.dataset.mode === mode;
+        c.classList.toggle("on", on);
+        c.setAttribute("aria-pressed", on ? "true" : "false");
+      });
+      const lbl = $("#searchLabel");
+      const inp = $("#searchInput");
+      if (lbl) lbl.textContent = mode === "author"
+        ? "작가 이름으로 검색하면 그 작가의 다른 책과 AR 지수를 모아 보여 줘요"
+        : "책 제목으로 검색하면 AR 지수 · 한국어 줄거리 · 5대 심의를 바로 보여 줘요";
+      if (inp) inp.placeholder = mode === "author" ? "작가 이름 (예: Roald Dahl, Kate DiCamillo)" : "제목 · 작가 · ISBN (예: Holes)";
+      state.search.results = [];
+      state.search.message = "";
+      state.search.source = "";
+      state.search.searched = false;
+      state.search.authorBooks = null;
+      state.search.query = "";
+      renderSearchResults();
+    }
+
     function renderSearchResults() {
       const box = $("#searchResults");
       const sec = $("#searchSection");
       const s = state.search;
-      const active = !!s.loading || (s.results || []).length > 0 || !!s.message || !!s.searched;
+      const authorMode = s.mode === "author";
+      const ab = s.authorBooks;
+      const authorCount = authorMode && ab ? (ab.books || []).length : 0;
+      const active = !!s.loading || (s.results || []).length > 0 || !!s.message || !!s.searched || (authorMode && !!ab && (!!ab.requested || authorCount > 0));
       if (sec) sec.hidden = !active;
       const cnt = $("#searchResultCount");
-      if (cnt) cnt.textContent = String((s.results || []).length);
+      if (cnt) cnt.textContent = String(authorMode ? authorCount : (s.results || []).length);
       if (!active) { box.innerHTML = ""; return; }
       if (s.loading) {
-        box.innerHTML = '<div class="card"><div class="skeleton">AR 지수와 5대 심의를 찾는 중이에요…</div></div>';
+        box.innerHTML = '<div class="card"><div class="skeleton">' +
+          (authorMode ? "작가의 다른 책을 찾는 중이에요…" : "AR 지수와 5대 심의를 찾는 중이에요…") + '</div></div>';
         return;
       }
       const parts = [];
-      if (s.results.length) {
-        const srcLabel = { seed: "내장 확정 AR DB", openlibrary: "Open Library 추정치(Estimated)" }[s.source] || "";
-        if (srcLabel) parts.push('<div class="meta-line">“' + esc(s.query) + '” 검색 결과 · ' + esc(srcLabel) + '</div>');
-        parts.push(s.results.map(resultCardHtml).join(""));
-      }
-      if (s.message) {
-        parts.push('<div class="card"><p class="summary" style="margin:0;">' + esc(s.message) + '</p>' +
-          bookFinderSearchLink(s.query) +
-          (s.results.length ? "" : '<p class="fine">영어 원제 철자를 확인하거나 ISBN(13자리)으로 다시 찾아보세요.</p>') +
+      if (authorMode) {
+        if (ab && authorCount) {
+          parts.push('<div class="result-card">' +
+            '<div class="meta-line">“' + esc(ab.author || s.query) + '” 작가의 다른 책 · AR 지수순</div>' +
+            authorStripHtml(ab.books) +
+            '<p class="fine">카드를 누르면 그 책의 AR 지수·줄거리·5대 심의를 볼 수 있어요.</p>' +
           '</div>');
-      } else if (s.searched) {
-        parts.push('<div class="card">' + bookFinderSearchLink(s.query) + '</div>');
+        }
+        if (s.message) {
+          parts.push('<div class="card"><p class="summary" style="margin:0;">' + esc(s.message) + '</p>' +
+            '<p class="fine">작가 이름의 영어 철자를 확인해 다시 찾아보세요.</p></div>');
+        }
+      } else {
+        if (s.results.length) {
+          const srcLabel = { seed: "내장 확정 AR DB", openlibrary: "Open Library 추정치(Estimated)" }[s.source] || "";
+          if (srcLabel) parts.push('<div class="meta-line">“' + esc(s.query) + '” 검색 결과 · ' + esc(srcLabel) + '</div>');
+          parts.push(s.results.map(resultCardHtml).join(""));
+        }
+        if (s.message) {
+          parts.push('<div class="card"><p class="summary" style="margin:0;">' + esc(s.message) + '</p>' +
+            bookFinderSearchLink(s.query) +
+            (s.results.length ? "" : '<p class="fine">영어 원제 철자를 확인하거나 ISBN(13자리)으로 다시 찾아보세요.</p>') +
+            '</div>');
+        } else if (s.searched) {
+          parts.push('<div class="card">' + bookFinderSearchLink(s.query) + '</div>');
+        }
       }
       box.innerHTML = parts.join("");
     }
@@ -1795,14 +2008,42 @@
       state.search.query = "";
       state.search.source = "";
       state.search.searched = false;
+      state.search.authorBooks = null;
       const inp = $("#searchInput");
       if (inp) inp.value = "";
+      renderSearchResults();
+    }
+
+    async function runAuthorSearch(q) {
+      state.search.loading = true;
+      state.search.query = q;
+      state.search.results = [];
+      state.search.message = "";
+      state.search.source = "";
+      state.search.searched = false;
+      state.search.authorBooks = null;
+      renderSearchResults();
+      try {
+        const data = await fetchAuthorBooks(q);
+        state.search.authorBooks = {
+          requested: true,
+          author: data.author || q,
+          books: data.books || [],
+          source: data.source || ""
+        };
+        if (!(data.books || []).length) state.search.message = data.message || "이 작가의 다른 책을 찾지 못했어요.";
+      } catch (e) {
+        state.search.authorBooks = { requested: true, author: q, books: [], source: "" };
+        state.search.message = "작가의 다른 책을 불러오지 못했어요. 잠시 후 다시 눌러 주세요.";
+      }
+      state.search.loading = false;
       renderSearchResults();
     }
 
     async function runSearch(q) {
       q = String(q || "").trim();
       if (!q) return;
+      if (state.search.mode === "author") return runAuthorSearch(q);
       state.search.loading = true;
       state.search.query = q;
       state.search.results = [];
@@ -1834,6 +2075,41 @@
       state.search.loading = false;
       state.search.searched = true;
       renderSearchResults();
+    }
+
+    async function openAuthorBooks(author) {
+      author = String(author || "").trim();
+      if (!author) return;
+      state.authorBooks = { query: author, author: author, loading: true, error: "", books: [] };
+      if (state.sheetBookId) renderBookSheet();
+      try {
+        const data = await fetchAuthorBooks(author);
+        const books = data.books || [];
+        state.authorBooks = {
+          query: author,
+          author: data.author || author,
+          loading: false,
+          error: books.length ? "" : (data.message || "이 작가의 다른 책을 찾지 못했어요."),
+          books: books
+        };
+      } catch (e) {
+        state.authorBooks = { query: author, author: author, loading: false, error: "작가의 다른 책을 불러오지 못했어요. 잠시 후 다시 눌러 주세요.", books: [] };
+      }
+      if (state.sheetBookId) renderBookSheet();
+    }
+
+    function authorBooksBlockHtml(book) {
+      const ab = state.authorBooks;
+      if (!ab || !ab.query) return "";
+      const q = authorNorm(ab.query);
+      const a = authorNorm(book.author || "");
+      if (q !== a && authorNorm(ab.author) !== a) return "";
+      const title = '<div class="block-title">✍️ ' + esc(ab.author || book.author) + ' 작가의 다른 책</div>';
+      if (ab.loading) return '<div class="block" id="authorBooksBlock">' + title + '<p class="skeleton">작가의 다른 책을 불러오는 중이에요…</p></div>';
+      if (ab.error) return '<div class="block" id="authorBooksBlock">' + title + '<p class="fine">' + esc(ab.error) + '</p></div>';
+      const others = (ab.books || []).filter((b) => b.id !== book.id);
+      if (!others.length) return '<div class="block" id="authorBooksBlock">' + title + '<p class="fine">이 작가의 다른 책은 아직 없어요.</p></div>';
+      return '<div class="block" id="authorBooksBlock">' + title + authorStripHtml(others) + '</div>';
     }
 
     // ── 책 상세 시트 ────────────────────────────────────────────────────
@@ -1922,7 +2198,10 @@
           coverImg(book, "cover") +
           '<div class="book-info">' +
             '<div class="book-title">' + esc(book.title) + (book.title_ko ? ' <span class="ko-title">' + esc(book.title_ko) + '</span>' : '') + '</div>' +
-            '<div class="book-author">' + esc(book.author || "작가 미상") + '</div>' +
+            '<div class="book-author-row">' +
+              '<span class="book-author">' + esc(book.author || "작가 미상") + '</span>' +
+              (book.author ? '<button type="button" class="author-link" data-act="author-books" data-author="' + esc(book.author) + '">✍️ 이 작가의 다른 책 보기</button>' : '') +
+            '</div>' +
             (book.isbn13 ? '<div class="book-isbn">ISBN ' + esc(book.isbn13) + '</div>' : "") +
             '<div class="badges">' + arStatusBadge(book) + jamsuneBadge(book) + (ar.il ? '<span class="badge">IL ' + esc(ar.il) + '</span>' : '') + (book.jamsune && book.jamsune.range ? '<span class="badge">참고 구간 ' + esc(book.jamsune.range) + '</span>' : '') + '</div>' +
           '</div>' +
@@ -1933,6 +2212,7 @@
           '<span class="ar-sub">' + esc(arSubBits.join(" · ")) + '</span>' +
         '</div>' +
         basis +
+        authorBooksBlockHtml(book) +
         '<div class="block"><div class="block-title">한국어 줄거리</div>' + summaryHtml + '</div>' +
         requestHtml +
         fullReviewHtml(book) +
@@ -2160,6 +2440,8 @@
           runSearch(el.dataset.q);
           break;
         }
+        case "search-mode": setSearchMode(el.dataset.mode); break;
+        case "author-books": openAuthorBooks(el.dataset.author); break;
         case "clear-search": clearSearch(); break;
         case "close-book": closeBookSheet(); break;
         case "save-sheet-book": saveSheetBook(); break;
