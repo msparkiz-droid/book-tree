@@ -296,9 +296,8 @@ td.c{text-align:center}
   .app{flex-direction:column;padding:10px;gap:10px}
   .side{width:auto;flex:none;position:static;max-height:none;border-radius:20px;padding:14px}
   .main{border-radius:20px;padding:16px 14px 22px}
-  .profiles{flex-direction:row;overflow-x:auto;gap:8px;padding-bottom:3px;scrollbar-width:none}
-  .profiles::-webkit-scrollbar{display:none}
-  .profile{min-width:200px;flex:0 0 auto}
+  .profiles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;overflow-x:visible;padding-bottom:0}
+  .profile{min-width:0;flex:none}
   .side-tabs{display:none}
   .my{flex-direction:row;flex-wrap:wrap}
   .my .section-label{flex:1 0 100%;margin:4px 2px 0}
@@ -482,6 +481,17 @@ body{min-height:100vh;min-height:100dvh}
   .my{flex-direction:column}
   .my .section-label{flex:none}
   .my-btn{flex:none;padding:9px 11px}
+  /* 프로필 카드: 3명이 가로 스크롤 없이 한 화면에 */
+  .profile{padding:8px 7px 7px;border-radius:13px}
+  .p-head{flex-wrap:wrap;gap:4px;margin-bottom:5px}
+  .p-name{flex:1 0 100%;font-size:15.5px;line-height:1.3}
+  .p-name .num{display:none}
+  .p-head .mini{flex:1 1 auto;font-size:11.5px;padding:3px 5px;line-height:1.3;text-align:center;white-space:nowrap}
+  .p-head .mini.gear{flex:0 0 auto;padding:2px 6px}
+  .p-stats{gap:3px}
+  .p-row{font-size:12.5px;gap:3px;white-space:nowrap}
+  .p-row .kind-tag{width:auto;min-width:32px;font-size:10.5px;padding:1px 4px;white-space:nowrap}
+  .p-row .p-pages{display:none}
 }
 @media (max-width:600px){
   .tools input{flex:1 1 100%;min-width:0}
@@ -1132,6 +1142,28 @@ function statsOf(pid){
   return { st: st, tn: tn, tp: tp, rn: rn, rp: rp };
 }
 
+/* 완독 권수에 따라 자라는 나무 단계 이모티콘 */
+var TREE_STAGES = [
+  { min: 0,  emoji: '🫘', name: '씨앗',      range: '0권' },
+  { min: 1,  emoji: '🌱', name: '새싹',      range: '1~9권' },
+  { min: 10, emoji: '🌲', name: '나무',      range: '10~29권' },
+  { min: 30, emoji: '🌳', name: '풍성한 나무', range: '30권 이상' }
+];
+function treeStage(tn){
+  tn = Math.max(0, parseInt(tn, 10) || 0);
+  var s = TREE_STAGES[0], next = null;
+  for(var i = 0; i < TREE_STAGES.length; i++){ if(tn >= TREE_STAGES[i].min) s = TREE_STAGES[i]; }
+  for(var j = 0; j < TREE_STAGES.length; j++){ if(TREE_STAGES[j].min > tn){ next = TREE_STAGES[j]; break; } }
+  return {
+    emoji: s.emoji, name: s.name, range: s.range, tn: tn,
+    next: next ? next.min : null, nextEmoji: next ? next.emoji : null
+  };
+}
+function treeStageTitle(tn){
+  var s = treeStage(tn);
+  return s.name + ' · 완독 ' + s.tn + '권' + (s.next != null ? ' · ' + s.next + '권이면 ' + s.nextEmoji : ' · 가장 높은 단계');
+}
+
 /* ------------------------------------------------------------------ render */
 function renderAll(){
   renderTabs();
@@ -1159,17 +1191,20 @@ function renderProfiles(){
   var wrap = $('#profileList');
   wrap.innerHTML = S.profiles.map(function(p, i){
     var st = statsOf(p.id);
+    var stage = treeStage(st.tn);
+    var stageTitle = treeStageTitle(st.tn);
     var rows = KINDS.map(function(k){
       var c = st.st[k];
       var tag = k === '한글책' ? 'han' : k === '영어책' ? 'eng' : 'lis';
       return '<div class="p-row"><span class="kind-tag k-' + tag + '">' + k.replace('책', '') + '</span>' +
-        '<span><b>' + c.n + '</b>권 <span style="color:#9fb6b1">(' + NUM(c.p) + 'p)</span></span></div>';
+        '<span><b>' + c.n + '</b>권 <span class="p-pages" style="color:#9fb6b1">(' + NUM(c.p) + 'p)</span></span></div>';
     }).join('');
     if(st.rn) rows += '<div class="p-row"><span class="kind-tag" style="background:#b08d5f">읽는중</span>' +
-      '<span><b>' + st.rn + '</b>권 <span style="color:#9fb6b1">(' + NUM(st.rp) + 'p)</span></span></div>';
+      '<span><b>' + st.rn + '</b>권 <span class="p-pages" style="color:#9fb6b1">(' + NUM(st.rp) + 'p)</span></span></div>';
     return '<div class="profile ' + (p.id === S.activeId ? 'on' : '') + '" data-pid="' + esc(p.id) + '">' +
       '<div class="p-head">' +
-        '<span class="p-name"><span class="num">' + (i+1) + '/</span> ' + esc(p.emoji || '') + ' ' + esc(p.name) + '</span>' +
+        '<span class="p-name" title="' + esc(stageTitle) + '"><span class="num">' + (i+1) + '/</span> ' +
+          '<span class="tree-emoji" title="' + esc(stageTitle) + '" aria-label="' + esc(stage.name) + '">' + stage.emoji + '</span> ' + esc(p.name) + '</span>' +
         '<button class="mini" data-add="' + esc(p.id) + '">등록+</button>' +
       '</div>' +
       '<div class="p-stats">' + rows + '</div>' +
@@ -1184,8 +1219,11 @@ function renderProfiles(){
   });
   var p = S.profiles.filter(function(x){ return x.id === S.activeId; })[0];
   var st = statsOf(S.activeId);
-  $('#activeProfileName').textContent = (p ? p.name : '프로필') + ' · ' + st.tn + '권 · ' + NUM(st.tp) + '쪽' +
+  var activeStage = treeStage(st.tn);
+  var apn = $('#activeProfileName');
+  apn.textContent = activeStage.emoji + ' ' + (p ? p.name : '프로필') + ' · ' + st.tn + '권 · ' + NUM(st.tp) + '쪽' +
     (st.rn ? ' · 📖 읽는 중 ' + st.rn + '권' : '');
+  apn.title = treeStageTitle(st.tn);
   $('#myBookCount').textContent = st.tn + '권';
 }
 function renderSort(){
@@ -1471,7 +1509,7 @@ function openBookForm(id){
 
   openSheet(sheetHead(b ? '책정보 수정' : '새 책 등록') +
     '<div style="display:flex;gap:8px;align-items:center;margin-bottom:12px;font-size:15px;color:var(--ink2);font-weight:700">' +
-      '<span class="badge k-한글책" style="background:var(--teal)">' + esc(p ? p.name : '') + '</span> 프로필에 기록합니다' +
+      '<span class="badge k-한글책" style="background:var(--teal)">' + esc(p ? treeStage(statsOf(p.id).tn).emoji + ' ' + p.name : '') + '</span> 프로필에 기록합니다' +
     '</div>' +
     '<div class="field"><label>책 검색 (제목·키워드·작가·ISBN·바코드)</label>' +
       '<div class="search-box"><input id="bsQuery" placeholder="예: 마당을 나온 암탉 / 암탉 / 황선미 / 9788971968710">' +
@@ -3275,7 +3313,7 @@ function boot(){
 boot();
 
 /* 테스트/디버그용 (앱 동작에는 영향 없음) */
-window.__JNBT = { S: S, C: C, syncNow: syncNow, connectCloud: connectCloud, mergeRemote: mergeRemote, renderAll: renderAll, runSearch: runSearch, saveLocal: saveLocal, commitBook: commitBook, decodeImageFile: decodeImageFile, ensureHtml5Qr: ensureHtml5Qr, ensureQuagga: ensureQuagga, linkParams: linkParams, openScanner: openScanner, stopScanner: stopScanner, closeScanner: closeScanner, scanState: scanState, ensureBarcodeDetector: ensureBarcodeDetector, makeDetector: makeDetector, grabScanRegion: grabScanRegion };
+window.__JNBT = { S: S, C: C, treeStage: treeStage, syncNow: syncNow, connectCloud: connectCloud, mergeRemote: mergeRemote, renderAll: renderAll, runSearch: runSearch, saveLocal: saveLocal, commitBook: commitBook, decodeImageFile: decodeImageFile, ensureHtml5Qr: ensureHtml5Qr, ensureQuagga: ensureQuagga, linkParams: linkParams, openScanner: openScanner, stopScanner: stopScanner, closeScanner: closeScanner, scanState: scanState, ensureBarcodeDetector: ensureBarcodeDetector, makeDetector: makeDetector, grabScanRegion: grabScanRegion };
 
 
 })();
