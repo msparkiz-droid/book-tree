@@ -263,6 +263,114 @@
     .daychip.active .dot.won.on { box-shadow: none; }
   }
 
+
+  /* ── week / month view ── */
+  .dateview { display: flex; align-items: center; gap: 8px; margin-bottom: 8px; min-width: 0; }
+  .seg { display: inline-flex; background: var(--fill); border-radius: 13px; padding: 3px; gap: 2px; }
+  .segbtn {
+    appearance: none;
+    border: 0;
+    background: transparent;
+    color: var(--quiet);
+    font-size: calc(13px * var(--scale));
+    font-weight: 800;
+    min-height: 44px;
+    min-width: 58px;
+    padding: 0 14px;
+    border-radius: 10px;
+    white-space: nowrap;
+    transition: transform .12s ease-out, background-color .15s ease-out;
+  }
+  .segbtn:active { transform: scale(.96); }
+  .segbtn.active { background: var(--key); color: var(--on-key); }
+  .navbtn.navwide {
+    width: auto;
+    padding: 0 7px;
+    font-size: calc(12px * var(--scale));
+    font-weight: 800;
+    white-space: nowrap;
+    flex-shrink: 0;
+  }
+  .datelabel.month .date-main { font-size: calc(17px * var(--scale)); }
+  .datelabel.month .date-sub { white-space: normal; line-height: 1.3; }
+  .monthbox { margin-top: 10px; }
+  .weekstrip[hidden], .monthbox[hidden] { display: none; }
+  .mhead, .mgrid { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 4px; }
+  .mhead { margin-bottom: 4px; }
+  .mwh { text-align: center; font-size: calc(11.5px * var(--scale)); color: var(--quiet); font-weight: 700; padding: 2px 0; }
+  .mcell {
+    appearance: none;
+    border: 0;
+    background: var(--fill);
+    border-radius: 12px;
+    min-width: 0;
+    min-height: 58px;
+    padding: 4px 2px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 1px;
+    color: var(--text);
+    transition: transform .12s ease-out, background-color .15s ease-out;
+  }
+  .mcell:active { transform: scale(.96); }
+  .mcell.blank { visibility: hidden; pointer-events: none; }
+  .mcell .mn { font-size: calc(15px * var(--scale)); font-weight: 800; line-height: 1.1; }
+  .mcell.today .mn { color: var(--gold); }
+  .mcell.sun .mn { color: var(--red); }
+  .mcell.sat .mn { color: var(--hwan); }
+  .mcell.active { background: var(--key); color: var(--on-key); }
+  .mcell.active .mn { color: var(--on-key); }
+  .mcell .mdots { display: flex; gap: 3px; height: 6px; align-items: center; }
+  .mcell .dot { width: 6px; height: 6px; border-radius: 50%; background: var(--fill2); }
+  .mcell .dot.hwan.on { background: var(--hwan); }
+  .mcell .dot.won.on { background: var(--won); }
+  .mcell .dot.hwan.part { background: var(--hwan); opacity: .35; }
+  .mcell .dot.won.part { background: var(--won); opacity: .35; }
+  .mcell.active .dot { background: color-mix(in srgb, var(--on-key) 30%, transparent); }
+  .mcell.active .dot.hwan.on { background: var(--hwan); box-shadow: 0 0 0 1.5px var(--on-key); }
+  .mcell.active .dot.won.on { background: var(--won); box-shadow: 0 0 0 1.5px var(--on-key); }
+  .mcell .mpay {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 14px;
+    font-size: calc(10.5px * var(--scale));
+    font-weight: 800;
+    line-height: 1;
+    color: var(--gold);
+  }
+  .mcell .mpay.on { padding: 1px 5px; border-radius: 99px; background: var(--gold-soft); }
+  .mcell.active .mpay.on { background: color-mix(in srgb, var(--gold-soft) 70%, transparent); }
+  .mcell .mcnt {
+    min-height: 14px;
+    font-size: calc(10.5px * var(--scale));
+    font-weight: 700;
+    line-height: 1.1;
+    color: var(--quiet);
+  }
+  .mcell.heat.some { background: var(--kid-soft); }
+  .mcell.heat.full { background: var(--kid); color: var(--kid-on); }
+  .mcell.heat.active:not(.full) { color: var(--text); }
+  .mcell.heat.active:not(.full) .mn,
+  .mcell.heat.active:not(.full) .mcnt { color: var(--text); }
+  .mcell.heat.full .mn, .mcell.heat.full .mcnt { color: var(--kid-on); }
+  .mcell.heat.active { box-shadow: 0 0 0 2px var(--key); }
+  .mcell.heat .mpay.on { background: var(--card); }
+  .mcell.paycell.on { background: var(--gold-soft); }
+  .mcell.paycell.on .mn { color: var(--gold); }
+  .mcell.paycell.active { box-shadow: 0 0 0 2px var(--key); }
+  .mcell.paycell:not(.on) .mpay::after { content: ""; display: block; width: 6px; height: 6px; border-radius: 50%; background: var(--faint); opacity: .45; }
+  @media (prefers-color-scheme: dark) {
+    .mcell.active .dot.hwan.on,
+    .mcell.active .dot.won.on { box-shadow: none; }
+  }
+  @media (min-width: 600px) {
+    .monthbox { max-width: 620px; }
+    .wkid .mhead, .wkid .mgrid { max-width: 620px; margin-left: auto; margin-right: auto; }
+  }
+
   /* ── save state ── */
   .save-state {
     appearance: none;
@@ -590,8 +698,8 @@
     padding: 8px;
     min-width: 0;
   }
-  .w-form-row { display: grid; grid-template-columns: minmax(0, .8fr) minmax(0, 1.2fr); gap: 6px; }
-  .w-field { display: flex; flex-direction: column; gap: 3px; min-width: 0; }
+  .w-form-row { display: grid; grid-template-columns: minmax(0, .7fr) minmax(0, 1.3fr); gap: 6px; min-width: 0; max-width: 100%; }
+  .w-field { display: flex; flex-direction: column; gap: 3px; min-width: 0; max-width: 100%; }
   .w-flabel { font-size: calc(11.5px * var(--scale)); font-weight: 700; color: var(--quiet); padding-left: 2px; }
   .w-field input {
     width: 100%;
@@ -609,6 +717,14 @@
   }
   .w-field input:focus { box-shadow: 0 0 0 2px var(--key); }
   .w-field input::placeholder { color: var(--faint); font-weight: 500; }
+  .w-field input[type="date"] {
+    -webkit-appearance: none;
+    appearance: none;
+    max-width: 100%;
+    box-sizing: border-box;
+    font-size: calc(13.5px * var(--scale));
+    padding: 8px 8px;
+  }
   .w-usebtn {
     appearance: none;
     border: 0;
@@ -856,9 +972,15 @@
 
 <main>
   <section class="card datecard" aria-label="날짜 선택">
+    <div class="dateview">
+      <div class="seg" role="group" aria-label="날짜 보기 방식">
+        <button type="button" class="segbtn active" id="viewWeekBtn" aria-pressed="true">주</button>
+        <button type="button" class="segbtn" id="viewMonthBtn" aria-pressed="false">달</button>
+      </div>
+    </div>
     <div class="datenav">
       <button type="button" class="navbtn" id="prevDay" aria-label="이전 날">‹</button>
-      <div class="datelabel">
+      <div class="datelabel" id="dateLabel">
         <div class="date-main" id="dateMain"></div>
         <div class="date-sub" id="dateSub"></div>
       </div>
@@ -866,6 +988,10 @@
       <button type="button" class="todaybtn" id="todayBtn">오늘</button>
     </div>
     <div class="weekstrip" id="weekStrip" role="group" aria-label="이번 주 날짜"></div>
+    <div class="monthbox" id="monthBox" hidden>
+      <div class="mhead" id="monthHead" aria-hidden="true"></div>
+      <div class="mgrid" id="monthGrid" role="group" aria-label="이번 달 달력"></div>
+    </div>
   </section>
 
   <div class="cols">
@@ -884,7 +1010,7 @@
           <h2 id="weekTitle">이번 주 한눈에</h2>
           <span class="sub" id="weekRange"></span>
         </div>
-        <p class="hintline">월~일 칸을 누르면 바로 체크·해제돼요.</p>
+        <p class="hintline" id="weekHint">월~일 칸을 누르면 바로 체크·해제돼요.</p>
         <div id="weekGrids"></div>
       </section>
     </div>
@@ -1040,6 +1166,8 @@
   var USAGE_SHOW = 5;
   var FONT_KEY = 'guinness:fontLarge';
   var SEL_KEY = 'guinness:selDate';
+  var MODE_KEY = 'guinness:viewMode';
+  var DOW_MON = ['월', '화', '수', '목', '금', '토', '일'];
 
   /* 가족 방(Firebase Realtime Database) — 미니앱 app.py 가 쓰던 방과 같은 곳이다.
      웹에서는 이 주소로 바로 읽고(GET) 다중 경로 PATCH 로 부분 저장한다. */
@@ -1049,6 +1177,7 @@
 
   var state = defaultState();
   var selDate = todayKST();
+  var viewMode = 'week';
   var outbox = null;
   var flushTimer = null;
   var saving = false;
@@ -1097,6 +1226,56 @@
     var out = [];
     for (var i = 0; i < 7; i++) out.push(addDays(mon, i));
     return out;
+  }
+  function monthOf(ymd) { return ymd.slice(0, 7); }
+  function monthStart(ymd) { return ymd.slice(0, 8) + '01'; }
+  function daysInMonth(ymd) {
+    var p = ymd.split('-').map(Number);
+    return new Date(Date.UTC(p[0], p[1], 0)).getUTCDate();
+  }
+  function monthDates(ymd) {
+    var first = monthStart(ymd);
+    var n = daysInMonth(ymd);
+    var out = [];
+    for (var i = 0; i < n; i++) out.push(addDays(first, i));
+    return out;
+  }
+  function shiftMonthDate(ymd, delta) {
+    var p = ymd.split('-').map(Number);
+    var first = new Date(Date.UTC(p[0], p[1] - 1 + delta, 1));
+    var ty = first.getUTCFullYear(), tm = first.getUTCMonth();
+    var dim = new Date(Date.UTC(ty, tm + 1, 0)).getUTCDate();
+    var day = Math.min(p[2], dim);
+    return ty + '-' + String(tm + 1).padStart(2, '0') + '-' + String(day).padStart(2, '0');
+  }
+  function monthCells(ymd) {
+    var first = monthStart(ymd);
+    var lead = (dowOf(first) + 6) % 7;
+    var n = daysInMonth(ymd);
+    var rows = Math.ceil((lead + n) / 7);
+    var out = [];
+    for (var i = 0; i < rows * 7; i++) {
+      var k = i - lead;
+      out.push(k >= 0 && k < n ? addDays(first, k) : '');
+    }
+    return out;
+  }
+  function fmtMonth(ymd) {
+    var d = utcOf(ymd);
+    return d.getUTCFullYear() + '년 ' + (d.getUTCMonth() + 1) + '월';
+  }
+  function monthRel(ymd) {
+    var a = utcOf(ymd), b = utcOf(todayKST());
+    var diff = (a.getUTCFullYear() - b.getUTCFullYear()) * 12 + (a.getUTCMonth() - b.getUTCMonth());
+    if (diff === 0) return '이번 달';
+    if (diff === -1) return '지난달';
+    if (diff === 1) return '다음 달';
+    if (diff < 0) return (-diff) + '개월 전';
+    return diff + '개월 후';
+  }
+  function monthShort(ymd) { return (utcOf(ymd).getUTCMonth() + 1) + '월'; }
+  function monthHeadHtml() {
+    return DOW_MON.map(function (w) { return '<div class="mwh">' + w + '</div>'; }).join('');
   }
   function fmtLong(ymd) {
     var d = utcOf(ymd);
@@ -1279,6 +1458,46 @@
   /* ───────────── render ───────────── */
   function renderDateBar() {
     var today = todayKST();
+    var isMonth = viewMode === 'month';
+    var prev = $('#prevDay'), next = $('#nextDay'), tbtn = $('#todayBtn'), label = $('#dateLabel');
+    $('#viewWeekBtn').classList.toggle('active', !isMonth);
+    $('#viewWeekBtn').setAttribute('aria-pressed', !isMonth ? 'true' : 'false');
+    $('#viewMonthBtn').classList.toggle('active', isMonth);
+    $('#viewMonthBtn').setAttribute('aria-pressed', isMonth ? 'true' : 'false');
+
+    if (isMonth) {
+      $('#dateMain').textContent = fmtMonth(selDate);
+      var rel = monthRel(selDate);
+      $('#dateSub').textContent = fmtLong(selDate) + (selDate === today ? ' · 오늘' : '') + (rel === '이번 달' ? '' : ' · ' + rel);
+      prev.textContent = '◀ 지난달';
+      prev.setAttribute('aria-label', '지난달 보기');
+      prev.classList.add('navwide');
+      next.textContent = '다음 달 ▶';
+      next.setAttribute('aria-label', '다음 달 보기');
+      next.classList.add('navwide');
+      tbtn.textContent = '이번 달';
+      tbtn.setAttribute('aria-label', '이번 달로 이동');
+      tbtn.disabled = (selDate === today);
+      label.classList.add('month');
+      $('#weekStrip').hidden = true;
+      $('#monthBox').hidden = false;
+      $('#monthHead').innerHTML = monthHeadHtml();
+      renderMonthCalendar();
+      return;
+    }
+
+    prev.textContent = '‹';
+    prev.setAttribute('aria-label', '이전 날');
+    prev.classList.remove('navwide');
+    next.textContent = '›';
+    next.setAttribute('aria-label', '다음 날');
+    next.classList.remove('navwide');
+    tbtn.textContent = '오늘';
+    tbtn.setAttribute('aria-label', '오늘로 이동');
+    label.classList.remove('month');
+    $('#monthBox').hidden = true;
+    $('#weekStrip').hidden = false;
+
     $('#dateMain').textContent = fmtLong(selDate);
     var inWeek = mondayOf(selDate) === mondayOf(today);
     var sub = inWeek ? '이번 주' : '다른 주';
@@ -1303,6 +1522,30 @@
         '</button>';
     }).join('');
     $('#weekStrip').innerHTML = html;
+  }
+
+  function renderMonthCalendar() {
+    var today = todayKST();
+    var total = state.criteria.length;
+    var cells = monthCells(selDate);
+    $('#monthGrid').setAttribute('aria-label', fmtMonth(selDate) + ' 달력');
+    $('#monthGrid').innerHTML = cells.map(function (d) {
+      if (!d) return '<span class="mcell blank" aria-hidden="true"></span>';
+      var hDone = dayDone(d, 'hwan'), wDone = dayDone(d, 'won');
+      var hFull = total > 0 && hDone === total, wFull = total > 0 && wDone === total;
+      var hPart = total > 0 && hDone > 0 && hDone < total, wPart = total > 0 && wDone > 0 && wDone < total;
+      var ph = getPayout(d, 'hwan'), pw = getPayout(d, 'won');
+      var payTotal = (ph.paid ? ph.count : 0) + (pw.paid ? pw.count : 0);
+      var dw = dowOf(d);
+      var cls = 'mcell' + (d === selDate ? ' active' : '') + (d === today ? ' today' : '') + (dw === 0 ? ' sun' : (dw === 6 ? ' sat' : ''));
+      var label = fmtLong(d) + (d === today ? ' 오늘' : '') + ', 환 ' + hDone + '/' + total + ', 원 ' + wDone + '/' + total +
+        (payTotal ? ', 기네스 ' + payTotal + '개 지급' : '');
+      return '<button type="button" class="' + cls + '" data-day="' + d + '" aria-pressed="' + (d === selDate) + '" aria-label="' + esc(label) + '">' +
+        '<span class="mn">' + dayNum(d) + '</span>' +
+        '<span class="mdots"><i class="dot hwan' + (hFull ? ' on' : (hPart ? ' part' : '')) + '"></i><i class="dot won' + (wFull ? ' on' : (wPart ? ' part' : '')) + '"></i></span>' +
+        (payTotal ? '<span class="mpay on">+' + payTotal + '</span>' : '<span class="mpay"></span>') +
+        '</button>';
+    }).join('');
   }
 
   function renderDaily() {
@@ -1345,13 +1588,50 @@
   }
 
   function renderWeek() {
-    var dates = weekOf(selDate);
     var today = todayKST();
     var total = state.criteria.length;
-    $('#weekRange').textContent = fmtMonthDay(dates[0]) + ' ~ ' + fmtMonthDay(dates[6]);
+    var isMonth = viewMode === 'month';
+    var dates = isMonth ? monthDates(selDate) : weekOf(selDate);
     var wrap = $('#weekGrids');
+    if (isMonth) {
+      $('#weekTitle').textContent = monthOf(selDate) === monthOf(today) ? '이번 달 한눈에' : monthShort(selDate) + ' 한눈에';
+      $('#weekRange').textContent = fmtMonthDay(dates[0]) + ' ~ ' + fmtMonthDay(dates[dates.length - 1]);
+      $('#weekHint').textContent = '달력의 날짜를 누르면 그날 체크표로 이동해요.';
+    } else {
+      $('#weekTitle').textContent = '이번 주 한눈에';
+      $('#weekRange').textContent = fmtMonthDay(dates[0]) + ' ~ ' + fmtMonthDay(dates[6]);
+      $('#weekHint').textContent = '월~일 칸을 누르면 바로 체크·해제돼요.';
+    }
     if (!total) {
       wrap.innerHTML = '<p class="empty">기준 항목이 없어요. ⚙️ 설정에서 기준을 추가해 주세요.</p>';
+      return;
+    }
+    if (isMonth) {
+      var cells = monthCells(selDate);
+      wrap.innerHTML = KIDS.map(function (k) {
+        var md = weekDone(dates, k.id);
+        var mt = total * dates.length;
+        var pay = weekPayCount(dates, k.id);
+        var grid = cells.map(function (d) {
+          if (!d) return '<span class="mcell blank" aria-hidden="true"></span>';
+          var done = dayDone(d, k.id);
+          var full = done === total;
+          var p = getPayout(d, k.id);
+          var cls = 'mcell heat' + (full ? ' full' : (done > 0 ? ' some' : '')) + (d === selDate ? ' active' : '') + (d === today ? ' today' : '');
+          var label = fmtLong(d) + ' ' + k.name + ' 체크 ' + done + '/' + total + (full ? ' 완료' : '') + (p.paid ? ', 기네스 ' + p.count + '개 지급' : '');
+          return '<button type="button" class="' + cls + '" data-act="jump" data-day="' + d + '" aria-label="' + esc(label) + '">' +
+            '<span class="mn">' + dayNum(d) + '</span>' +
+            (done > 0 ? '<span class="mcnt">' + done + '/' + total + '</span>' : '<span class="mcnt"></span>') +
+            (p.paid ? '<span class="mpay on">+' + p.count + '</span>' : '<span class="mpay"></span>') +
+            '</button>';
+        }).join('');
+        return '<div class="wkid kid-' + k.id + '">' +
+          '<div class="wkid-head"><span class="kid-pill">' + k.name + '</span>' +
+          '<span class="wkid-sub">' + monthShort(selDate) + ' ' + md + '/' + mt + ' · ' + pct(md, mt) + '% · 지급 ' + pay + '개</span></div>' +
+          '<div class="mhead" aria-hidden="true">' + monthHeadHtml() + '</div>' +
+          '<div class="mgrid" role="group" aria-label="' + k.name + ' ' + fmtMonth(selDate) + ' 체크 현황">' + grid + '</div>' +
+          '</div>';
+      }).join('');
       return;
     }
     wrap.innerHTML = KIDS.map(function (k) {
@@ -1377,34 +1657,69 @@
   }
 
   function renderPayout() {
-    var dates = weekOf(selDate);
     var today = todayKST();
     var total = state.criteria.length;
+    var isMonth = viewMode === 'month';
+    var dates = isMonth ? monthDates(selDate) : weekOf(selDate);
 
-    $('#payoutWeek').innerHTML = '<div class="wgrid paygrid" role="group" aria-label="이번 주 기네스 지급 여부와 개수">' +
-      '<div class="wh"></div>' +
-      dates.map(function (d) {
-        return '<div class="wh' + (d === today ? ' today' : '') + '">' + DOW_KO[dowOf(d)] + '<b>' + dayNum(d) + '</b></div>';
-      }).join('') +
-      KIDS.map(function (k) {
-        return '<div class="wr-label"><span class="kdot ' + k.id + '"></span>' + k.name + '</div>' + dates.map(function (d) {
+    if (isMonth) {
+      var cells = monthCells(selDate);
+      $('#payoutWeek').innerHTML = KIDS.map(function (k) {
+        var pc = weekPayCount(dates, k.id);
+        var pd = weekPaidDays(dates, k.id);
+        var grid = cells.map(function (d) {
+          if (!d) return '<span class="mcell blank" aria-hidden="true"></span>';
           var p = getPayout(d, k.id);
           var label = fmtLong(d) + ' ' + k.name + ' 기네스 ' + (p.paid ? p.count + '개 지급' : '미지급');
-          return '<button type="button" class="wcell pay' + (p.paid ? ' on' : '') + '" role="checkbox" aria-checked="' + p.paid + '" data-act="paytoggle" data-date="' + d + '" data-kid="' + k.id + '" aria-label="' + esc(label) + '">' + (p.paid ? p.count + '개' : '') + '</button>';
+          var cls = 'mcell paycell' + (p.paid ? ' on' : '') + (d === selDate ? ' active' : '') + (d === today ? ' today' : '');
+          return '<button type="button" class="' + cls + '" role="checkbox" aria-checked="' + p.paid + '" data-act="paytoggle" data-date="' + d + '" data-kid="' + k.id + '" aria-label="' + esc(label) + '">' +
+            '<span class="mn">' + dayNum(d) + '</span>' +
+            (p.paid ? '<span class="mpay on">' + p.count + '개</span>' : '<span class="mpay"></span>') +
+            '</button>';
         }).join('');
-      }).join('') +
-      '</div>';
-
-    $('#payoutTotals').innerHTML = KIDS.map(function (k) {
-      var wc = weekPayCount(dates, k.id);
-      var wd = weekPaidDays(dates, k.id);
-      var tc = totalPayCount(k.id);
-      return '<div class="stat kid-' + k.id + '">' +
-        '<div class="stat-head"><span class="kdot"></span><span class="stat-name">' + k.name + '</span>' +
-        '<span class="stat-today">이번 주 <b>' + wc + '개</b></span></div>' +
-        '<div class="stat-week">누적 ' + tc + '개 · ' + wd + '일 지급</div>' +
+        return '<div class="wkid kid-' + k.id + '">' +
+          '<div class="wkid-head"><span class="kid-pill">' + k.name + '</span>' +
+          '<span class="wkid-sub">' + monthShort(selDate) + ' ' + pc + '개 · ' + pd + '일 지급</span></div>' +
+          '<div class="mhead" aria-hidden="true">' + monthHeadHtml() + '</div>' +
+          '<div class="mgrid" role="group" aria-label="' + k.name + ' ' + fmtMonth(selDate) + ' 기네스 지급 달력">' + grid + '</div>' +
+          '</div>';
+      }).join('');
+      $('#payoutTotals').innerHTML = KIDS.map(function (k) {
+        var mc = weekPayCount(dates, k.id);
+        var md = weekPaidDays(dates, k.id);
+        var tc = totalPayCount(k.id);
+        return '<div class="stat kid-' + k.id + '">' +
+          '<div class="stat-head"><span class="kdot"></span><span class="stat-name">' + k.name + '</span>' +
+          '<span class="stat-today">' + monthShort(selDate) + ' <b>' + mc + '개</b></span></div>' +
+          '<div class="stat-week">' + md + '일 지급 · 누적 ' + tc + '개</div>' +
+          '</div>';
+      }).join('');
+    } else {
+      $('#payoutWeek').innerHTML = '<div class="wgrid paygrid" role="group" aria-label="이번 주 기네스 지급 여부와 개수">' +
+        '<div class="wh"></div>' +
+        dates.map(function (d) {
+          return '<div class="wh' + (d === today ? ' today' : '') + '">' + DOW_KO[dowOf(d)] + '<b>' + dayNum(d) + '</b></div>';
+        }).join('') +
+        KIDS.map(function (k) {
+          return '<div class="wr-label"><span class="kdot ' + k.id + '"></span>' + k.name + '</div>' + dates.map(function (d) {
+            var p = getPayout(d, k.id);
+            var label = fmtLong(d) + ' ' + k.name + ' 기네스 ' + (p.paid ? p.count + '개 지급' : '미지급');
+            return '<button type="button" class="wcell pay' + (p.paid ? ' on' : '') + '" role="checkbox" aria-checked="' + p.paid + '" data-act="paytoggle" data-date="' + d + '" data-kid="' + k.id + '" aria-label="' + esc(label) + '">' + (p.paid ? p.count + '개' : '') + '</button>';
+          }).join('');
+        }).join('') +
         '</div>';
-    }).join('');
+
+      $('#payoutTotals').innerHTML = KIDS.map(function (k) {
+        var wc = weekPayCount(dates, k.id);
+        var wd = weekPaidDays(dates, k.id);
+        var tc = totalPayCount(k.id);
+        return '<div class="stat kid-' + k.id + '">' +
+          '<div class="stat-head"><span class="kdot"></span><span class="stat-name">' + k.name + '</span>' +
+          '<span class="stat-today">이번 주 <b>' + wc + '개</b></span></div>' +
+          '<div class="stat-week">누적 ' + tc + '개 · ' + wd + '일 지급</div>' +
+          '</div>';
+      }).join('');
+    }
 
     $('#payoutDetailTitle').textContent = fmtLong(selDate) + ' 지급 내역';
     $('#payoutDetail').innerHTML = KIDS.map(function (k) {
@@ -1705,6 +2020,8 @@
     var cur = getPayout(date, kid);
     if (cur.paid) setPayout(date, kid, 0);
     else setPayout(date, kid, 1);
+    renderDateBar();
+    renderWeek();
     renderPayout();
   }
 
@@ -1715,6 +2032,8 @@
     var next = Math.max(0, Math.min(99, curN + delta));
     if (next === curN) return;
     setPayout(date, kid, next);
+    renderDateBar();
+    renderWeek();
     renderPayout();
   }
 
@@ -1814,6 +2133,27 @@
     renderDaily();
     renderWeek();
     renderPayout();
+  }
+
+  function setViewMode(m) {
+    if (m !== 'week' && m !== 'month') return;
+    viewMode = m;
+    try { localStorage.setItem(MODE_KEY, m); } catch (e) {}
+    renderDateBar();
+    renderDaily();
+    renderWeek();
+    renderPayout();
+  }
+
+  function jumpToDate(d) {
+    if (!DATE_RE.test(d)) return;
+    setSelDate(d);
+    var sec = $('#checkTitle');
+    sec = sec ? sec.closest('section') : null;
+    if (sec && sec.scrollIntoView) {
+      try { sec.scrollIntoView({ behavior: 'smooth', block: 'start' }); }
+      catch (e) { sec.scrollIntoView(); }
+    }
   }
 
   /* ───────────── settings ───────────── */
@@ -2019,9 +2359,15 @@
 
   /* ───────────── events ───────────── */
   function setupEvents() {
-    $('#prevDay').addEventListener('click', function () { setSelDate(addDays(selDate, -1)); });
-    $('#nextDay').addEventListener('click', function () { setSelDate(addDays(selDate, 1)); });
+    $('#prevDay').addEventListener('click', function () {
+      setSelDate(viewMode === 'month' ? shiftMonthDate(selDate, -1) : addDays(selDate, -1));
+    });
+    $('#nextDay').addEventListener('click', function () {
+      setSelDate(viewMode === 'month' ? shiftMonthDate(selDate, 1) : addDays(selDate, 1));
+    });
     $('#todayBtn').addEventListener('click', function () { setSelDate(todayKST()); });
+    $('#viewWeekBtn').addEventListener('click', function () { setViewMode('week'); });
+    $('#viewMonthBtn').addEventListener('click', function () { setViewMode('month'); });
     $('#fontBtn').addEventListener('click', function () {
       applyFont(!document.body.classList.contains('large'));
     });
@@ -2061,12 +2407,13 @@
 
     var main = $('main');
     main.addEventListener('click', function (e) {
-      var day = e.target.closest('.daychip[data-day]');
-      if (day) { setSelDate(day.getAttribute('data-day')); return; }
+      var day = e.target.closest('.daychip[data-day], .mcell[data-day]');
+      if (day && !day.hasAttribute('data-act')) { setSelDate(day.getAttribute('data-day')); return; }
       var act = e.target.closest('[data-act]');
       if (!act) return;
       var a = act.getAttribute('data-act');
-      if (a === 'check') toggleCheck(act.getAttribute('data-date'), act.getAttribute('data-kid'), act.getAttribute('data-crit'));
+      if (a === 'jump') jumpToDate(act.getAttribute('data-day'));
+      else if (a === 'check') toggleCheck(act.getAttribute('data-date'), act.getAttribute('data-kid'), act.getAttribute('data-crit'));
       else if (a === 'paytoggle') togglePaid(act.getAttribute('data-date'), act.getAttribute('data-kid'));
       else if (a === 'payminus') changePayCount(act.getAttribute('data-date'), act.getAttribute('data-kid'), -1);
       else if (a === 'payplus') changePayCount(act.getAttribute('data-date'), act.getAttribute('data-kid'), 1);
@@ -2121,6 +2468,7 @@
       var sd = sessionStorage.getItem(SEL_KEY);
       if (sd && DATE_RE.test(sd)) selDate = sd;
     } catch (e) {}
+    try { if (localStorage.getItem(MODE_KEY) === 'month') viewMode = 'month'; } catch (e) {}
     resetUsageDates();
     saveState = 'saving';
     renderEverything();
