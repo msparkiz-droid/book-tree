@@ -161,7 +161,7 @@ h1{
   border-left:1px solid var(--line2);
 }
 .zseg button:first-child{border-left:0}
-.zseg button[aria-pressed="true"]{background:var(--ink);color:var(--card)}
+.zseg button[aria-pressed="true"]{background:var(--accent);color:var(--card)}
 .zseg button:active{opacity:.72}
 .zoomtip{
   margin:calc(7px * var(--s)) 3px 0;
@@ -196,7 +196,7 @@ html[data-scale="3"] .tab{padding-left:2px;padding-right:2px}
   font-size:calc(12px * var(--s));letter-spacing:.01em;color:var(--ink2);
   background:var(--card);
 }
-.chip[aria-pressed="true"]{background:var(--ink);color:var(--card);border-color:var(--ink)}
+.chip[aria-pressed="true"]{background:var(--accent);color:var(--card);border-color:var(--accent)}
 .fcount{font-size:calc(11.5px * var(--s));color:var(--ink3);margin:10px 2px 0}
 
 /* ── legend ── */
@@ -334,7 +334,7 @@ html[data-scale="3"] .tab{padding-left:2px;padding-right:2px}
   background:transparent;
 }
 .act svg{width:calc(12px * var(--s));height:calc(12px * var(--s))}
-.act[aria-pressed="true"]{background:var(--ink);border-color:var(--ink);color:var(--card)}
+.act[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:var(--card)}
 .act.done[aria-pressed="true"]{background:var(--accent);border-color:var(--accent)}
 .act.done.synced{border-style:dashed}
 /* 책나무에서 넘어온 완독 표시 */
@@ -400,7 +400,7 @@ html[data-scale="3"] .tab{padding-left:2px;padding-right:2px}
 .lr-btn .ic{display:inline-block;line-height:1}
 .lr-btn svg{width:calc(12.5px * var(--s));height:calc(12.5px * var(--s));display:block}
 .lr-btn.busy .ic,.lr-btn.busy svg{animation:spin 1.05s linear infinite}
-.lr-btn[aria-pressed="true"]{background:var(--ink);border-color:var(--ink);color:var(--card)}
+.lr-btn[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:var(--card)}
 @keyframes spin{to{transform:rotate(360deg)}}
 .libbar{
   display:flex;align-items:center;gap:10px;flex-wrap:wrap;
