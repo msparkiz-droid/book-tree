@@ -1,0 +1,550 @@
+<!DOCTYPE html>
+<html lang="ko" data-wide>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#f6f2e8">
+<link rel="icon" type="image/png" sizes="256x256" href="../tree-logo.png">
+<link rel="apple-touch-icon" sizes="180x180" href="../apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="지남매 통합 홈">
+<title>지남매 통합 홈</title>
+<style>
+  :root {
+    --ground: #f6f2e8;
+    --card: #ffffff;
+    --fill: #f0eadd;
+    --fill2: #e7dfce;
+    --ink: #1f1a12;
+    --ink2: #655d4f;
+    --line: #e2d9c7;
+    --accent: #266348;
+    --accent-bg: #e6f1ea;
+    --good: #1f8a5b;
+    --warn: #a2610c;
+    --bad: #b53434;
+    --shadow: 0 2px 10px rgba(31, 26, 18, .07);
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --ground: #14120f;
+      --card: #1f1c17;
+      --fill: #2a2620;
+      --fill2: #35302a;
+      --ink: #f2ede3;
+      --ink2: #b6ad9d;
+      --line: #35302a;
+      --accent: #6dc49a;
+      --accent-bg: #1c2f25;
+      --good: #5bc994;
+      --warn: #e8a64f;
+      --bad: #ec7a7a;
+      --shadow: 0 2px 12px rgba(0, 0, 0, .4);
+    }
+  }
+  * { box-sizing: border-box; }
+  html, body {
+    margin: 0;
+    padding: 0;
+    height: 100%;
+    background: var(--ground);
+    color: var(--ink);
+    font-family: 'Pretendard', -apple-system, BlinkMacSystemFont, sans-serif;
+    -webkit-font-smoothing: antialiased;
+  }
+  body {
+    display: flex;
+    flex-direction: column;
+    height: 100vh;
+    height: 100dvh;
+    overflow: hidden;
+  }
+  .hub-hd {
+    flex: 0 0 auto;
+    background: var(--card);
+    border-bottom: 1px solid var(--line);
+    padding: calc(8px + env(safe-area-inset-top)) 12px 8px;
+  }
+  .hd-top {
+    display: flex;
+    align-items: center;
+    gap: 8px 12px;
+    flex-wrap: wrap;
+  }
+  .brand {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    min-width: 0;
+    margin-right: auto;
+  }
+  .brand img {
+    width: 30px;
+    height: 30px;
+    border-radius: 8px;
+    flex-shrink: 0;
+  }
+  .brand h1 {
+    margin: 0;
+    font-family: 'Hahmlet', Georgia, serif;
+    font-size: 19px;
+    font-weight: 700;
+    letter-spacing: -0.02em;
+    white-space: nowrap;
+  }
+  .brand .sub {
+    font-size: 12px;
+    color: var(--ink2);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  @media (max-width: 640px) {
+    .brand .sub { display: none; }
+  }
+  .hd-actions {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    flex-shrink: 0;
+  }
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 5px;
+    border: 0;
+    background: var(--fill);
+    color: var(--ink);
+    font-family: inherit;
+    font-size: 13px;
+    font-weight: 700;
+    padding: 0 12px;
+    min-height: 40px;
+    border-radius: 10px;
+    cursor: pointer;
+    text-decoration: none;
+    white-space: nowrap;
+  }
+  .btn:active { transform: scale(.97); }
+  .btn:disabled { opacity: .6; cursor: default; }
+  .btn.primary {
+    background: var(--accent);
+    color: #fff;
+  }
+  .sync-row {
+    display: flex;
+    align-items: center;
+    gap: 6px 10px;
+    flex-wrap: wrap;
+    margin-top: 6px;
+    font-size: 12.5px;
+    color: var(--ink2);
+    line-height: 1.45;
+  }
+  .sync-state {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-weight: 700;
+    color: var(--ink);
+    white-space: nowrap;
+  }
+  .dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: var(--good);
+    flex-shrink: 0;
+  }
+  .dot.warn { background: var(--warn); }
+  .dot.bad { background: var(--bad); }
+  .dot.wait { background: var(--ink2); opacity: .5; }
+  .sync-counts { min-width: 0; }
+  .sync-time { white-space: nowrap; }
+  .tabs-row {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-top: 8px;
+    min-width: 0;
+  }
+  .tabs {
+    display: flex;
+    gap: 6px;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: none;
+    min-width: 0;
+    flex: 1;
+    padding: 2px 1px;
+  }
+  .tabs::-webkit-scrollbar { display: none; }
+  .tab {
+    flex: 0 0 auto;
+    border: 0;
+    background: var(--fill);
+    color: var(--ink2);
+    font-family: inherit;
+    font-size: 13.5px;
+    font-weight: 700;
+    padding: 0 14px;
+    min-height: 44px;
+    border-radius: 999px;
+    cursor: pointer;
+    white-space: nowrap;
+    transition: transform .12s ease-out, background .15s ease-out;
+  }
+  .tab:active { transform: scale(.97); }
+  .tab[aria-selected="true"] {
+    background: var(--accent);
+    color: #fff;
+  }
+  .open-new {
+    flex: 0 0 auto;
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    font-size: 12.5px;
+    font-weight: 700;
+    color: var(--accent);
+    text-decoration: none;
+    background: var(--accent-bg);
+    padding: 0 11px;
+    min-height: 40px;
+    border-radius: 10px;
+    white-space: nowrap;
+  }
+  .open-new:active { transform: scale(.97); }
+  main {
+    flex: 1 1 auto;
+    min-height: 0;
+    position: relative;
+    background: var(--ground);
+  }
+  .frame-wrap {
+    position: absolute;
+    inset: 0;
+    display: none;
+  }
+  .frame-wrap.on { display: block; }
+  .frame-wrap iframe {
+    width: 100%;
+    height: 100%;
+    border: 0;
+    display: block;
+    background: var(--ground);
+  }
+  .frame-loading {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: var(--ground);
+    color: var(--ink2);
+    font-size: 14px;
+    pointer-events: none;
+    transition: opacity .18s ease-out;
+  }
+  .frame-loading.hide { opacity: 0; }
+  .sr-only {
+    position: absolute;
+    width: 1px; height: 1px;
+    padding: 0; margin: -1px;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    white-space: nowrap;
+    border: 0;
+  }
+</style>
+</head>
+<body>
+  <header class="hub-hd">
+    <div class="hd-top">
+      <div class="brand">
+        <img src="../tree-logo.png" alt="">
+        <h1>지남매 통합 홈</h1>
+        <span class="sub">책벌레 · 위클리 북 · 한책 책나무 · 영책 책나무(ar) · 이북 검색 · 기네스 지급표</span>
+      </div>
+      <div class="hd-actions">
+        <button type="button" class="btn" id="refreshBtn" aria-label="가족 방 새로고침">🔄 새로고침</button>
+      </div>
+    </div>
+
+    <div class="sync-row" aria-live="polite">
+      <span class="sync-state"><span class="dot wait" id="syncDot"></span><span id="syncMain">pop-2026 가족 방 연결 중…</span></span>
+      <span class="sync-counts" id="syncCounts"></span>
+      <span class="sync-time" id="syncTime"></span>
+    </div>
+
+    <div class="tabs-row">
+      <div class="tabs" role="tablist" aria-label="지남매 통합 홈 메뉴">
+        <button type="button" class="tab" role="tab" id="tab-booktree" data-key="booktree" aria-controls="panel-booktree" aria-selected="false">지남매 책벌레</button>
+        <button type="button" class="tab" role="tab" id="tab-weekly" data-key="weekly" aria-controls="panel-weekly" aria-selected="false">지남매 위클리 북</button>
+        <button type="button" class="tab" role="tab" id="tab-hanbook" data-key="hanbook" aria-controls="panel-hanbook" aria-selected="false">한책 책나무</button>
+        <button type="button" class="tab" role="tab" id="tab-ar" data-key="ar" aria-controls="panel-ar" aria-selected="false">영책 책나무(ar)</button>
+        <button type="button" class="tab" role="tab" id="tab-ebook" data-key="ebook" aria-controls="panel-ebook" aria-selected="false">내 전자도서관 이북 검색</button>
+        <button type="button" class="tab" role="tab" id="tab-guinness" data-key="guinness" aria-controls="panel-guinness" aria-selected="false">지남매 기네스 지급표</button>
+      </div>
+      <a class="open-new" id="openNew" href="../" target="_blank" rel="noopener">새 창으로 열기 ↗</a>
+    </div>
+  </header>
+
+  <main id="main">
+    <div class="frame-wrap" id="panel-booktree" role="tabpanel" aria-labelledby="tab-booktree"><div class="frame-loading">불러오는 중…</div></div>
+    <div class="frame-wrap" id="panel-weekly" role="tabpanel" aria-labelledby="tab-weekly"><div class="frame-loading">불러오는 중…</div></div>
+    <div class="frame-wrap" id="panel-hanbook" role="tabpanel" aria-labelledby="tab-hanbook"><div class="frame-loading">불러오는 중…</div></div>
+    <div class="frame-wrap" id="panel-ar" role="tabpanel" aria-labelledby="tab-ar"><div class="frame-loading">불러오는 중…</div></div>
+    <div class="frame-wrap" id="panel-ebook" role="tabpanel" aria-labelledby="tab-ebook"><div class="frame-loading">불러오는 중…</div></div>
+    <div class="frame-wrap" id="panel-guinness" role="tabpanel" aria-labelledby="tab-guinness"><div class="frame-loading">불러오는 중…</div></div>
+  </main>
+
+<script>
+(function(){
+  'use strict';
+
+  /* ── 6개 카테고리 (지남매 통합 홈) ── */
+  var TABS = [
+    { key: 'booktree', label: '지남매 책벌레', href: '../' },
+    { key: 'weekly', label: '지남매 위클리 북', href: '../weekly/' },
+    { key: 'hanbook', label: '한책 책나무', href: '../hanbook/' },
+    { key: 'ar', label: '영책 책나무(ar)', href: '../ar-compass/' },
+    { key: 'ebook', label: '내 전자도서관 이북 검색', href: '../ebook/' },
+    { key: 'guinness', label: '지남매 기네스 지급표', href: '../guinness/' }
+  ];
+  var byKey = {};
+  TABS.forEach(function(t){ byKey[t.key] = t; });
+
+  var currentKey = null;
+  var tabs = Array.prototype.slice.call(document.querySelectorAll('.tab'));
+  var openNew = document.getElementById('openNew');
+  var loaded = {};
+
+  function esc(s){
+    return String(s == null ? '' : s).replace(/[&<>"']/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]; });
+  }
+
+  function activate(key, opts){
+    if(!byKey[key]) key = TABS[0].key;
+    if(key === currentKey) return;
+    currentKey = key;
+    tabs.forEach(function(btn){
+      var on = btn.dataset.key === key;
+      btn.setAttribute('aria-selected', on ? 'true' : 'false');
+      btn.tabIndex = on ? 0 : -1;
+      if(on && btn.scrollIntoView) { try { btn.scrollIntoView({ block: 'nearest', inline: 'nearest' }); } catch(e){} }
+    });
+    TABS.forEach(function(t){
+      var panel = document.getElementById('panel-' + t.key);
+      var on = t.key === key;
+      panel.classList.toggle('on', on);
+      if(on && !loaded[t.key]){
+        loaded[t.key] = true;
+        var frame = document.createElement('iframe');
+        frame.title = t.label;
+        frame.setAttribute('allow', 'fullscreen');
+        frame.src = t.href;
+        var loading = panel.querySelector('.frame-loading');
+        frame.addEventListener('load', function(){
+          if(loading) loading.classList.add('hide');
+        });
+        panel.appendChild(frame);
+        // 너무 오래 걸리면 안내 문구를 바꿔요.
+        setTimeout(function(){
+          if(loading && !loading.classList.contains('hide')){
+            loading.textContent = '불러오는 중… 인터넷 연결이 느리면 오른쪽 “새 창으로 열기”를 눌러 주세요.';
+          }
+        }, 8000);
+      }
+    });
+    try { openNew.href = new URL(byKey[key].href, location.href).href; } catch(e){ openNew.href = byKey[key].href; }
+    try { history.replaceState(null, '', '#' + key); } catch(e){}
+    if(!opts || !opts.noScroll) { try { window.scrollTo(0, 0); } catch(e){} }
+  }
+
+  tabs.forEach(function(btn, idx){
+    btn.tabIndex = -1;
+    btn.addEventListener('click', function(){ activate(btn.dataset.key); });
+    btn.addEventListener('keydown', function(e){
+      if(e.key !== 'ArrowRight' && e.key !== 'ArrowLeft' && e.key !== 'Home' && e.key !== 'End') return;
+      e.preventDefault();
+      var next = idx;
+      if(e.key === 'ArrowRight') next = (idx + 1) % tabs.length;
+      if(e.key === 'ArrowLeft') next = (idx - 1 + tabs.length) % tabs.length;
+      if(e.key === 'Home') next = 0;
+      if(e.key === 'End') next = tabs.length - 1;
+      tabs[next].focus();
+      activate(tabs[next].dataset.key);
+    });
+  });
+
+  var initial = (location.hash || '').replace(/^#/, '');
+  activate(byKey[initial] ? initial : TABS[0].key, { noScroll: true });
+
+  /* ── pop-2026 가족 방 실시간 현황 (읽기 전용) ── */
+  var FB = 'https://book-tree-2b31b-default-rtdb.firebaseio.com/';
+  var SOURCES = [
+    { key: 'booktree', url: FB + 'jinammae_book_tree/pop-2026.json' },
+    { key: 'weekly', url: FB + 'jinammae_weekly_book/pop-2026/state.json' },
+    { key: 'guinness', url: FB + 'jinammae_guinness/pop-2026.json' },
+    { key: 'ar', url: FB + 'jinammae_ar_compass/pop-2026.json' }
+  ];
+  var POLL_MS = 20000;
+  var syncDot = document.getElementById('syncDot');
+  var syncMain = document.getElementById('syncMain');
+  var syncCounts = document.getElementById('syncCounts');
+  var syncTime = document.getElementById('syncTime');
+  var refreshBtn = document.getElementById('refreshBtn');
+  var syncBusy = false;
+  var lastGood = null;
+
+  function isTruthy(v){ return v === '1' || v === 1 || v === true || v === 'true'; }
+
+  function summarize(data){
+    var out = { booktree: null, weekly: null, guinness: null, ar: null };
+    // 1) 지남매 책벌레 (jinammae_book_tree)
+    var bt = data.booktree;
+    if(bt && typeof bt === 'object'){
+      var books = (bt.books && typeof bt.books === 'object') ? bt.books : {};
+      var done = 0, reading = 0, active = 0;
+      Object.keys(books).forEach(function(id){
+        var b = books[id];
+        if(!b || typeof b !== 'object' || b.deleted) return;
+        active++;
+        var st = b.status || 'done';
+        if(st === 'done') done++;
+        else if(st === 'reading') reading++;
+      });
+      var profiles = (bt.profiles && typeof bt.profiles === 'object') ? Object.keys(bt.profiles).length : 0;
+      out.booktree = { done: done, reading: reading, active: active, profiles: profiles };
+    }
+    // 2) 지남매 위클리 북 (jinammae_weekly_book/pop-2026/state)
+    var stt = data.weekly;
+    if(stt && typeof stt === 'object'){
+      var dH = 0, dW = 0, bor = 0;
+      Object.keys(stt).forEach(function(k){
+        var m = k.match(/^plan_\d{6}_(hwan|won)_\d{2}_(done|borrowed)$/);
+        if(!m || !isTruthy(stt[k])) return;
+        if(m[2] === 'borrowed'){ bor++; return; }
+        if(m[1] === 'hwan') dH++; else dW++;
+      });
+      out.weekly = { done: dH + dW, hwan: dH, won: dW, borrowed: bor };
+    }
+    // 3) 지남매 기네스 지급표 (jinammae_guinness)
+    var gn = data.guinness;
+    if(gn && typeof gn === 'object'){
+      var pay = { hwan: 0, won: 0 }, used = { hwan: 0, won: 0 };
+      var payouts = (gn.payouts && typeof gn.payouts === 'object') ? gn.payouts : {};
+      Object.keys(payouts).forEach(function(date){
+        var d = payouts[date] || {};
+        ['hwan', 'won'].forEach(function(kid){
+          var p = d[kid];
+          if(p && p.paid){
+            var c = Number(p.count);
+            if(isFinite(c)) pay[kid] += c;
+          }
+        });
+      });
+      var usages = (gn.usages && typeof gn.usages === 'object') ? gn.usages : {};
+      Object.keys(usages).forEach(function(id){
+        var u = usages[id];
+        if(u && (u.child === 'hwan' || u.child === 'won')){
+          var uc = Number(u.count);
+          if(isFinite(uc)) used[u.child] += uc;
+        }
+      });
+      out.guinness = {
+        hwan: pay.hwan - used.hwan, won: pay.won - used.won,
+        receivedHwan: pay.hwan, receivedWon: pay.won, usedHwan: used.hwan, usedWon: used.won
+      };
+    }
+    // 4) 영책 책나무(ar) (jinammae_ar_compass)
+    var ar = data.ar;
+    if(ar && typeof ar === 'object'){
+      var shelf = (ar.shelf && typeof ar.shelf === 'object') ? ar.shelf : {};
+      var cnt = 0;
+      Object.keys(shelf).forEach(function(k){
+        var v = shelf[k];
+        if(v && typeof v === 'object' && v.bookId) cnt++;
+      });
+      out.ar = { shelf: cnt };
+    }
+    return out;
+  }
+
+  function fmtClock(d){
+    function p(n){ return (n < 10 ? '0' : '') + n; }
+    return p(d.getHours()) + ':' + p(d.getMinutes()) + ':' + p(d.getSeconds());
+  }
+
+  function renderSync(res){
+    if(!res) return;
+    var sum = res.summary;
+    var okN = res.okCount, total = SOURCES.length;
+    syncDot.className = 'dot ' + (okN === total ? '' : (okN > 0 ? 'warn' : 'bad'));
+    syncMain.textContent = okN === total
+      ? 'pop-2026 가족 방 실시간 동기화'
+      : (okN > 0 ? 'pop-2026 일부만 연결됨 (' + okN + '/' + total + ')' : 'pop-2026 연결 실패');
+    var parts = [];
+    if(sum.booktree) parts.push('책벌레 ' + sum.booktree.done + '권 완독' + (sum.booktree.reading ? ' · 읽는 중 ' + sum.booktree.reading + '권' : ''));
+    if(sum.weekly) parts.push('위클리 북 ' + sum.weekly.done + '권 완독');
+    if(sum.guinness) parts.push('기네스 환 ' + sum.guinness.hwan + ' / 원 ' + sum.guinness.won);
+    if(sum.ar) parts.push('영책 책장 ' + sum.ar.shelf + '권');
+    syncCounts.textContent = parts.length ? parts.join(' · ') : '';
+    syncTime.textContent = '· 마지막 확인 ' + fmtClock(new Date());
+  }
+
+  function getJson(url, ms){
+    var ctl = new AbortController();
+    var timer = setTimeout(function(){ ctl.abort(); }, ms || 9000);
+    return fetch(url, { method: 'GET', cache: 'no-store', signal: ctl.signal })
+      .then(function(r){ if(!r.ok) throw new Error('HTTP ' + r.status); return r.json(); })
+      .finally(function(){ clearTimeout(timer); });
+  }
+
+  function loadSync(){
+    if(syncBusy) return Promise.resolve();
+    syncBusy = true;
+    refreshBtn.disabled = true;
+    if(!lastGood){ syncDot.className = 'dot wait'; syncMain.textContent = 'pop-2026 가족 방 확인 중…'; }
+    var data = {}, okCount = 0;
+    return Promise.all(SOURCES.map(function(s){
+      return getJson(s.url, 9000).then(function(j){
+        data[s.key] = j;
+        okCount++;
+      }).catch(function(){ /* 이 소스는 실패 — 나머지로 계속 */ });
+    })).then(function(){
+      var res = { summary: summarize(data), okCount: okCount };
+      if(okCount === 0){
+        if(!lastGood){
+          syncDot.className = 'dot bad';
+          syncMain.textContent = 'pop-2026 연결 실패 — 새로고침을 눌러 주세요';
+        } else {
+          syncTime.textContent = '· 마지막 확인 ' + fmtClock(new Date()) + ' (실패, 이전 값 표시)';
+        }
+      } else {
+        lastGood = res;
+        renderSync(res);
+      }
+    }).finally(function(){
+      syncBusy = false;
+      refreshBtn.disabled = false;
+    });
+  }
+
+  refreshBtn.addEventListener('click', function(){ loadSync(); });
+
+  loadSync();
+  var pollTimer = setInterval(function(){
+    if(document.hidden) return;
+    loadSync();
+  }, POLL_MS);
+  document.addEventListener('visibilitychange', function(){
+    if(!document.hidden) loadSync();
+  });
+  window.addEventListener('online', function(){ loadSync(); });
+})();
+</script>
+</body>
+</html>

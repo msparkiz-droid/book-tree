@@ -9,6 +9,22 @@
 | 엄마(관리자)용 | https://msparkiz-droid.github.io/book-tree/ |
 | 아이들용 | https://msparkiz-droid.github.io/book-tree/kids/ |
 
+## 지남매 통합 홈 (6개 앱을 한 화면에서)
+
+| 앱 | 주소 |
+| --- | --- |
+| **지남매 통합 홈** (6개 탭 + pop-2026 실시간 현황) | https://msparkiz-droid.github.io/book-tree/hub/ |
+| 지남매 책벌레 (이 앱) | https://msparkiz-droid.github.io/book-tree/ |
+| 지남매 위클리 북 | https://msparkiz-droid.github.io/book-tree/weekly/ |
+| 한책 책나무 | https://msparkiz-droid.github.io/book-tree/hanbook/ |
+| 영책 책나무(ar) | https://msparkiz-droid.github.io/book-tree/ar-compass/ |
+| 내 전자도서관 이북 검색 | https://msparkiz-droid.github.io/book-tree/ebook/ |
+| 지남매 기네스 지급표 | https://msparkiz-droid.github.io/book-tree/guinness/ |
+
+- `hub/`는 위 6개 앱을 상단 탭으로 전환하며 `<iframe>`으로 한 화면에서 쓰는 통합 홈입니다. 같은 Firebase `pop-2026` 가족 방의 현황(책벌레 완독 권수·위클리 북 완독·기네스 환/원·영책 책장)을 20초마다 새로 읽어 표시합니다.
+- `hanbook/`은 미니앱 「한책 책나무」의 컴퓨터 웹 버전입니다(알라딘·예스24·Open Library 검색, 책소개·분류 기반 6가지 심의 자동 분석).
+- `ebook/`은 제주 7개 전자도서관(한라·꿈바당·강남·강진·광주통합·광주서구·대구학생) 검색 바로가기입니다.
+
 ## 화면 차이
 
 - **관리자용** (`index.html`) — 프로필 추가·수정, 책 삭제, 내보내기/가져오기 등 모든 관리 기능.
