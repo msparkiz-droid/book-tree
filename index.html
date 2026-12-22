@@ -818,6 +818,11 @@ function loadLocal(){
       C.enabled = !!c.enabled && !!C.url && !!C.room;
       C.lastSync = Number(c.lastSync) || 0;
     }catch(e){}
+  }else{
+    /* 따로 설정하지 않은 기기도 가족 방(pop-2026)에 바로 연결된다 (미니앱·다른 웹과 같은 방) */
+    C.url = 'https://book-tree-2b31b-default-rtdb.firebaseio.com';
+    C.room = 'pop-2026';
+    C.enabled = true;
   }
 }
 
