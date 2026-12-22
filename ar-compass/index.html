@@ -366,6 +366,40 @@
     .row-point { font-size: calc(12px * var(--scale)); color: var(--quiet); line-height: 1.35; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
     .chev { color: var(--faint); font-size: 20px; flex-shrink: 0; }
 
+    /* ── 첫 화면 상단 검색 + 검색 결과 카드 ── */
+    [hidden] { display: none !important; }
+    .search-card { padding: 12px; box-shadow: inset 0 0 0 2px var(--key); }
+    .search-form { display: flex; flex-direction: column; gap: 8px; min-width: 0; }
+    .search-card .field-label { font-size: calc(13.5px * var(--scale)); color: var(--text); line-height: 1.4; }
+    .result-card {
+      background: var(--card);
+      border-radius: var(--radius);
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      min-width: 0;
+    }
+    .result-main {
+      appearance: none; border: none; background: transparent; color: var(--text);
+      display: flex; gap: 12px; align-items: flex-start; text-align: left;
+      padding: 0; width: 100%; min-width: 0; cursor: pointer;
+      transition: transform 120ms ease-out;
+    }
+    .result-main:active { transform: scale(0.99); }
+    .result-body { display: flex; flex-direction: column; gap: 3px; min-width: 0; flex: 1; }
+    .result-title { font-size: calc(16px * var(--scale)); font-weight: 800; line-height: 1.25; letter-spacing: -0.01em; }
+    .result-title .ko-title { font-size: calc(13px * var(--scale)); font-weight: 600; color: var(--quiet); margin-left: 4px; }
+    .result-author { font-size: calc(12.5px * var(--scale)); color: var(--quiet); }
+    .result-badges { display: flex; flex-wrap: wrap; align-items: center; gap: 4px; margin-top: 1px; }
+    .result-badges .badge.b-ar { font-size: calc(14.5px * var(--scale)); padding: 3px 10px; }
+    .result-summary { margin: 2px 0 0; font-size: calc(13px * var(--scale)); line-height: 1.52; color: var(--text); display: -webkit-box; -webkit-line-clamp: 4; -webkit-box-orient: vertical; overflow: hidden; }
+    .result-summary.en, .result-summary.none { color: var(--quiet); }
+    .rv-chips { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 3px; }
+    .rv-chips .lv { font-size: calc(11.5px * var(--scale)); padding: 2px 7px; }
+    .rv-chips .rv-cat { font-weight: 600; opacity: 0.78; margin-right: 3px; }
+    .result-more { margin-top: 3px; font-size: calc(12px * var(--scale)); font-weight: 700; color: var(--blue); }
+
     .empty {
       background: var(--card);
       border-radius: var(--radius);
@@ -569,7 +603,7 @@
     <div class="tabs-wrap">
       <nav class="tabs" role="tablist" aria-label="기능 탭">
         <button type="button" class="tab active" role="tab" data-act="tab" data-tab="recommend" aria-selected="true">① 맞춤 추천</button>
-        <button type="button" class="tab" role="tab" data-act="tab" data-tab="search" aria-selected="false">② AR 조회</button>
+        <button type="button" class="tab" role="tab" data-act="tab" data-tab="search" aria-selected="false">② 책 제목·AR 검색</button>
       </nav>
     </div>
   </div>
@@ -582,6 +616,28 @@
       </div>
     </div>
     <div class="notice" id="disclaimer" role="note"></div>
+
+    <!-- 첫 화면 상단: 책 제목·작가·ISBN 검색 -->
+    <section class="card search-card" aria-label="책 제목·작가·ISBN 검색">
+      <form id="searchForm" class="search-form" autocomplete="off">
+        <label class="field-label" for="searchInput">책 제목으로 검색하면 AR 지수 · 한국어 줄거리 · 5대 심의를 바로 보여 줘요</label>
+        <div class="search-row">
+          <input id="searchInput" type="search" enterkeyhint="search" placeholder="제목 · 작가 · ISBN (예: Holes)" />
+          <button type="submit" class="btn primary" id="searchBtn">검색</button>
+        </div>
+        <div class="chips-row chips-scroll" id="quickSearch" aria-label="대표 도서 빠른 검색"></div>
+        <p class="helper">1순위 내장 확정 AR 도서(<span id="seedHelpCount">266</span>권) → 시드에 없으면 Open Library 공개 메타데이터로 추정치를 찾아요. 확정값이 아니면 <b>추정치(Estimated)</b> 배지와 산출 근거, <b>AR BookFinder 검색 링크</b>도 함께 드려요.</p>
+      </form>
+    </section>
+
+    <!-- 검색 결과 (검색했을 때만 펼쳐짐) -->
+    <section id="searchSection" class="stack" hidden aria-label="검색 결과">
+      <div class="section-head">
+        <h2>검색 결과 <span class="count" id="searchResultCount">0</span>권</h2>
+        <button type="button" class="btn ghost small" data-act="clear-search">검색 지우기 ✕</button>
+      </div>
+      <div id="searchResults" class="stack" aria-live="polite"></div>
+    </section>
 
     <!-- ① 맞춤 추천 -->
     <section id="panel-recommend" class="panel active" role="tabpanel" aria-label="맞춤 추천">
@@ -628,22 +684,13 @@
       </div>
     </section>
 
-    <!-- ② AR 조회 -->
-    <section id="panel-search" class="panel" role="tabpanel" aria-label="AR 조회">
-      <form id="searchForm" class="card form-card" autocomplete="off">
-        <label class="field-label" for="searchInput">ISBN-10/13 · 제목 · 작가명으로 AR 지수와 5대 심의를 찾아요</label>
-        <div class="search-row">
-          <input id="searchInput" type="search" enterkeyhint="search" placeholder="예: Holes · 9780440414803 · Louis Sachar" />
-          <button type="submit" class="btn primary" id="searchBtn">AR 조회</button>
-        </div>
-        <div class="chips-row" id="quickSearch" aria-label="대표 도서 빠른 검색"></div>
-        <p class="helper">1순위 내장 확정 AR DB(<span id="seedHelpCount">266</span>권) → 시드에 없으면 Open Library 공개 메타데이터로 추정치를 찾아요. 확정값이 아니면 <b>추정치(Estimated)</b> 배지와 산출 근거를 보여 주고, <b>AR BookFinder 검색 링크</b>도 함께 드려요.</p>
-      </form>
-      <div id="searchResults" class="stack"></div>
+    <!-- ② 책 제목·AR 검색 -->
+    <section id="panel-search" class="panel" role="tabpanel" aria-label="책 제목·AR 검색">
       <div class="section-head">
         <h2>전체 대표 도서 <span class="count" id="seedCount">0</span>권</h2>
         <span class="quiet">눌러서 줄거리·심의 보기</span>
       </div>
+      <p class="fine">위 검색창에 책 제목·작가·ISBN을 넣어 찾거나, 아래 전체 목록에서 책을 눌러 한국어 줄거리와 5대 심의를 펼쳐 보세요.</p>
       <div id="seedList" class="stack"></div>
     </section>
   </main>
@@ -1355,6 +1402,65 @@
       return "내 기록 · " + bits.join(" · ");
     }
 
+    // ── 검색 결과 카드 (AR · IL · 한국어 줄거리 · 5대 심의 배지 한눈에) ──
+    function externalRequestText(book) {
+      return "영책 책나무(ar) 앱에서 『" + (book.title || "이 책") + "』(" + (book.author || "작가 미상") + ") 한국어 줄거리와 5대 심의 채워줘";
+    }
+
+    function externalRequestHtml(book) {
+      const reqText = externalRequestText(book);
+      return '<div class="ask-block">' +
+        '<button type="button" class="btn primary wide" data-act="copy-prompt" data-text="' + esc(reqText) + '">💬 피치에게 이 책 한국어 줄거리·심의 요청하기</button>' +
+        '<p class="fine">버튼을 누르면 요청 문구가 복사돼요. 피클 앱 채팅에 붙여넣어 보내면 피치가 이 책의 한국어 줄거리와 5대 심의를 정리해 반영해 드려요.</p>' +
+      '</div>';
+    }
+
+    function reviewChipsHtml(book) {
+      const review = book.review || [];
+      const unknown = !review.length || review.every((c) => c.level === "확인불가");
+      if (unknown) return '<span class="rv-chips"><span class="lv lv-unknown">5대 심의 확인불가</span></span>';
+      return '<span class="rv-chips">' + review.map((c) =>
+        '<span class="lv ' + (LEVEL_CLASS[c.level] || "lv-unknown") + '"><span class="rv-cat">' + esc(c.label) + '</span>' + esc(c.level || "확인불가") + '</span>'
+      ).join("") + '</span>';
+    }
+
+    function resultCardHtml(book) {
+      const ar = effectiveAr(book);
+      const arObj = book.ar || {};
+      const il = arObj.il ? '<span class="badge">IL ' + esc(arObj.il) + '</span>' : "";
+      const custom = ar.custom ? '<span class="badge b-custom">내 수정</span>' : "";
+      const saved = state.shelf[book.id] ? '<span class="badge b-save">내 책장</span>' : "";
+      const genres = (book.genres || []).slice(0, 3).join(" · ");
+      const metaBits = [];
+      if (book.author) metaBits.push(esc(book.author));
+      if (genres) metaBits.push(esc(genres));
+
+      const review = book.review || [];
+      const reviewUnknown = !review.length || review.every((c) => c.level === "확인불가");
+
+      let summaryHtml;
+      if (book.summary_ko) summaryHtml = '<span class="result-summary">' + esc(book.summary_ko) + '</span>';
+      else if (book.summary_en) summaryHtml = '<span class="result-summary en">' + esc(book.summary_en) + '</span>';
+      else summaryHtml = '<span class="result-summary none">한국어 줄거리가 아직 없어요.</span>';
+
+      const needRequest = !book.summary_ko || reviewUnknown;
+
+      return '<div class="result-card">' +
+        '<button type="button" class="result-main" data-act="open-book" data-id="' + esc(book.id) + '">' +
+          coverImg(book, "cover-sm") +
+          '<span class="result-body">' +
+            '<span class="result-title">' + esc(book.title) + (book.title_ko ? ' <span class="ko-title">' + esc(book.title_ko) + '</span>' : '') + '</span>' +
+            '<span class="result-author">' + metaBits.join(" · ") + '</span>' +
+            '<span class="result-badges"><span class="badge b-ar">AR ' + esc(fmtAr(ar.value)) + '</span>' + arStatusBadge(book) + il + jamsuneBadge(book) + custom + saved + '</span>' +
+            summaryHtml +
+            reviewChipsHtml(book) +
+            '<span class="result-more">줄거리 · 5대 심의 자세히 보기 ›</span>' +
+          '</span>' +
+        '</button>' +
+        (needRequest ? externalRequestHtml(book) : "") +
+      '</div>';
+    }
+
     function rowHtml(book, opts) {
       opts = opts || {};
       const ar = effectiveAr(book);
@@ -1645,7 +1751,7 @@
       }
     }
 
-    // ── ② AR 조회 ───────────────────────────────────────────────────────
+    // ── 검색 (첫 화면 상단 검색창 + ② 책 제목·AR 검색 탭) ─────────────
     function bookFinderSearchLink(q) {
       const qq = String(q || "").trim();
       if (!qq) return "";
@@ -1654,7 +1760,13 @@
 
     function renderSearchResults() {
       const box = $("#searchResults");
+      const sec = $("#searchSection");
       const s = state.search;
+      const active = !!s.loading || (s.results || []).length > 0 || !!s.message || !!s.searched;
+      if (sec) sec.hidden = !active;
+      const cnt = $("#searchResultCount");
+      if (cnt) cnt.textContent = String((s.results || []).length);
+      if (!active) { box.innerHTML = ""; return; }
       if (s.loading) {
         box.innerHTML = '<div class="card"><div class="skeleton">AR 지수와 5대 심의를 찾는 중이에요…</div></div>';
         return;
@@ -1662,8 +1774,8 @@
       const parts = [];
       if (s.results.length) {
         const srcLabel = { seed: "내장 확정 AR DB", openlibrary: "Open Library 추정치(Estimated)" }[s.source] || "";
-        if (srcLabel) parts.push('<div class="meta-line">검색 결과 · ' + esc(srcLabel) + '</div>');
-        parts.push(s.results.map((b) => rowHtml(b, { point: (b.summary_ko || b.summary_en || "").slice(0, 70), showStatus: true })).join(""));
+        if (srcLabel) parts.push('<div class="meta-line">“' + esc(s.query) + '” 검색 결과 · ' + esc(srcLabel) + '</div>');
+        parts.push(s.results.map(resultCardHtml).join(""));
       }
       if (s.message) {
         parts.push('<div class="card"><p class="summary" style="margin:0;">' + esc(s.message) + '</p>' +
@@ -1674,6 +1786,18 @@
         parts.push('<div class="card">' + bookFinderSearchLink(s.query) + '</div>');
       }
       box.innerHTML = parts.join("");
+    }
+
+    function clearSearch() {
+      state.search.loading = false;
+      state.search.results = [];
+      state.search.message = "";
+      state.search.query = "";
+      state.search.source = "";
+      state.search.searched = false;
+      const inp = $("#searchInput");
+      if (inp) inp.value = "";
+      renderSearchResults();
     }
 
     async function runSearch(q) {
@@ -1710,7 +1834,6 @@
       state.search.loading = false;
       state.search.searched = true;
       renderSearchResults();
-      if (state.search.results.length) openBookSheet(state.search.results[0].id);
     }
 
     // ── 책 상세 시트 ────────────────────────────────────────────────────
@@ -1763,15 +1886,7 @@
       // 한국어 줄거리가 없거나 5대 심의가 모두 '확인불가'인 외부 실시간 도서 → 피치에게 요청(문구 복사)
       const reviewUnknown = !(book.review || []).length || (book.review || []).every((c) => c.level === "확인불가");
       const needRequest = (!book.summary_ko || reviewUnknown);
-      let requestHtml = "";
-      if (needRequest) {
-        const reqText = "영책 책나무(ar) 앱에서 『" + (book.title || "이 책") + "』(" + (book.author || "작가 미상") + ") 한국어 줄거리와 5대 심의 채워줘";
-        requestHtml =
-          '<div class="ask-block">' +
-            '<button type="button" class="btn primary wide" data-act="copy-prompt" data-text="' + esc(reqText) + '">💬 피치에게 이 책 한국어 줄거리·심의 요청하기</button>' +
-            '<p class="fine">버튼을 누르면 요청 문구가 복사돼요. 피클 앱 채팅에 붙여넣어 보내면 피치가 이 책의 한국어 줄거리와 5대 심의를 정리해 반영해 드려요.</p>' +
-          '</div>';
-      }
+      const requestHtml = needRequest ? externalRequestHtml(book) : "";
 
       const myReview = ov && ov.reviewNote ? '<div class="my-note"><b>내 심의 메모</b> · ' + esc(ov.reviewNote) + '</div>' : "";
       const arUrl = ar.url || "";
@@ -2045,6 +2160,7 @@
           runSearch(el.dataset.q);
           break;
         }
+        case "clear-search": clearSearch(); break;
         case "close-book": closeBookSheet(); break;
         case "save-sheet-book": saveSheetBook(); break;
         case "delete-sheet-book": deleteSheetBook(); break;
