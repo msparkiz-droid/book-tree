@@ -143,6 +143,45 @@
   .hbtn:active { transform: scale(.97); }
   .hbtn.active { background: var(--key); color: var(--on-key); }
 
+  /* ── 저장 · 실시간 동기화 ── */
+  .syncbar {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+    min-width: 0;
+  }
+  .syncbtn {
+    appearance: none;
+    border: 0;
+    background: var(--key);
+    color: var(--on-key);
+    font-size: calc(13.5px * var(--scale));
+    font-weight: 800;
+    min-height: 46px;
+    padding: 0 16px;
+    border-radius: 999px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    white-space: nowrap;
+    flex-shrink: 0;
+    transition: transform .12s ease-out, opacity .15s ease-out;
+  }
+  .syncbtn:active { transform: scale(.97); }
+  .syncbtn[aria-busy="true"] { opacity: .72; pointer-events: none; }
+  .syncmsg {
+    flex: 1 1 140px;
+    min-width: 0;
+    font-size: calc(12px * var(--scale));
+    font-weight: 700;
+    color: var(--quiet);
+    line-height: 1.35;
+  }
+  .syncmsg.ok { color: var(--green); }
+  .syncmsg.err { color: var(--red); }
+
   /* ── layout ── */
   main {
     max-width: 1040px;
@@ -430,6 +469,11 @@
     font-size: calc(17px * var(--scale));
     line-height: 1;
     flex-shrink: 0;
+    padding: 3px 9px 3px 7px;
+    border-radius: 999px;
+    background: var(--kid-soft);
+    color: var(--kid);
+    font-weight: 800;
   }
   .kid-pill::before { content: ""; width: 9px; height: 9px; border-radius: 50%; background: var(--kid, var(--faint)); flex-shrink: 0; }
   .allclear {
@@ -671,11 +715,12 @@
   .wallet {
     background: var(--fill);
     border-radius: 16px;
-    padding: 10px;
+    padding: 10px 10px 10px 14px;
     min-width: 0;
     display: flex;
     flex-direction: column;
     gap: 8px;
+    box-shadow: inset 4px 0 0 0 var(--kid);
   }
   .w-head { display: flex; align-items: center; gap: 8px; }
   .w-tag { margin-left: auto; font-size: calc(11.5px * var(--scale)); font-weight: 700; color: var(--quiet); white-space: nowrap; }
@@ -983,6 +1028,11 @@
 </header>
 
 <main>
+  <section class="syncbar" aria-label="저장 및 실시간 동기화">
+    <button type="button" class="syncbtn" id="saveSyncBtn">💾 저장 · 실시간 동기화</button>
+    <span class="syncmsg" id="syncMsg" role="status" aria-live="polite">저장하고 최신 내용을 불러와요</span>
+  </section>
+
   <section class="card datecard" aria-label="날짜 선택">
     <div class="dateview">
       <div class="seg" role="group" aria-label="날짜 보기 방식">
@@ -1196,11 +1246,14 @@
   var outbox = null;
   var flushTimer = null;
   var saving = false;
+  var savingPromise = null;
+  var syncing = false;
   var saveState = 'saved';
   var onlineLive = true;
   var lastSavedClock = '';
   var lastSyncClock = '';
   var loading = false;
+  var loadingPromise = null;
   var refreshPending = false;
   var pollTimer = null;
   var toastTimer = null;
@@ -1960,7 +2013,8 @@
   }
 
   function flushOutbox() {
-    if (saving || !outbox) return;
+    if (saving) return savingPromise || Promise.resolve({ ok: true, live: onlineLive, empty: true });
+    if (!outbox) return Promise.resolve({ ok: true, live: onlineLive, empty: true });
     clearTimeout(flushTimer);
     var patch = outbox;
     outbox = null;
@@ -1974,23 +2028,43 @@
       lastSyncClock = lastSavedClock;
       setSaveState('saved');
       if (outbox) flushOutbox();
-      return;
+      return Promise.resolve({ ok: true, live: onlineLive, empty: true });
     }
-    fbRequest('PATCH', update).then(function () {
+    savingPromise = fbRequest('PATCH', update).then(function () {
       saving = false;
+      savingPromise = null;
       onlineLive = true;
       lastSavedClock = fmtClock();
       lastSyncClock = lastSavedClock;
       setSaveState('saved');
       if (outbox) flushOutbox();
       else if (refreshPending) { refreshPending = false; fetchLoad(false, true); }
-    }).catch(function () {
+      return { ok: true, live: true };
+    }).catch(function (err) {
       saving = false;
+      savingPromise = null;
       outbox = deepMerge(patch, outbox || {});
       onlineLive = navigator.onLine !== false ? onlineLive : false;
       setSaveState(navigator.onLine === false ? 'queued' : 'error');
       clearTimeout(flushTimer);
       flushTimer = setTimeout(flushOutbox, 4000);
+      return { ok: false, live: false, error: String((err && err.message) || err) };
+    });
+    return savingPromise;
+  }
+
+  /* 보내지 못한 변경분이 남아 있지 않을 때까지 차례로 저장한다. */
+  function flushAll() {
+    if (saving) {
+      return (savingPromise || Promise.resolve({ ok: true })).then(function (r) {
+        if (r && r.ok === false) return r;
+        return flushAll();
+      });
+    }
+    if (!outbox) return Promise.resolve({ ok: true, live: onlineLive, empty: true });
+    return flushOutbox().then(function (r) {
+      if (r && r.ok === false) return r;
+      return flushAll();
     });
   }
 
@@ -2312,15 +2386,20 @@
   }
 
   /* ───────────── load / refresh (Firebase RTDB GET) ───────────── */
-  function fetchLoad(initial, manual) {
+  function fetchLoad(initial, manual, force) {
     if (loading) {
       if (manual) toast('불러오는 중이에요');
-      return;
+      if (force && loadingPromise) {
+        return loadingPromise.then(function () { return fetchLoad(initial, manual, force); },
+                                  function () { return fetchLoad(initial, manual, force); });
+      }
+      return loadingPromise || Promise.resolve(null);
     }
     loading = true;
     if (manual) setRefreshing(true);
-    fbRequest('GET').then(function (raw) {
+    loadingPromise = fbRequest('GET').then(function (raw) {
       loading = false;
+      loadingPromise = null;
       if (manual) setRefreshing(false);
       onlineLive = true;
       lastSyncClock = fmtClock();
@@ -2329,13 +2408,24 @@
         renderEverything();
         lastSavedClock = lastSyncClock;
         setSaveState('saved');
-        return;
+        return { live: true, changed: true };
       }
       var fresh = normalizeClient(raw);
       var ae = document.activeElement;
       var typing = !!(ae && (ae.tagName === 'TEXTAREA' || ae.tagName === 'INPUT'));
       var changed = JSON.stringify(fresh) !== currentSig();
       var wasOffline = saveState === 'offline';
+      if (force) {
+        if (!outbox && !saving) {
+          state = fresh;
+          renderEverything();
+          lastSavedClock = lastSyncClock;
+          setSaveState('saved');
+        } else {
+          renderSaveState();
+        }
+        return { live: true, changed: changed };
+      }
       if ((changed || wasOffline) && !outbox && !saving) {
         state = fresh;
         renderDateBar();
@@ -2350,8 +2440,10 @@
         renderSaveState();
         if (manual) toast('이미 최신 내용이에요');
       }
-    }).catch(function () {
+      return { live: true, changed: changed };
+    }).catch(function (err) {
       loading = false;
+      loadingPromise = null;
       if (manual) setRefreshing(false);
       onlineLive = false;
       if (initial) {
@@ -2361,6 +2453,60 @@
         renderSaveState();
       }
       if (manual) toast('불러오지 못했어요 — 연결을 확인해 주세요');
+      if (force) throw err;
+      return { live: false };
+    });
+    return loadingPromise;
+  }
+
+  /* ───────────── 저장 · 실시간 동기화 버튼 ───────────── */
+  function setSyncBusy(on) {
+    var b = $('#saveSyncBtn');
+    if (!b) return;
+    b.setAttribute('aria-busy', on ? 'true' : 'false');
+    b.textContent = on ? '⏳ 저장·동기화 중…' : '💾 저장 · 실시간 동기화';
+  }
+
+  function setSyncMsg(text, kind) {
+    var el = $('#syncMsg');
+    if (!el) return;
+    el.textContent = text;
+    el.className = 'syncmsg' + (kind ? ' ' + kind : '');
+  }
+
+  function saveAndSync() {
+    if (syncing) return;
+    syncing = true;
+    setSyncBusy(true);
+    setSyncMsg('저장하고 최신 내용을 불러오는 중…', '');
+    var ta = $('#memoInput');
+    if (ta) {
+      var val = ta.value.slice(0, MEMO_MAX);
+      updateMemoCount();
+      if (val !== state.memos) {
+        state.memos = val;
+        outbox = deepMerge(outbox || {}, { memos: val });
+      }
+    }
+    clearTimeout(flushTimer);
+    flushAll().then(function (res) {
+      if (!res || res.ok === false) throw new Error((res && res.error) || 'save failed');
+      return fetchLoad(false, false, true);
+    }).then(function (r) {
+      syncing = false;
+      setSyncBusy(false);
+      if (!r || r.live === false) throw new Error('load failed');
+      var clock = fmtClock();
+      lastSavedClock = clock;
+      setSaveState('saved');
+      setSyncMsg('저장 및 실시간 동기화 완료 · ' + clock, 'ok');
+      toast('저장 및 실시간 동기화 완료');
+    }).catch(function () {
+      syncing = false;
+      setSyncBusy(false);
+      setSyncMsg('저장·동기화하지 못했어요 — 연결을 확인해 주세요', 'err');
+      renderSaveState();
+      toast('저장·동기화에 실패했어요 — 연결을 확인해 주세요');
     });
   }
 
@@ -2422,6 +2568,7 @@
     $('#saveState').addEventListener('click', function () {
       if (saveState === 'error') flushOutbox();
     });
+    $('#saveSyncBtn').addEventListener('click', saveAndSync);
     $('#memoSaveBtn').addEventListener('click', function () {
       var ta = $('#memoInput');
       state.memos = ta.value.slice(0, MEMO_MAX);
