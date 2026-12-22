@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, user-scalable=yes, viewport-fit=cover">
-<meta name="theme-color" content="#f7f1e4">
+<meta name="theme-color" content="#f6f4ef">
 <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png?v=1">
 <link rel="icon" type="image/png" href="favicon.png?v=1">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -13,15 +13,16 @@
 :root{
   --s:1;                 /* 글씨·카드 크기 배율 (보통 1 · 크게 1.2 · 더 크게 1.45) */
   --seal:#c0272d;        /* 완독 도장 인주색 */
-  --paper:#f6f0e2;
-  --paper2:#efe7d5;
-  --card:#fffdf7;
-  --ink:#241f18;
-  --ink2:#57503f;
-  --ink3:#8b8070;
-  --line:#e3d8c2;
-  --line2:#d3c5ab;
-  --accent:#3f6152;
+  --paper:#f6f4ef;
+  --paper2:#edeae2;
+  --card:#ffffff;
+  --ink:#1f1c17;
+  --ink2:#5f5a50;
+  --ink3:#8d877a;
+  --line:#e4dfd3;
+  --line2:#d5cebf;
+  --accent:#2d6a4f;
+  --accent2:#40916c;
   --gold:#b8862f;
   --bad:#b0342a;
   --a-lit:#b0723a;
@@ -36,15 +37,16 @@
 }
 @media (prefers-color-scheme: dark){
   :root{
-    --paper:#14120e;
-    --paper2:#1a1712;
-    --card:#211d17;
-    --ink:#f0e8d8;
-    --ink2:#c2b7a4;
-    --ink3:#8f8574;
-    --line:#332d24;
-    --line2:#453d31;
-    --accent:#8fbfa6;
+    --paper:#14120f;
+    --paper2:#1a1814;
+    --card:#1f1c17;
+    --ink:#f2ede3;
+    --ink2:#b6ad9d;
+    --ink3:#8c8476;
+    --line:#35302a;
+    --line2:#464038;
+    --accent:#6dc49a;
+    --accent2:#52b788;
     --gold:#d8ac5f;
     --bad:#f08a75;
     --a-lit:#d59a63;
@@ -59,8 +61,8 @@
 html,body{margin:0;padding:0}
 body{
   background:
-    radial-gradient(900px 460px at 88% -8%, rgba(184,134,47,.10), transparent 62%),
-    radial-gradient(700px 400px at -10% 30%, rgba(63,97,82,.07), transparent 60%),
+    radial-gradient(900px 460px at 88% -8%, rgba(64,145,108,.09), transparent 62%),
+    radial-gradient(700px 400px at -10% 30%, rgba(45,106,79,.06), transparent 60%),
     var(--paper);
   color:var(--ink);
   font-family:var(--f-body);
@@ -179,7 +181,7 @@ html[data-scale="3"] .tab{padding-left:2px;padding-right:2px}
 .plabel{font-size:calc(11px * var(--s));letter-spacing:.08em;color:var(--ink3)}
 .ptrack{height:6px;border-radius:99px;background:rgba(120,100,60,.16);overflow:hidden;min-width:0}
 .ptrack i{display:block;height:100%;border-radius:99px;background:var(--gold);transition:width .35s ease}
-.ptrack.done i{background:var(--accent)}
+.ptrack.done i{background:linear-gradient(90deg,var(--accent),var(--accent2))}
 .pnum{font-family:var(--f-num);font-size:calc(12.5px * var(--s));font-variant-numeric:tabular-nums;color:var(--ink)}
 .pnum small{font-size:calc(10.5px * var(--s));color:var(--ink3);margin-left:1px}
 
