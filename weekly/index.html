@@ -467,6 +467,119 @@ table.rm{width:100%;border-collapse:collapse;font-size:calc(12.5px * var(--s));m
 .info .em{color:var(--bad)}
 .rmlead{font-size:calc(12.5px * var(--s));color:var(--ink3);margin:14px 2px 8px}
 
+/* ── 로드맵 수정 칸 · 한책 책나무 검색해 추가 ── */
+.recard{
+  margin:14px 0 0;padding:14px 15px;border:1px solid var(--line);border-radius:13px;
+  background:var(--card);box-shadow:var(--shadow);
+}
+.recard h3{
+  display:flex;align-items:center;gap:7px;margin:0 0 6px;
+  font-family:var(--f-display);font-size:calc(16.5px * var(--s));font-weight:700;letter-spacing:-.01em;line-height:1.35;
+}
+.recard h3 span{font-size:calc(18px * var(--s))}
+.rehint{margin:0 0 10px;font-size:calc(13px * var(--s));color:var(--ink3);line-height:1.55}
+.retabs{display:flex;gap:6px;margin:0 0 9px}
+.retabs button{
+  flex:1 1 0;min-height:44px;padding:6px 8px;border-radius:10px;border:1px solid var(--line2);
+  background:var(--paper2);color:var(--ink2);font-size:calc(13.5px * var(--s));font-weight:600;
+}
+.retabs button[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:var(--card)}
+.renote{
+  display:block;width:100%;min-height:96px;padding:11px 12px;border-radius:11px;
+  border:1px solid var(--line2);background:var(--paper);color:var(--ink);
+  font:inherit;font-size:calc(15.5px * var(--s));line-height:1.55;resize:vertical;
+}
+.renote:focus{outline:2px solid var(--accent);outline-offset:1px;border-color:var(--accent)}
+.react{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-top:9px}
+.rebtn{
+  display:inline-flex;align-items:center;justify-content:center;gap:6px;
+  min-height:44px;padding:8px 16px;border-radius:11px;border:1px solid var(--accent);
+  background:var(--accent);color:var(--card);font-size:calc(14.5px * var(--s));font-weight:700;
+}
+.rebtn:active{transform:scale(.98)}
+.rebtn[disabled]{opacity:.5}
+.rebtn.ghost{background:var(--card);color:var(--accent)}
+.restate{font-size:calc(12.5px * var(--s));color:var(--ink3);line-height:1.45}
+.restate.on{color:var(--accent);font-weight:600}
+.renotes{margin:11px 0 0;display:flex;flex-direction:column;gap:7px}
+.renotes .rn{
+  padding:9px 11px;border-radius:10px;background:var(--paper2);border:1px solid var(--line);
+  font-size:calc(14px * var(--s));color:var(--ink2);line-height:1.55;white-space:pre-wrap;word-break:break-word;
+}
+.renotes .rn b{color:var(--ink);font-weight:700;margin-right:6px}
+.hbform{display:flex;gap:7px;margin:0 0 9px}
+.hbform .rebtn{flex:0 0 auto;white-space:nowrap;padding:8px 14px}
+.hbform input{
+  flex:1 1 auto;min-width:0;min-height:44px;padding:8px 12px;border-radius:11px;
+  border:1px solid var(--line2);background:var(--paper);color:var(--ink);
+  font:inherit;font-size:calc(15.5px * var(--s));
+}
+.hbform input:focus{outline:2px solid var(--accent);outline-offset:1px}
+.hbstatus{margin:4px 0 8px;font-size:calc(13.5px * var(--s));color:var(--ink2);line-height:1.5}
+.hbstatus.err{color:var(--bad)}
+.hbcands{display:flex;flex-direction:column;gap:6px;margin-bottom:10px}
+.hbcand{
+  display:flex;gap:10px;align-items:center;width:100%;text-align:left;
+  padding:8px 10px;border-radius:11px;border:1px solid var(--line);background:var(--paper);
+  min-height:44px;
+}
+.hbcand[aria-pressed="true"]{border-color:var(--accent);background:color-mix(in srgb,var(--accent) 9%,var(--card))}
+.hbcand img{width:36px;height:50px;object-fit:cover;border-radius:4px;background:var(--paper2);flex:0 0 auto}
+.hbcand .t{min-width:0;flex:1 1 auto}
+.hbcand .t b{display:block;font-size:calc(14.5px * var(--s));font-weight:700;line-height:1.35}
+.hbcand .t small{display:block;font-size:calc(12px * var(--s));color:var(--ink3);line-height:1.4;margin-top:1px}
+.hbdet{margin-top:10px;border:1px solid var(--line);border-radius:12px;background:var(--paper);padding:12px}
+.hbdet .hd{display:flex;gap:11px;align-items:flex-start}
+.hbdet .cov{flex:0 0 auto;width:64px;height:90px;border-radius:6px;overflow:hidden;background:var(--paper2);box-shadow:var(--shadow)}
+.hbdet .cov img{width:100%;height:100%;object-fit:cover;display:block}
+.hbdet .meta{min-width:0;flex:1 1 auto}
+.hbdet .ti{font-family:var(--f-display);font-size:calc(17.5px * var(--s));font-weight:700;line-height:1.35;margin:0}
+.hbdet .au{font-size:calc(13px * var(--s));color:var(--ink3);margin:3px 0 0}
+.hbdet h4{font-size:calc(14px * var(--s));font-weight:700;margin:12px 0 5px;color:var(--ink)}
+.hbdet .sm{font-size:calc(14px * var(--s));line-height:1.62;color:var(--ink2);margin:0;white-space:pre-wrap;word-break:break-word}
+.hbseries{margin-top:12px;border-top:1px dashed var(--line2);padding-top:11px}
+.hbseries .sh{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:6px}
+.hbseries .sh b{font-size:calc(15px * var(--s));font-weight:700}
+.hbseries .sh span{font-size:calc(12.5px * var(--s));color:var(--ink3)}
+.hbseries .sh .sp{margin-left:auto;display:flex;gap:6px}
+.hbseries .sp button{
+  min-height:38px;padding:4px 10px;border-radius:99px;border:1px solid var(--line2);
+  background:var(--card);font-size:calc(12.5px * var(--s));color:var(--ink2);
+}
+.hbitem{
+  display:flex;gap:9px;align-items:center;padding:7px 8px;border-radius:10px;
+  border:1px solid var(--line);background:var(--card);margin-top:6px;cursor:pointer;min-height:44px;
+}
+.hbitem.on{border-color:var(--accent);background:color-mix(in srgb,var(--accent) 8%,var(--card))}
+.hbitem input{width:22px;height:22px;flex:0 0 auto;accent-color:var(--accent);margin:0}
+.hbitem img{width:34px;height:48px;object-fit:cover;border-radius:4px;background:var(--paper2);flex:0 0 auto}
+.hbitem .ib{min-width:0;flex:1 1 auto}
+.hbitem .ib b{display:block;font-size:calc(14px * var(--s));font-weight:600;line-height:1.4;word-break:keep-all}
+.hbitem .ib small{display:block;font-size:calc(12px * var(--s));color:var(--ink3)}
+.hbitem .vol{
+  flex:0 0 auto;font-family:var(--f-num);font-size:calc(11.5px * var(--s));font-weight:700;
+  padding:2px 5px;border-radius:5px;border:1px solid var(--line2);color:var(--ink2);white-space:nowrap;
+}
+.hbopt{margin-top:12px;border-top:1px dashed var(--line2);padding-top:11px}
+.hbrow{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:7px}
+.hbrow .lb{font-size:calc(13px * var(--s));color:var(--ink2);font-weight:600;min-width:58px}
+.hbrow .seg{display:flex;gap:5px;flex-wrap:wrap}
+.hbrow .seg button{
+  min-height:44px;min-width:44px;padding:6px 11px;border-radius:10px;border:1px solid var(--line2);
+  background:var(--paper);font-size:calc(13px * var(--s));color:var(--ink2);
+}
+.hbrow .seg button[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:var(--card);font-weight:700}
+.hbacts{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.hbacts .rebtn{flex:1 1 180px;text-align:center}
+.hbresult{margin-top:10px;padding:10px 12px;border-radius:11px;border:1px solid var(--accent);background:color-mix(in srgb,var(--accent) 8%,var(--card))}
+.hbresult b{display:block;font-size:calc(14px * var(--s));color:var(--accent);margin-bottom:4px}
+.hbresult ul{margin:0;padding:0;list-style:none}
+.hbresult li{font-size:calc(13.5px * var(--s));color:var(--ink2);line-height:1.55}
+.hbresult .nt{margin:6px 0 0;font-size:calc(12.5px * var(--s));color:var(--ink3);line-height:1.5}
+.act.del{color:var(--bad);border-color:color-mix(in srgb,var(--bad) 45%,var(--line2))}
+.act.del.arm{background:var(--bad);border-color:var(--bad);color:var(--card)}
+.b.cus{background:color-mix(in srgb,var(--accent) 12%,transparent);border-color:color-mix(in srgb,var(--accent) 40%,transparent);color:var(--accent);font-weight:700}
+
 /* ── footer ── */
 .updated{font-size:calc(11px * var(--s));color:var(--ink3);margin:18px 2px 0;line-height:1.5}
 .foot{margin-top:16px;padding-bottom:env(safe-area-inset-bottom)}
@@ -867,6 +980,446 @@ button.covbox:active{transform:scale(.98)}
 </div>
 
 <script>
+/* ───────────── 한책 책나무 검색 (컴퓨터 웹 전용) ─────────────
+   GitHub Pages 의 위클리 북 웹에는 백엔드가 없어서, hanbook/ 과 같은 방법으로
+   알라딘을 r.jina.ai 를 거쳐 읽어 파싱한다. 검색·상세·4대 심의·시리즈 목록을
+   미니앱 백엔드(/api/wk/book-search, /api/wk/book-detail)와 같은 모양으로 돌려준다. */
+(function(){
+  'use strict';
+  var READ_HOST = 'https://r.jina.ai/';
+  var ALADIN_ITEM_URL = 'https://www.aladin.co.kr/shop/wproduct.aspx?ItemId=';
+  var SKIP_RE = /세트|박스\s*세트|합본|모둠|전\s*\d+\s*권|전\d+권|워크북|활동책|가이드북|문제집|영문판|English|생각책|컬러링/;
+
+  function cleanWs(s){ return String(s == null ? '' : s).replace(/\u00a0/g, ' ').replace(/\s+/g, ' ').trim(); }
+  function norm(s){ return String(s == null ? '' : s).normalize('NFKC').toLowerCase().replace(/[^0-9a-z\uac00-\ud7a3]+/g, ''); }
+
+  function readerFetch(target, fmt, ms){
+    var ctrl = new AbortController();
+    var t = setTimeout(function(){ ctrl.abort(); }, ms || 30000);
+    function opts(headers){ return { signal: ctrl.signal, cache: 'no-store', headers: headers || {} }; }
+    var heads = fmt ? { 'X-Return-Format': fmt } : {};
+    return fetch(READ_HOST + target, opts(heads)).then(function(r){
+      if(!r.ok){ var e = new Error('HTTP ' + r.status); e.status = r.status; throw e; }
+      return r.text();
+    }).catch(function(err){
+      if(err && err.status) throw err;
+      return fetch(READ_HOST + target, opts({})).then(function(r){
+        if(!r.ok){ var e = new Error('HTTP ' + r.status); e.status = r.status; throw e; }
+        return r.text();
+      });
+    }).finally(function(){ clearTimeout(t); });
+  }
+
+  function volOf(t){
+    t = cleanWs(t);
+    if(!t || /세트|박스|합본|전\s*\d+\s*권|전\d+권|모둠/.test(t)) return null;
+    var m = t.match(/(\d{1,2})\s*권/); if(m) return +m[1];
+    m = t.match(/\s(\d{1,2})\s*(?=\(|\[|\{|:|：|$)/); if(m) return +m[1];
+    m = t.match(/[:：\-–—]\s*(\d{1,2})\s*(?:$|[\)\]])/); if(m) return +m[1];
+    return null;
+  }
+
+  function parseBoxes(doc){
+    var out = [];
+    doc.querySelectorAll('div.ss_book_box').forEach(function(box){
+      var a = box.querySelector('a.bo3');
+      if(!a) return;
+      var iid = box.getAttribute('itemid') || '';
+      if(!iid){ var mm = String(box.innerHTML || '').match(/ItemId=(\d+)/); if(mm) iid = mm[1]; }
+      var title = cleanWs(a.textContent).slice(0, 200);
+      if(!title) return;
+      var img = box.querySelector('img.front_cover') || box.querySelector('img[src*="/cover"]');
+      var cover = img ? String(img.getAttribute('src') || '') : '';
+      if(cover.indexOf('//') === 0) cover = 'https:' + cover;
+      var ser = box.querySelector('a[href*="wseriesitem.aspx"]');
+      var srid = '', sname = '';
+      if(ser){ var ms = String(ser.getAttribute('href') || '').match(/SRID=(\d+)/); if(ms){ srid = ms[1]; sname = cleanWs(ser.textContent); } }
+      var lis = [];
+      box.querySelectorAll('div.ss_book_list li').forEach(function(li){ lis.push(cleanWs(li.textContent)); });
+      var meta = '';
+      for(var i = 0; i < lis.length; i++){ if(lis[i].indexOf('|') >= 0 && /년|월/.test(lis[i])){ meta = lis[i]; break; } }
+      var parts = meta.split('|').map(function(s){ return s.trim(); });
+      out.push({ source: 'aladin', id: String(iid), title: title, author: parts[0] || '', publisher: parts[1] || '',
+                 pub_date: parts[2] || '', cover: cover, url: ALADIN_ITEM_URL + iid, srid: srid, series_name: sname });
+    });
+    return out;
+  }
+
+  function searchAladin(q){
+    var url = 'https://www.aladin.co.kr/search/wsearchresult.aspx?SearchTarget=Book&ViewType=Detail&SearchWord=' + encodeURIComponent(q);
+    return readerFetch(url, 'html', 30000).then(function(html){
+      var doc = new DOMParser().parseFromString(html, 'text/html');
+      var out = parseBoxes(doc);
+      var ql = cleanWs(q).toLowerCase();
+      out.sort(function(a, b){
+        function rank(it){
+          var t = it.title.toLowerCase();
+          var setPen = /세트|박스/.test(it.title) ? 500 : 0;
+          return setPen + (t === ql ? 0 : 1) * 1000 + (t.indexOf(ql) === 0 ? 0 : 1) * 100 + t.length / 1000;
+        }
+        return rank(a) - rank(b);
+      });
+      return out.slice(0, 8);
+    });
+  }
+
+  /* ---------- 책소개 기반 4대 심의 (hanbook/ 과 같은 규칙) ---------- */
+  function makeSummary(intro, pubReview, ogDesc){
+    var sents = splitSentences(pubReview);
+    if(sents.length < 2) sents = sents.concat(splitSentences(intro));
+    if(!sents.length && ogDesc) sents = splitSentences(ogDesc);
+    var picked = [], total = 0;
+    for(var i = 0; i < sents.length; i++){
+      var s = sents[i];
+      if(picked.indexOf(s) >= 0) continue;
+      picked.push(s); total += s.length;
+      if(picked.length >= 4 || total >= 340) break;
+    }
+    if(!picked.length) return '출판사 제공 줄거리 정보가 충분하지 않습니다. 아래 원문 또는 알라딘·예스24에서 확인해 주세요.';
+    return picked.join(' ');
+  }
+  function splitSentences(text){
+    if(!text) return [];
+    var t = String(text).replace(/\r\n?/g, '\n');
+    var cleaned = [];
+    t.split('\n').forEach(function(ln){
+      var s = ln.trim(); if(!s) return;
+      if(/^[★☆◆◇■□●○▶▷※\-=]+/.test(s) && s.length < 60) return;
+      if(/^<[^>]+>$/.test(s)) return;
+      cleaned.push(s);
+    });
+    var joined = cleaned.join(' ').replace(/\s+/g, ' ').trim();
+    var parts = [], start = 0;
+    for(var i = 0; i < joined.length; i++){
+      var ch = joined[i];
+      if('.!?'.indexOf(ch) >= 0 || '다요죠'.indexOf(ch) >= 0){
+        if(i === joined.length - 1 || /\s/.test(joined[i + 1])){
+          parts.push(joined.slice(start, i + 1).trim());
+          var j = i + 1; while(j < joined.length && /\s/.test(joined[j])) j++;
+          start = j; i = j - 1;
+        }
+      }
+    }
+    if(start < joined.length) parts.push(joined.slice(start).trim());
+    var out = [];
+    parts.forEach(function(p){
+      p = p.trim();
+      if(p.length < 12) return;
+      if(/(수상작|베스트셀러|시리즈\s*누적|출간\s*즉시|예약판매|초판\s*한정)/.test(p) && out.length === 0) return;
+      out.push(p);
+    });
+    return out;
+  }
+  var NEG_AFTER_RE = /^\s*(?:은|는|이|가|도|을|를|에)?\s*(?:거의|전혀|하나도|딱히|별로|그다지)?\s*(?:없|아니|않|안\s*나|안나|무해|적|드물)/;
+  var NEG_BEFORE_RE = /(?:전혀|하나도|없이|없는)\s*$/;
+  function findPositiveHits(texts, keywords){
+    var hits = [], evidences = [];
+    for(var ti = 0; ti < texts.length; ti++){
+      var txt = texts[ti];
+      if(!txt) continue;
+      for(var ki = 0; ki < keywords.length; ki++){
+        var kw = keywords[ki];
+        var low = txt.toLowerCase(), kl = kw.toLowerCase();
+        var pos = 0;
+        while(true){
+          var idx = low.indexOf(kl, pos);
+          if(idx < 0) break;
+          var start = idx, end = idx + kw.length;
+          var before = txt.slice(Math.max(0, start - 16), start);
+          var after = txt.slice(end, Math.min(txt.length, end + 28));
+          pos = end;
+          if(NEG_AFTER_RE.test(after) || NEG_BEFORE_RE.test(before)) continue;
+          if(hits.indexOf(kw) < 0) hits.push(kw);
+          var snip = txt.slice(Math.max(0, start - 28), Math.min(txt.length, end + 38)).trim();
+          if(evidences.length < 2 && evidences.indexOf(snip) < 0) evidences.push(snip);
+          break;
+        }
+      }
+    }
+    return [hits, evidences];
+  }
+  function analyzeContent(title, cats, intro, pubReview, toc, reviews, webSnips, isAdult){
+    var officialTexts = [title, (cats || []).join(' '), intro, pubReview, toc].filter(Boolean);
+    var reviewTexts = (reviews || []).concat(webSnips || []);
+    var allTexts = officialTexts.concat(reviewTexts);
+    var catStr = (cats || []).join(' ');
+    var isKidsCat = /유아|어린이|초등|동화|그림책|학습만화/.test(catStr);
+    var isTeenCat = catStr.indexOf('청소년') >= 0;
+
+    var sexHigh = ['19세 미만', '성인물', '성인 웹툰', '노골적 성', '성매매', '성산업', '매춘', '사창가', '윤락', '포르노', '관음'];
+    var sexCaution = ['성폭력', '성추행', '성폭행', '성범죄', '강간', '몰카', '디지털 성범죄', '그루밍', '원조교제', '성적 착취', '성적 학대', '성적물화', '성적 대상화'];
+    var sexMild = ['불륜', '외도', '유흥', '클럽', '호스티스', '혼전임신', '임신', '낙태', '선정성', '선정적', '수위가 높'];
+    var r = findPositiveHits(allTexts, sexHigh), sexHitsHigh = r[0], sexEvHigh = r[1];
+    r = findPositiveHits(allTexts, sexCaution); var sexHitsCaution = r[0], sexEvCaution = r[1];
+    r = findPositiveHits(allTexts, sexMild); var sexHitsMild = r[0], sexEvMild = r[1];
+    var sexLevel, sexLabel, sexNote;
+    if(isAdult || sexHitsHigh.length){
+      sexLevel = '높음'; sexLabel = '선정성 있음';
+      sexNote = '성인·선정적 소재(' + (sexHitsHigh.slice(0, 3).join(', ') || '성인 등급') + ')가 확인돼요.' + (sexEvHigh.length ? ' (예: "…' + sexEvHigh[0] + '…")' : '');
+    } else if(sexHitsCaution.length){
+      sexLevel = 'caution'; sexLabel = '선정성 주의';
+      sexNote = '성폭력·성적 대상화 등 주의 소재(' + sexHitsCaution.slice(0, 3).join(', ') + ')가 포함돼 있어요.' + (sexEvCaution.length ? ' (예: "…' + sexEvCaution[0] + '…")' : '');
+    } else if(sexHitsMild.length && !isKidsCat){
+      sexLevel = 'mild'; sexLabel = '선정성 약간';
+      sexNote = '불륜·임신·성인 관계 소재(' + sexHitsMild.slice(0, 3).join(', ') + ')가 등장해요.' + (sexEvMild.length ? ' (예: "…' + sexEvMild[0] + '…")' : '');
+    } else {
+      sexLevel = 'none'; sexLabel = '선정성 없음';
+      sexNote = '책소개와 분류에서 선정적인 소재나 묘사가 확인되지 않았어요.';
+    }
+
+    var depictHigh = ['19세 미만', '성관계', '성행위', '성적 묘사', '성적 표현', '성적 장면', '성적 수위', '정사 장면', '정사신', '베드신', '에로', '음란', '포르노', '노골적 성', '성애 묘사', '육체 관계', '육체적 관계', '야한 장면', '성적인 묘사'];
+    var depictMild = ['키스', '스킨십', '유혹', '관능적', '치정', '노출', '수위'];
+    r = findPositiveHits(allTexts, depictHigh); var depictHitsHigh = r[0], depictEvHigh = r[1];
+    r = findPositiveHits(allTexts, depictMild); var depictHitsMild = r[0], depictEvMild = r[1];
+    var depictLevel, depictLabel, depictNote;
+    if(isAdult || depictHitsHigh.length){
+      depictLevel = '높음'; depictLabel = '성적 묘사 있음';
+      depictNote = '책소개·분류에서 성적 묘사·관계(' + (depictHitsHigh.slice(0, 3).join(', ') || '성인 등급') + ')가 확인돼요.' + (depictEvHigh.length ? ' (예: "…' + depictEvHigh[0] + '…")' : '');
+    } else if(depictHitsMild.length && !isKidsCat){
+      depictLevel = 'mild'; depictLabel = '수위·스킨십 언급';
+      depictNote = '스킨십·수위 관련 언급(' + depictHitsMild.slice(0, 3).join(', ') + ')이 있어요.' + (depictEvMild.length ? ' (예: "…' + depictEvMild[0] + '…")' : '');
+    } else {
+      depictLevel = 'none'; depictLabel = '성적 묘사 없음';
+      depictNote = '책소개와 분류에서 직접적인 성적 묘사 언급이 확인되지 않았어요.';
+    }
+
+    var lgbtDirect = ['동성애', '동성 간', '동성애자', '퀴어', '성소수자', '게이', '레즈비언', '트랜스젠더', '바이섹슈얼', '양성애', 'LGBT', 'BL', 'GL', '퀴어문학', '퀴어 소설', '동성 커플', '동성 사랑'];
+    var lgbtMild = ['성 정체성', '젠더'];
+    r = findPositiveHits(allTexts, lgbtDirect); var lgbtHitsDirect = r[0], lgbtEvDirect = r[1];
+    r = findPositiveHits(allTexts, lgbtMild); var lgbtHitsMild = r[0], lgbtEvMild = r[1];
+    var lgbtLevel, lgbtLabel, lgbtNote;
+    if(lgbtHitsDirect.length){
+      lgbtLevel = 'caution'; lgbtLabel = '동성애 요소 있음';
+      lgbtNote = '동성애·퀴어 관련 인물이나 서사(' + lgbtHitsDirect.slice(0, 3).join(', ') + ')가 포함돼 있어요.' + (lgbtEvDirect.length ? ' (예: "…' + lgbtEvDirect[0] + '…")' : '');
+    } else if(lgbtHitsMild.length){
+      lgbtLevel = 'mild'; lgbtLabel = '관련 소재 언급';
+      lgbtNote = '성 정체성·젠더 관련 키워드(' + lgbtHitsMild.slice(0, 3).join(', ') + ')가 언급돼요.' + (lgbtEvMild.length ? ' (예: "…' + lgbtEvMild[0] + '…")' : '');
+    } else {
+      lgbtLevel = 'none'; lgbtLabel = '동성애 없음';
+      lgbtNote = '책소개·분류에서 동성애나 퀴어 관련 언급이 확인되지 않았어요.';
+    }
+
+    var vioHigh = ['살인', '살해', '시신', '시체', '주검', '총상', '총격', '흉기', '고문', '학살', '자살', '자해', '강도', '테러', '연쇄살인', '참수', '유혈', '처참'];
+    var vioMild = ['폭력', '폭행', '학대', '아동학대', '가정폭력', '데이트 폭력', '교제 폭력', '가스라이팅', '학교폭력', '따돌림', '왕따', '전쟁', '범죄', '사건', '죽음', '복수', '협박', '진압', '참상', '야쿠자'];
+    r = findPositiveHits(allTexts, vioHigh); var vioHitsHigh = r[0], vioEvHigh = r[1];
+    r = findPositiveHits(allTexts, vioMild); var vioHitsMild = r[0], vioEvMild = r[1];
+    var vioLevel, vioLabel, vioNote;
+    if(vioHitsHigh.length){
+      vioLevel = 'warn'; vioLabel = '폭력 있음';
+      vioNote = '강한 사건·폭력 소재(' + vioHitsHigh.concat(vioHitsMild).slice(0, 4).join(', ') + ')가 포함돼 있어요.';
+    } else if(vioHitsMild.length){
+      vioLevel = 'mild'; vioLabel = '폭력 약간';
+      vioNote = '갈등·폭력·사건 소재(' + vioHitsMild.slice(0, 3).join(', ') + ')가 언급돼요.';
+    } else {
+      vioLevel = 'none'; vioLabel = '폭력 없음';
+      vioNote = '책소개와 분류에서 폭력적인 사건이나 묘사가 확인되지 않았어요.';
+    }
+
+    var profWords = ['욕설', '비속어', '거친 말', '육두문자', '쌍욕', '폭언', '막말'];
+    r = findPositiveHits(allTexts, profWords); var profHits = r[0];
+    var profLevel, profLabel, profNote;
+    if(profHits.length){
+      profLevel = 'mild'; profLabel = '욕설 약간';
+      profNote = '거친 표현·언어(' + profHits.slice(0, 2).join(', ') + ') 관련 언급이 있어요.';
+    } else {
+      profLevel = 'none'; profLabel = '욕설 없음';
+      profNote = '책소개와 분류에서 욕설·비속어 관련 언급은 확인되지 않았어요. (실제 대사 속 구어체는 본문에 있을 수 있어요)';
+    }
+
+    var hateWords = ['차별', '혐오', '인종차별', '성차별', '외모 비하', '비하', '편견', '낙인', '계급', '노예', '소수자 혐오'];
+    r = findPositiveHits(allTexts, hateWords); var hateHits = r[0];
+    var hateLevel, hateLabel, hateNote;
+    if(hateHits.length){
+      hateLevel = 'mild'; hateLabel = '비하·차별 소재';
+      hateNote = '차별이나 편견(' + hateHits.slice(0, 3).join(', ') + ')을 다루는 내용이 포함돼 있어요.';
+    } else {
+      hateLevel = 'none'; hateLabel = '비하 없음';
+      hateNote = '책소개와 분류에서 혐오·비하 소재가 확인되지 않았어요.';
+    }
+
+    var overall;
+    if(isAdult || sexLevel === '높음' || depictLevel === '높음'){
+      overall = '성인 소재 포함 · 아이 비권장';
+    } else if(sexLevel === 'caution' || vioLevel === 'warn'){
+      overall = '⚠️ 소재 무거움 (확인 필요)';
+    } else if(sexLevel === 'mild' || depictLevel === 'mild' || lgbtLevel === 'caution' || lgbtLevel === 'mild' || vioLevel === 'mild' || hateLevel === 'mild'){
+      overall = '소재 약간 주의';
+    } else {
+      overall = '전체 무난';
+    }
+    return {
+      overall: overall,
+      criteria: [
+        { name: '선정성', label: sexLabel, level: sexLevel, note: sexNote },
+        { name: '성적 묘사', label: depictLabel, level: depictLevel, note: depictNote },
+        { name: '동성애', label: lgbtLabel, level: lgbtLevel, note: lgbtNote },
+        { name: '폭력', label: vioLabel, level: vioLevel, note: vioNote },
+        { name: '욕설', label: profLabel, level: profLevel, note: profNote },
+        { name: '비하', label: hateLabel, level: hateLevel, note: hateNote }
+      ],
+      basis: '알라딘 책소개·분류 키워드를 자동 분석한 참고용 결과예요.'
+    };
+  }
+
+  function fetchAladinDetail(itemId){
+    if(!itemId) return Promise.reject(new Error('no id'));
+    var url = ALADIN_ITEM_URL + itemId;
+    return readerFetch(url, 'html', 30000).then(function(html){
+      var doc = new DOMParser().parseFromString(html, 'text/html');
+      var ogT = doc.querySelector('meta[property="og:title"]');
+      var ogD = doc.querySelector('meta[property="og:description"]');
+      var ogI = doc.querySelector('meta[property="og:image"]');
+      var rawTitle = cleanWs(ogT ? ogT.getAttribute('content') : '').replace(' - 알라딘', '');
+      if(rawTitle.indexOf('|') >= 0){ var sp0 = rawTitle.split('|'); rawTitle = cleanWs(sp0[0]); }
+      if(!rawTitle){
+        var h1 = doc.querySelector('h1') || doc.querySelector('.Ere_bo_title');
+        rawTitle = cleanWs((h1 ? h1.textContent : '') || (doc.title || '')).replace(' - 알라딘', '');
+      }
+      var title = rawTitle, authFallback = '';
+      var ogTitleRaw = cleanWs(ogT ? ogT.getAttribute('content') : '').replace(' - 알라딘', '');
+      if(ogTitleRaw.indexOf('|') >= 0){ var sp = ogTitleRaw.split('|'); title = cleanWs(sp[0]); authFallback = cleanWs(sp[1] || ''); }
+      else title = ogTitleRaw || rawTitle;
+      title = title || ('도서 #' + itemId);
+      if(/^(?:\s*)?(?:400|401|403|404|429|5\d\d)?\s*ERROR/i.test(title) || title === 'Error') title = '도서 #' + itemId;
+      var ogDesc = cleanWs(ogD ? ogD.getAttribute('content') : '');
+      var cover = ogI ? (ogI.getAttribute('content') || '') : '';
+      if(!cover){ var cim = doc.querySelector('img[src*="/cover"]'); if(cim) cover = String(cim.getAttribute('src') || ''); }
+      if(cover.indexOf('//') === 0) cover = 'https:' + cover;
+
+      var subEl = doc.querySelector('li.Ere_sub2_title');
+      var subLi = subEl ? cleanWs(subEl.textContent) : '';
+      var author = '', publisher = '', pubDate = '';
+      if(subEl){
+        var mDate = subLi.match(/(\d{4}-\d{2}-\d{2}|\d{4}년\s*\d{1,2}월)/);
+        if(mDate) pubDate = mDate[1];
+        var authParts = [];
+        subEl.querySelectorAll('a[href*="AuthorSearch"]').forEach(function(a){
+          var n = cleanWs(a.textContent);
+          if(n && authParts.indexOf(n) < 0) authParts.push(n);
+        });
+        if(authParts.length) author = authParts.join(', ');
+        var pubA = subEl.querySelector('a[href*="PublisherSearch"]');
+        if(pubA) publisher = cleanWs(pubA.textContent);
+        if(!author || !publisher){
+          var parts = subLi.split('|').map(function(s){ return s.trim(); });
+          if(!author && parts.length) author = parts[0].replace(/\s*\([^)]*\)/g, '').trim();
+          if(!publisher && parts.length >= 2) publisher = cleanWs(parts[1]);
+        }
+      }
+      if(!author) author = authFallback;
+
+      var cats = [];
+      doc.querySelectorAll('ul#ulCategory a').forEach(function(a){
+        var c = cleanWs(a.textContent);
+        if(c && cats.indexOf(c) < 0 && c !== '국내도서' && c !== '접기') cats.push(c);
+      });
+
+      var isbn = '', introParts = [];
+      doc.querySelectorAll('div.Ere_prod_mconts_box').forEach(function(box){
+        var txt = cleanWs(box.textContent);
+        if(!isbn){
+          var mi = txt.match(/ISBN\s*[:：]\s*(97[89]\d{10}|\d{10})/);
+          if(mi) isbn = mi[1];
+        }
+        if(txt.indexOf('편집장의 선택') >= 0 || txt.indexOf('책소개') >= 0){
+          var cleaned = txt.replace(/^(?:(?:편집장의 선택|책소개)\s*)+/, '').trim();
+          if(cleaned && introParts.indexOf(cleaned) < 0) introParts.push(cleaned);
+        }
+      });
+      if(!isbn){ var mi2 = cleanWs(doc.body ? doc.body.textContent : '').match(/ISBN13?\s*[:：]?\s*(97[89]\d{10})/); if(mi2) isbn = mi2[1]; }
+      var intro = introParts.length ? introParts.join('\n\n') : ogDesc;
+      var bodyTxt = cleanWs(doc.body ? doc.body.textContent : '');
+      var isAdult = /19세 이상|성인인증|청소년 이용불가/.test(bodyTxt);
+
+      var adv = analyzeContent(title, cats.slice(0, 6), intro, '', '', [], [], isAdult);
+      var book = {
+        key: 'aladin:' + itemId, source: 'aladin', id: String(itemId), isbn: isbn, title: title,
+        author: author, publisher: publisher, pub_date: pubDate, cover: cover, url: url,
+        categories: cats.slice(0, 6), summary: makeSummary(intro, '', ogDesc),
+        advisory: adv,
+        adv4: (typeof adv4FromAdvisory === 'function') ? adv4FromAdvisory(adv) : ''
+      };
+      var sl = doc.querySelector('a[href*="wseriesitem.aspx"]');
+      if(sl){
+        var ms = String(sl.getAttribute('href') || '').match(/SRID=(\d+)/);
+        if(ms){ book.srid = ms[1]; book.seriesName = cleanWs(sl.textContent); }
+      }
+      return book;
+    });
+  }
+
+  function parseSeriesPage(html){
+    var doc = new DOMParser().parseFromString(html, 'text/html');
+    var nameEl = doc.querySelector('.series_tit');
+    return { name: nameEl ? cleanWs(nameEl.textContent) : '', rows: parseBoxes(doc) };
+  }
+  function cleanSeries(rows, mainTitle){
+    var seen = {}, out = [];
+    var skipMain = !SKIP_RE.test(mainTitle || '');
+    rows.forEach(function(b){
+      if(skipMain && SKIP_RE.test(b.title)) return;
+      b.vol = volOf(b.title);
+      var clean = b.title.replace(/\([^)]*\)/g, ' ');
+      var ck = b.vol + '|' + norm(clean);
+      if(seen[ck]) return;
+      seen[ck] = 1; out.push(b);
+    });
+    out.sort(function(a, c){ var av = a.vol == null ? 999 : a.vol, cv = c.vol == null ? 999 : c.vol; return av - cv; });
+    return out.slice(0, 40);
+  }
+  function fetchSeries(srid, mainTitle){
+    var url = 'https://www.aladin.co.kr/shop/common/wseriesitem.aspx?SRID=' + srid;
+    return readerFetch(url, 'html', 30000).then(function(html){
+      var p1 = parseSeriesPage(html);
+      if(!p1.rows.length) return { name: p1.name, books: [] };
+      if(p1.rows.length < 20) return { name: p1.name, books: cleanSeries(p1.rows, mainTitle) };
+      return readerFetch(url + '&page=2', 'html', 30000).then(function(html2){
+        var p2 = parseSeriesPage(html2);
+        return { name: p1.name || p2.name, books: cleanSeries(p1.rows.concat(p2.rows), mainTitle) };
+      }).catch(function(){ return { name: p1.name, books: cleanSeries(p1.rows, mainTitle) }; });
+    });
+  }
+  function titleSeries(book){
+    var base = String(book.title || '').replace(/\([^)]*\)/g, ' ').split(/[:：]/)[0];
+    base = cleanWs(base).replace(/\s+\d{1,2}$/, '').replace(/\s*[-–—]\s*\d{1,2}$/, '').trim();
+    var nb = norm(base);
+    if(nb.length < 2) return Promise.resolve(null);
+    return searchAladin(base).then(function(items){
+      var rows = items.filter(function(it){
+        if(SKIP_RE.test(it.title) && !SKIP_RE.test(book.title || '')) return false;
+        var t0 = cleanWs(it.title.replace(/\([^)]*\)/g, ' ').split(/[:：]/)[0]).replace(/\s+\d{1,2}$/, '');
+        var bt = norm(t0);
+        return bt && (bt === nb || bt.indexOf(nb) === 0 || nb.indexOf(bt) === 0);
+      });
+      if(rows.length < 2) return null;
+      return { srid: '', name: base, count: rows.length, books: cleanSeries(rows, book.title || '') };
+    });
+  }
+
+  window.HBWeb = {
+    search: function(q){ return searchAladin(q); },
+    detail: function(item, opts){
+      opts = opts || {};
+      if(!item || !item.id) return Promise.reject(new Error('도서 ID가 없어요'));
+      return fetchAladinDetail(item.id).then(function(book){
+        if(opts.brief) return { ok: true, book: book, series: null };
+        var srid = item.srid || book.srid || '';
+        var sname = item.series_name || book.seriesName || '';
+        var p = srid ? fetchSeries(srid, book.title).catch(function(){ return null; }) : Promise.resolve(null);
+        return p.then(function(s){
+          if(s && s.books.length >= 2){
+            return { ok: true, book: book, series: { srid: srid, name: (s.name || sname), count: s.books.length, books: s.books } };
+          }
+          return titleSeries(book).then(function(ts){
+            return { ok: true, book: book, series: (ts && ts.books.length >= 2) ? ts : null };
+          }).catch(function(){ return { ok: true, book: book, series: null }; });
+        });
+      });
+    }
+  };
+})();
+</script>
+<script>
 /* ───────────── 도서 데이터 (구글 시트 2026-12-11 15:30 조회) ─────────────
    lib: ['ok'|'out'|'part'|'none', '청구기호', '덧붙임']  ok=대출가능(검정) out=대출중(빨강) part=일부소장(회색) none=미소장(표시 안 함) */
 /* 책 표지 — covers/<코드>.jpg (알라딘 표지 이미지, 168px 폭으로 줄여 저장) */
@@ -1031,7 +1584,7 @@ const MONTHS = {
 /* ───────────── 지남매 책나무 연동 ─────────────
    백엔드(app.py)가 Firebase 가족 방에서 완독한 책을 읽어 옵니다.
    처음에는 window.initialData로 받고, 탭으로 돌아오면 api/sync로 새로 받아요. */
-const BT = { synced:false, total:0, tried:false, map:{}, byChild:{hwan:0, won:0, self:0, other:0} };
+const BT = { synced:false, total:0, tried:false, map:{}, byChild:{hwan:0, won:0, self:0, other:0}, lastList:[] };
 
 function btNorm(s){
   return String(s == null ? '' : s).normalize('NFKC').toLowerCase()
@@ -1056,6 +1609,7 @@ function btApply(payload){
   BT.synced = !!payload.synced;
   const list = Array.isArray(payload.completed) ? payload.completed : [];
   BT.total = list.length;
+  BT.lastList = list;
   /* 달마다 슬롯(원래 책 + 대체 추천 책)의 제목을 만들어 두고, 완독한 책을 그중 어디에나 표시한다.
      지금 보고 있는 달을 먼저 찾고, 없으면 다른 달에서 찾는다. */
   const monthKeys = [MONTH].concat(Object.keys(MONTHS).filter(k => k !== MONTH));
@@ -1063,7 +1617,7 @@ function btApply(payload){
   monthKeys.forEach(mk => {
     full[mk] = {}; core[mk] = {}; map[mk] = {hwan:{}, won:{}};
     ['hwan', 'won'].forEach(c => {
-      const titles = MONTHS[mk].child[c].books.map((b, i) => [b.ti].concat(altsIn(mk, c, i).map(a => a.ti)));
+      const titles = booksOf(mk, c).map((b, i) => [b.ti].concat(altsIn(mk, c, i).map(a => a.ti)));
       full[mk][c] = titles.map(a => a.map(btNorm));
       core[mk][c] = titles.map(a => a.map(btCore));
     });
@@ -1181,6 +1735,14 @@ function lset(k, v){
   try { localStorage.setItem(k, v); } catch (e) { memStore[k] = v; }
   if (isSharedKey(k)) pushShared(k, v);     /* 빌림·완독·다른 책·대출 확인값은 폰과 함께 쓴다 */
 }
+/* 여러 값을 한 번에 저장(추가한 책 여러 권, 로드맵 메모 등) */
+function lsetMany(updates){
+  Object.keys(updates).forEach(k => {
+    const v = updates[k];
+    rawSet(k, (v === null || typeof v === 'undefined') ? null : String(v));
+  });
+  pushSharedMany(updates);
+}
 
 /* ───────────── 실시간 공유 상태 (지남매 가족 방 pop-2026) ─────────────
    빌림 · 완독 체크, 🔄 다른 책, 대출 확인값은 아이폰 미니앱과 이 페이지가
@@ -1190,7 +1752,7 @@ function lset(k, v){
    · 미니앱: 백엔드 app.py 의 /api/weekly-state 를 거쳐 읽고 씀 (6초마다 확인) */
 const RTDB_URL = 'https://book-tree-2b31b-default-rtdb.firebaseio.com';
 const RTDB_ROOM = 'jinammae_weekly_book/pop-2026';
-const SHARED_RE = /^plan_\d{6}_(?:(?:hwan|won)_\d{2}_(?:borrowed|done)|libstat_(?:hwan|won)_\d{2}|swap_(?:hwan|won)_\d{2})$/;
+const SHARED_RE = /^(?:plan_\d{6}_(?:(?:hwan|won)_(?:c?\d{2})_(?:borrowed|done)|libstat_(?:hwan|won)_(?:c?\d{2})|swap_(?:hwan|won)_\d{2}|custom_(?:hwan|won)_\d{2})|plan_roadnote_(?:all|hwan|won))$/;
 function isSharedKey(k){ return SHARED_RE.test(String(k == null ? '' : k)); }
 
 const SYNC = {
@@ -1205,6 +1767,7 @@ const SYNC = {
   timer: 0,
   es: null
 };
+let SYNC_BOOT = null;
 
 function syncUrl(){ return RTDB_URL.replace(/\/+$/, '') + '/' + RTDB_ROOM + '/state'; }
 function rawSet(k, v){
@@ -1332,6 +1895,32 @@ function pushShared(k, v){
     SYNC.connected = false; SYNC.queue[k] = v; updateSyncLine();
   });
 }
+/* 여러 키를 한 번에 올린다 — 미니앱은 POST {updates}, 웹은 Firebase PATCH */
+function pushSharedMany(updates){
+  const keys = Object.keys(updates || {});
+  if (!keys.length) return Promise.resolve();
+  if (!SYNC.ready){ keys.forEach(k => { SYNC.queue[k] = updates[k]; }); return Promise.resolve(); }
+  keys.forEach(k => {
+    const v = updates[k];
+    if (v === null || typeof v === 'undefined'){ delete SYNC.state[k]; SYNC.pending[k] = {v: null, at: Date.now()}; }
+    else { SYNC.state[k] = String(v); SYNC.pending[k] = {v: String(v), at: Date.now()}; }
+  });
+  const done = () => { SYNC.connected = true; SYNC.lastAt = Date.now(); updateSyncLine(); };
+  const fail = () => { SYNC.connected = false; keys.forEach(k => { SYNC.queue[k] = updates[k]; }); updateSyncLine(); };
+  if (SYNC.mode === 'proxy'){
+    return fetch('api/weekly-state', {
+      method: 'POST', headers: {'Content-Type': 'application/json'},
+      body: JSON.stringify({updates: updates})
+    }).then(r => { if (!r.ok) throw new Error('proxy ' + r.status); return true; })
+      .then(done).catch(fail);
+  }
+  const patch = {};
+  keys.forEach(k => { patch[k] = (updates[k] === null || typeof updates[k] === 'undefined') ? null : String(updates[k]); });
+  return fetch(syncUrl() + '.json', {
+    method: 'PATCH', headers: {'Content-Type': 'application/json'}, body: JSON.stringify(patch)
+  }).then(r => { if (!r.ok) throw new Error('rtdb ' + r.status); return true; })
+    .then(done).catch(fail);
+}
 
 function flushQueue(){
   const q = SYNC.queue;
@@ -1365,26 +1954,34 @@ function startStream(){
   if (!window.EventSource) return;
   try{
     const es = new EventSource(syncUrl() + '.json');
-    const feed = ev => {
+    const feed = (ev, isPatch) => {
       let d;
       try { d = JSON.parse(ev.data); } catch (e) { return; }
       if (!d) return;
       SYNC.connected = true;
       SYNC.lastAt = Date.now();
-      if (!d.path || d.path === '/'){
-        if (applyRemote(d.data || {}, false)) render();
-      } else {
-        const k = String(d.path).replace(/^\//, '');
-        if (isSharedKey(k)){
+      const p = String(d.path || '/').replace(/^\/+/, '').replace(/\/+$/, '');
+      if (!p){
+        if (isPatch && d.data && typeof d.data === 'object'){
+          /* PATCH는 바뀐 키만 오므로 지금 상태에 합쳐서 적용한다 */
           const rem = Object.assign({}, SYNC.state);
-          if (d.data === null) delete rem[k]; else rem[k] = String(d.data);
+          Object.keys(d.data).forEach(k => {
+            if (d.data[k] === null) delete rem[k];
+            else if (isSharedKey(k)) rem[k] = String(d.data[k]);
+          });
           if (applyRemote(rem, false)) render();
+        } else {
+          if (applyRemote(d.data || {}, false)) render();
         }
+      } else if (isSharedKey(p)){
+        const rem = Object.assign({}, SYNC.state);
+        if (d.data === null) delete rem[p]; else rem[p] = String(d.data);
+        if (applyRemote(rem, false)) render();
       }
       updateSyncLine();
     };
-    es.addEventListener('put', feed);
-    es.addEventListener('patch', feed);
+    es.addEventListener('put', ev => feed(ev, false));
+    es.addEventListener('patch', ev => feed(ev, true));
     es.onopen = () => { SYNC.connected = true; updateSyncLine(); };
     es.onerror = () => { /* 브라우저가 알아서 다시 붙여요 */ };
     SYNC.es = es;
@@ -1410,10 +2007,10 @@ async function startSync(){
       SYNC.ready = true;
       SYNC.connected = !(d && d.connected === false);
       SYNC.lastAt = Date.now();
-      const changed = applyRemote((d && d.state) || {}, true);
+      applyRemote((d && d.state) || {}, true);
       updateSyncLine();
       flushQueue();
-      if (changed) render();
+      render();     /* 백엔드가 있으면 표지·이미지 경로가 api/cover 로 바뀌므로 한 번 더 그린다 */
       startPolling();
       return;
     }
@@ -1438,6 +2035,62 @@ let MONTH = (function(){
   return MONTHS[v] ? v : '202612';
 })();
 let MO = MONTHS[MONTH];
+
+/* ───────────── 사용자 추가 책 (한책 책나무에서 검색해 넣은 책) ─────────────
+   기본 목록은 그대로 두고, Firebase 공유 키 plan_<달>_custom_<아이>_<번호> 에
+   JSON 한 권씩 저장한다. 화면에는 기본 목록 뒤에 붙여 모든 기능이 기존 책처럼 돈다. */
+const BASE_BOOKS = {};
+Object.keys(MONTHS).forEach(mk => {
+  BASE_BOOKS[mk] = {};
+  ['hwan', 'won'].forEach(c => { BASE_BOOKS[mk][c] = MONTHS[mk].child[c].books.slice(); });
+});
+function customPrefix(mk, child){ return 'plan_' + mk + '_custom_' + child + '_'; }
+function customKey(mk, child, cid){ return customPrefix(mk, child) + cid; }
+function allLocalKeys(){
+  const out = [];
+  try { for (let i = 0; i < localStorage.length; i++){ const k = localStorage.key(i); if (k) out.push(k); } } catch (e) {}
+  Object.keys(memStore).forEach(k => { if (out.indexOf(k) < 0 && memStore[k] != null) out.push(k); });
+  return out;
+}
+function customBooks(mk, child){
+  const pre = customPrefix(mk, child);
+  const out = [];
+  allLocalKeys().forEach(k => {
+    if (k.indexOf(pre) !== 0) return;
+    const cid = k.slice(pre.length);
+    if (!/^\d{2}$/.test(cid)) return;
+    let v = null;
+    try { v = JSON.parse(lget(k) || 'null'); } catch (e) { v = null; }
+    if (!v || typeof v !== 'object' || !v.ti) return;
+    v.custom = true; v.cid = cid;
+    out.push(v);
+  });
+  out.sort((a, b) => a.cid < b.cid ? -1 : a.cid > b.cid ? 1 : 0);
+  return out;
+}
+/* 이 달·이 아이의 실제 책 목록 = 기본 책(원래 순서 그대로) + 추가한 책(번호 순) */
+function booksOf(mk, child){
+  const M = MONTHS[mk];
+  if (!M || !M.child || !M.child[child]) return [];
+  const base = (BASE_BOOKS[mk] && BASE_BOOKS[mk][child]) || M.child[child].books;
+  return base.concat(customBooks(mk, child));
+}
+/* 저장 키의 칸 이름 — 기본 책은 01.., 추가한 책은 c01.. (책을 지워도 번호가 안 밀린다) */
+function slotOf(child, idx, mk){
+  const arr = booksOf(mk || MONTH, child);
+  const b = arr[idx];
+  if (b && b.custom && b.cid) return 'c' + b.cid;
+  return String(idx + 1).padStart(2, '0');
+}
+function bookCoverUrl(b){
+  const u = String((b && b.cv) || '');
+  if (!u) return '';
+  if (SYNC.backend) return 'api/cover?url=' + encodeURIComponent(u);
+  return /^http:/i.test(u) ? u.replace(/^http:/i, 'https:') : u;
+}
+function afterCustomChange(){
+  if (BT.tried && Array.isArray(BT.lastList)) btApply({synced: BT.synced, completed: BT.lastList});
+}
 
 const $ = id => document.getElementById(id);
 /* ───────────── 글씨 크기 ───────────── */
@@ -1485,7 +2138,7 @@ function qaOf(child, idx){
 }
 /* 저장 키 — 달마다 따로. 12월 기록(plan_202612_*)은 1월에서도 그대로 남는다. */
 function keyFor(child, idx, kind){
-  return 'plan_' + MONTH + '_' + child + '_' + String(idx + 1).padStart(2, '0') + '_' + kind;
+  return 'plan_' + MONTH + '_' + child + '_' + slotOf(child, idx) + '_' + kind;
 }
 /* ── 🔄 다른 책 고르기: 슬롯별 대체 책 선택 상태 ── */
 function swapKey(child, idx){
@@ -1512,7 +2165,7 @@ function swapIdx(child, idx){
 }
 /* 지금 화면에 보여 줄 책 (대체 책을 골랐으면 그 책) */
 function effBook(child, idx){
-  const base = MO.child[child].books[idx];
+  const base = booksOf(MONTH, child)[idx];
   const si = swapIdx(child, idx);
   const alts = altsOf(child, idx);
   if (si === null || !alts[si]) return { b: base, alt: null, si: null };
@@ -1538,7 +2191,8 @@ function sprOf(sp){
 }
 /* 책 슬롯의 표지 — 12월은 낱장 그림, 2027년 1월은 스프라이트 */
 function coverInfo(child, idx){
-  const b = MO.child[child].books[idx];
+  const b = booksOf(MONTH, child)[idx];
+  if (b && b.custom) return {spr: false, src: bookCoverUrl(b)};
   if (b && b.spr){
     const s = sprOf(b.spr);
     return {spr: true, style: "background-image:url('" + s.img + "');background-position:" + s.cp + ";background-size:" + s.size + ";"};
@@ -1557,8 +2211,9 @@ function st(child, idx){
 }
 function counts(child){
   let b = 0, d = 0;
-  MO.child[child].books.forEach((_, i) => { const s = st(child, i); if (s.b) b++; if (s.d) d++; });
-  return {b, d, total: MO.child[child].books.length};
+  const arr = booksOf(MONTH, child);
+  arr.forEach((_, i) => { const s = st(child, i); if (s.b) b++; if (s.d) d++; });
+  return {b, d, total: arr.length};
 }
 
 /* ───────────── 완독 도장 ───────────── */
@@ -1583,7 +2238,7 @@ const LIB_FAILED = {};          /* 이번에 열어 있는 동안 확인에 실�
 let LIBRUN = {on: false, token: 0, done: 0, total: 0};
 
 function libStatKey(child, idx){
-  return 'plan_' + MONTH + '_libstat_' + child + '_' + String(idx + 1).padStart(2, '0');
+  return 'plan_' + MONTH + '_libstat_' + child + '_' + slotOf(child, idx);
 }
 function libStatGet(child, idx){
   const raw = lget(libStatKey(child, idx));
@@ -1706,7 +2361,7 @@ function card(child, idx){
   const c = e.alt ? {spr: true, style: sprStyle(e.alt)} : coverInfo(child, idx);
   const wb = taste
     ? '<span class="b taste">💖 취향</span>'
-    : '<span class="b wk">' + (e.alt ? MO.child[child].books[idx].w : b.w) + '주차</span>';
+    : '<span class="b wk">' + (e.alt ? booksOf(MONTH, child)[idx].w : b.w) + '주차</span>';
   return '<article class="card' + (s.d ? ' is-done' : '') + (taste ? ' tastecard' : '') + '" data-child="' + child + '" data-idx="' + idx + '" style="--spine:' + tone(b.ar) + '">' +
     '<div class="chead">' +
       '<button class="covbox' + (c.spr ? ' spr' : '') + '" data-act="open" style="' + (c.spr ? c.style : '') + '" aria-label="' + esc(b.ti) + ' 줄거리 보기">' +
@@ -1718,6 +2373,7 @@ function card(child, idx){
           '<span class="b ar">' + esc(b.ar) + '</span>' +
           '<span class="b lv' + lvWide + '">' + esc(b.lv) + '</span>' +
           (e.alt ? '<span class="b swp" title="다른 책 고르기로 바꾼 책">🔄 다른 책</span>' : '') +
+          (b.custom ? '<span class="b cus" title="한책 책나무에서 검색해 넣은 책">✏️ 직접 추가</span>' : '') +
           (s.bt ? '<span class="b bt" title="지남매 책나무에서 완독' + (s.bt.date ? ' (' + esc(s.bt.date) + ')' : '') + '">📗 책나무 연동</span>' : '') +
         '</div>' +
         '<div class="tline">' +
@@ -1740,14 +2396,15 @@ function card(child, idx){
       '<button class="act' + (s.b ? ' on' : '') + '" data-act="borrowed" aria-pressed="' + s.b + '">' + ICON_CHECK + '빌림</button>' +
       '<button class="act done' + (s.bt ? ' synced' : '') + '" data-act="done" aria-pressed="' + s.d + '"' + (s.bt ? ' title="책나무에서 완독한 책"' : '') + '>' + ICON_CHECK + '완독</button>' +
       (alts.length ? '<button class="act swap" data-act="swap" aria-pressed="' + !!e.alt + '">🔄 다른 책</button>' : '') +
+      (b.custom ? '<button class="act del" data-act="delcustom" title="목록에서 이 책을 지워요">🗑 삭제</button>' : '') +
     '</div>' +
-    (e.alt ? '<button class="restore" data-act="restore">원래 책 『' + esc(MO.child[child].books[idx].ti) + '』으로 되돌리기</button>' : '') +
+    (e.alt ? '<button class="restore" data-act="restore">원래 책 『' + esc(booksOf(MONTH, child)[idx].ti) + '』으로 되돌리기</button>' : '') +
     (s.d ? stampHtml(s) : '') +
   '</article>';
 }
 
 function visibleBooks(child){
-  return MO.child[child].books
+  return booksOf(MONTH, child)
     .map((b, i) => ({b, i}))
     .filter(({b, i}) => {
       if (!(week === 'all' || b.w === Number(week))) return false;
@@ -1759,14 +2416,19 @@ function visibleBooks(child){
 
 function renderList(){
   const c = MO.child[tab];
+  const allBooks = booksOf(MONTH, tab);
   const rows = visibleBooks(tab);
   if (!rows.length){
     view.innerHTML = '<div class="empty">조건에 맞는 책이 없어요.<br><button data-act="reset">필터 초기화</button></div>';
     return;
   }
-  /* 💖 취향 책은 주차가 없으니 위클리 목록과 분리해 따로 보여 준다 */
+  /* 💖 취향 책은 주차가 없으니 위클리 목록과 분리해 따로 보여 준다. 주차 순으로 정리해
+     직접 추가한 책도 제 주차 자리에 기존 책 뒤에 붙는다. */
   const tasteRows = rows.filter(r => r.b && r.b.sec === 'taste');
-  const wkRows = rows.filter(r => !(r.b && r.b.sec === 'taste'));
+  const wkRows = rows.filter(r => !(r.b && r.b.sec === 'taste'))
+    .sort((a, b) => (Number(a.b.w) || 0) - (Number(b.b.w) || 0) || a.i - b.i);
+  const wkCounts = {};
+  allBooks.forEach(x => { const w = Number(x.w) || 0; wkCounts[w] = (wkCounts[w] || 0) + 1; });
 
   let html =
     '<div class="legend">' +
@@ -1794,7 +2456,7 @@ function renderList(){
   wkRows.forEach(({b, i}) => {
     if (b.w !== curWeek){
       curWeek = b.w;
-      const n = c.books.filter(x => x.w === curWeek).length;
+      const n = wkCounts[curWeek] || 0;
       html += '<div class="wkdiv">' + curWeek + '주차 <span>' + n + '권</span></div>';
     }
     html += card(tab, i);
@@ -1847,6 +2509,8 @@ function renderRoad(){
   }).join('');
 
   view.innerHTML =
+    '<section class="recard" id="roadedit">' + roadEditorHtml() + '</section>' +
+    '<section class="recard hbsec" id="hbsec">' + hbSectionHtml() + '</section>' +
     '<p class="rmlead">단계를 하나로 딱 정하지 않고 <b>기준 단계에서 한두 단계 아래까지</b> 같이 봐요. 표의 두 줄이 그 학년에 같이 권하는 범위예요.</p>' +
     '<div class="rmlegend">' +
       '<span><i class="dot"></i><b>문학</b> = 기준 단계 ~ 1단계 아래</span>' +
@@ -1891,6 +2555,423 @@ function renderRoad(){
       '<p>잠수네(책나무·책벌레)가 <b>2027년 1월 20일</b> 서비스를 종료한다는 안내가 접속 화면과 앱 리뷰에 보입니다(공식 공지 원문은 확인하지 못했어요).</p>' +
       '<p>종료 뒤에는 받아 둔 단계별 목록(j1_12-1 · j3_best · hanbook_jungdeung PDF)으로 이어가거나 다른 추천 목록으로 바꿔야 합니다.</p>' +
     '</div>';
+  hbRenderOut();
+}
+
+/* ───────────── 로드맵 수정 메모 (아이폰·컴퓨터 실시간 공유) ───────────── */
+const ROADNOTE_TABS = [['all', '공통'], ['hwan', '환이'], ['won', '원이']];
+let ROADNOTE_TAB = sget('plan_roadnote_tab') || 'all';
+if (!ROADNOTE_TABS.some(t => t[0] === ROADNOTE_TAB)) ROADNOTE_TAB = 'all';
+const ROAD_DRAFT = {};
+function roadNoteKey(t){ return 'plan_roadnote_' + t; }
+function roadNoteVal(t){
+  if (Object.prototype.hasOwnProperty.call(ROAD_DRAFT, t) && ROAD_DRAFT[t] !== null) return ROAD_DRAFT[t];
+  return lget(roadNoteKey(t)) || '';
+}
+function roadEditorHtml(stateMsg, stateOn){
+  const v = roadNoteVal(ROADNOTE_TAB);
+  const tabs = ROADNOTE_TABS.map(([k, n]) => '<button type="button" data-act="roadtab" data-v="' + k + '" aria-pressed="' + (ROADNOTE_TAB === k) + '">' + n + '</button>').join('');
+  const saved = ROADNOTE_TABS.filter(([k]) => (lget(roadNoteKey(k)) || '').trim()).map(([k, n]) =>
+    '<div class="rn"><b>' + n + '</b>' + esc(lget(roadNoteKey(k))) + '</div>').join('');
+  let stMsg = stateMsg;
+  if (stMsg == null){
+    stMsg = (lget(roadNoteKey(ROADNOTE_TAB)) || '').trim()
+      ? '저장된 메모가 있어요 · 고쳐 쓰고 저장을 누르세요'
+      : '아직 적은 메모가 없어요';
+  }
+  return '<h3><span aria-hidden="true">✏️</span> 로드맵 수정 · 추가 책/시리즈 적기</h3>' +
+    '<p class="rehint">다음에 넣고 싶은 책이나 시리즈, 바라는 점을 자유롭게 적어 두세요. 저장하면 아이폰과 컴퓨터에 함께 보여요.</p>' +
+    '<div class="retabs" role="group" aria-label="누구에게">' + tabs + '</div>' +
+    '<textarea class="renote" id="roadnote" rows="4" maxlength="1500" placeholder="예) 2027년 2월에는 해리 포터 시리즈를 매주 1권씩 넣어 줘. 원이는 이지유의 이지 사이언스도 같이.">' + esc(v) + '</textarea>' +
+    '<div class="react"><button type="button" class="rebtn" data-act="roadsave">💾 저장</button>' +
+      '<span class="restate' + (stateOn ? ' on' : '') + '" id="roadstate">' + esc(stMsg) + '</span></div>' +
+    (saved ? '<div class="renotes" aria-label="저장된 로드맵 메모">' + saved + '</div>' : '');
+}
+function roadNoteSave(){
+  const ta = $('roadnote');
+  if (!ta) return;
+  const v = ta.value.replace(/\s+$/, '');
+  const k = roadNoteKey(ROADNOTE_TAB);
+  ROAD_DRAFT[ROADNOTE_TAB] = null;
+  if (v) lset(k, v);
+  else { rawSet(k, null); pushShared(k, null); }
+  const box = $('roadedit');
+  if (box) box.innerHTML = roadEditorHtml(v ? '저장했어요 · 아이폰과 컴퓨터에 함께 보여요' : '메모를 비웠어요', !!v);
+  toast(v ? '로드맵 메모를 저장했어요' : '로드맵 메모를 비웠어요');
+}
+
+/* ───────────── 한책 책나무 검색 → 시리즈 → 위클리 북에 추가 ───────────── */
+const HB = {
+  q: '', qDraft: '', busy: false, err: '', items: [], selKey: '', detail: null, detBusy: false, detErr: '',
+  series: null, seriesName: '', checked: {}, child: sget('plan_hb_child') || 'hwan',
+  month: '', week: 1, adding: false, result: null
+};
+if (HB.child !== 'hwan' && HB.child !== 'won') HB.child = 'hwan';
+let HB_SEQ = 0;
+function hbItemKey(it){ return String((it && it.source) || '') + ':' + String((it && it.id) || ''); }
+function hbNorm(s){ return String(s == null ? '' : s).normalize('NFKC').toLowerCase().replace(/[^0-9a-z\uac00-\ud7a3]+/g, ''); }
+function hbCurMonth(){ if (!MONTHS[HB.month]) HB.month = MONTH; return HB.month; }
+function hbCover(url){ return bookCoverUrl({cv: url}); }
+/* 시리즈 제목에서 권 번호 찾기 (예: '한국사 편지 1', '이지유의 이지 사이언스 1 : 지구', '돌 2 (무선)') */
+function volOf(t){
+  t = String(t || '').replace(/\s+/g, ' ').trim();
+  if (!t || /세트|박스|합본|전\s*\d+\s*권|전\d+권|모둠/.test(t)) return null;
+  let m = t.match(/(\d{1,2})\s*권/);
+  if (m) return Number(m[1]);
+  m = t.match(/\s(\d{1,2})\s*(?=\(|\[|\{|:|：|$)/);
+  if (m) return Number(m[1]);
+  m = t.match(/[:：\-–—]\s*(\d{1,2})\s*(?:$|[\)\]])/);
+  if (m) return Number(m[1]);
+  return null;
+}
+function adv4FromAdvisory(adv){
+  if (!adv || !Array.isArray(adv.criteria) || !adv.criteria.length) return '';
+  const c = {};
+  adv.criteria.forEach(x => { if (x && x.name) c[x.name] = x; });
+  const lab = (name, dflt) => (c[name] && c[name].label) || dflt;
+  let sex = lab('선정성', '선정성 없음');
+  const vio = lab('폭력', '폭력 없음');
+  const prof = lab('욕설', '욕설 없음');
+  let hate = lab('비하', '비하 없음');
+  if (hate.indexOf('소재') >= 0) hate = '비하 있음';
+  if (sex.indexOf('소재') >= 0) sex = '선정성 있음';
+  const notes = [];
+  ['선정성', '폭력', '욕설', '비하'].forEach(n => {
+    const x = c[n];
+    if (x && x.level && x.level !== 'none' && x.note) notes.push(x.note);
+  });
+  const detail = notes.length ? notes.slice(0, 2).join(' ') : '책소개·분류에서 선정성·폭력·욕설·비하 소재가 확인되지 않았어요.';
+  return [sex, vio, prof, hate].join(' · ') + ' — ' + detail;
+}
+function hbSectionHtml(){
+  return '<h3><span aria-hidden="true">📖</span> 한책 책나무에서 책·시리즈 검색해 추가</h3>' +
+    '<p class="rehint">책 제목이나 시리즈 이름으로 찾으면 표지·줄거리·4대 심의와 같은 시리즈 책을 함께 보여 줘요. 넣을 책을 체크하고 주차를 고른 뒤 버튼을 누르세요.</p>' +
+    '<form class="hbform" id="hbform" role="search">' +
+      '<input id="hbq" type="search" inputmode="search" autocomplete="off" placeholder="책 제목 또는 시리즈 (예: 해리 포터, 한국사 편지)" aria-label="한책 책나무에서 검색할 책 제목이나 시리즈" value="' + esc(HB.qDraft || HB.q || '') + '">' +
+      '<button type="submit" class="rebtn">🔍 검색</button>' +
+    '</form>' +
+    '<div id="hbout"></div>';
+}
+function hbSeriesList(){
+  const d = HB.detail;
+  if (!d) return [];
+  const b = d.book || {};
+  const s = (d.series && Array.isArray(d.series.books)) ? d.series.books.slice() : [];
+  const mainKey = hbItemKey(b);
+  const has = s.some(x => hbItemKey(x) === mainKey) || s.some(x => hbNorm(x.title) === hbNorm(b.title));
+  const arr = s.map(x => ({
+    source: x.source || 'aladin', id: String(x.id || ''), title: x.title || '', author: x.author || '',
+    publisher: x.publisher || '', cover: x.cover || '', vol: (x.vol == null ? null : x.vol), url: x.url || ''
+  }));
+  if (!has && b.title){
+    arr.unshift({source: b.source || 'aladin', id: String(b.id || ''), title: b.title, author: b.author || '',
+      publisher: b.publisher || '', cover: b.cover || '', vol: volOf(b.title), url: b.url || ''});
+  }
+  const seen = {}, out = [];
+  arr.forEach(x => { const k = hbItemKey(x); if (!x.title || seen[k]) return; seen[k] = 1; out.push(x); });
+  out.sort((a, c) => {
+    const av = a.vol == null ? 999 : a.vol, cv = c.vol == null ? 999 : c.vol;
+    return av - cv;
+  });
+  return out;
+}
+function hbCheckedItems(){ return hbSeriesList().filter(it => HB.checked[hbItemKey(it)]); }
+function hbCoreTitle(t){
+  t = String(t || '').replace(/\([^)]*\)/g, ' ').split(/[:：]/)[0];
+  t = t.replace(/\s+/g, ' ').trim();
+  t = t.replace(/\s+\d{1,2}\s*$/, '').replace(/\s*[-–—]\s*\d{1,2}\s*$/, '').trim();
+  return hbNorm(t);
+}
+function hbDefaultChecks(){
+  const list = hbSeriesList(), out = {};
+  if (!list.length || !HB.detail) return out;
+  if (list.length <= 4){ list.forEach(it => { out[hbItemKey(it)] = true; }); return out; }
+  const main = HB.detail.book || {};
+  const mainKey = hbItemKey(main);
+  const mainCore = hbCoreTitle(main.title || '');
+  if (list.some(it => hbItemKey(it) === mainKey)) out[mainKey] = true;
+  let same = list.filter(it => hbItemKey(it) !== mainKey && mainCore && hbCoreTitle(it.title) === mainCore);
+  if (!same.length) same = list.filter(it => hbItemKey(it) !== mainKey);
+  same.slice(0, 3).forEach(it => { out[hbItemKey(it)] = true; });
+  return out;
+}
+function hbOptionsHtml(){
+  const cm = hbCurMonth();
+  const seg = (k, vals) => vals.map(([v, t]) => '<button type="button" data-act="hbopt" data-k="' + k + '" data-v="' + v + '" aria-pressed="' + (String(HB[k]) === String(v)) + '">' + t + '</button>').join('');
+  const mvals = Object.keys(MONTHS).map(mk => [mk, MONTHS[mk].title]);
+  return '<div class="hbopt">' +
+    '<div class="hbrow"><span class="lb">대상 아이</span><span class="seg">' + seg('child', [['hwan', '환이'], ['won', '원이']]) + '</span></div>' +
+    '<div class="hbrow"><span class="lb">대상 월</span><span class="seg">' + seg('month', mvals) + '</span></div>' +
+    '<div class="hbrow"><span class="lb">시작 주차</span><span class="seg">' + seg('week', [[1, '1주차'], [2, '2주차'], [3, '3주차'], [4, '4주차']]) + '</span></div>' +
+  '</div>';
+}
+function hbAddButtonsHtml(){
+  const n = hbCheckedItems().length;
+  const list = hbSeriesList();
+  const dis = (HB.adding || !n) ? ' disabled' : '';
+  return '<div class="hbacts">' +
+    '<button type="button" class="rebtn" data-act="hbaddweek"' + dis + '>선택한 책만 ' + hbCurMonth().slice(4) + '월 ' + HB.week + '주차에 넣기' + (n ? ' (' + n + '권)' : '') + '</button>' +
+    (list.length > 1 ? '<button type="button" class="rebtn ghost" data-act="hbaddseries"' + dis + '>📅 이 시리즈를 매주 순서대로 넣기</button>' : '') +
+  '</div>' + (HB.adding ? '<div class="hbstatus">책 정보를 채우고 주차에 넣는 중… 잠시만 기다려 주세요.</div>' : '');
+}
+function hbDetailHtml(){
+  const d = HB.detail || {};
+  const b = d.book || {};
+  const list = hbSeriesList();
+  const serName = HB.seriesName || (d.series && d.series.name) || '';
+  return '<div class="hbdet">' +
+    '<div class="hd">' +
+      '<div class="cov">' + (b.cover ? '<img src="' + esc(hbCover(b.cover)) + '" alt="' + esc(b.title || '') + ' 표지">' : '') + '</div>' +
+      '<div class="meta">' +
+        '<p class="ti">' + esc(b.title || '') + '</p>' +
+        '<p class="au">' + esc([b.author, b.publisher].filter(Boolean).join(' · ')) + (b.pub_date ? ' · ' + esc(b.pub_date) : '') + '</p>' +
+      '</div>' +
+    '</div>' +
+    '<h4>줄거리</h4><p class="sm">' + esc(b.summary || '줄거리 정보가 없어요.') + '</p>' +
+    (b.adv4 ? safeBlock(b.adv4, 'none', true) : '') +
+    '<div class="hbseries">' +
+      '<div class="sh"><b>📚 ' + (list.length > 1 ? '같은 시리즈 책 ' + list.length + '권' : '이 책') + '</b>' +
+        (serName ? '<span>' + esc(serName) + '</span>' : '') +
+        (list.length > 1 ? '<span class="sp"><button type="button" data-act="hball" data-v="1">전체 선택</button><button type="button" data-act="hball" data-v="0">전체 해제</button></span>' : '') +
+      '</div>' +
+      list.map((it, i) => {
+        const k = hbItemKey(it), on = !!HB.checked[k];
+        const label = it.vol != null ? (it.vol + '권') : ('시리즈 ' + (i + 1));
+        return '<label class="hbitem' + (on ? ' on' : '') + '">' +
+          '<input type="checkbox" data-hbcheck="1" data-k="' + esc(k) + '"' + (on ? ' checked' : '') + ' aria-label="' + esc(it.title) + ' 선택">' +
+          (it.cover ? '<img src="' + esc(hbCover(it.cover)) + '" alt="" loading="lazy">' : '') +
+          '<span class="ib"><b>' + esc(it.title) + (k === HB.selKey ? ' <em style="font-style:normal;color:var(--accent)">· 찾은 책</em>' : '') + '</b><small>' + esc([it.author, it.publisher].filter(Boolean).join(' · ')) + '</small></span>' +
+          '<span class="vol">' + esc(label) + '</span>' +
+        '</label>';
+      }).join('') +
+    '</div>' +
+    hbOptionsHtml() + hbAddButtonsHtml() +
+  '</div>';
+}
+function hbResultHtml(){
+  const r = HB.result;
+  if (!r) return '';
+  return '<div class="hbresult" role="status"><b>✅ ' + esc(r.title) + '</b><ul>' +
+    r.lines.map(x => '<li>' + esc(x) + '</li>').join('') + '</ul>' +
+    (r.note ? '<p class="nt">' + esc(r.note) + '</p>' : '') + '</div>';
+}
+function hbRenderOut(){
+  const out = $('hbout');
+  if (!out) return;
+  let h = '';
+  if (HB.busy) h += '<div class="hbstatus">한책 책나무에서 찾는 중… 잠시만 기다려 주세요.</div>';
+  else if (HB.err) h += '<div class="hbstatus err">' + esc(HB.err) + '</div>';
+  if (HB.items.length > 1){
+    h += '<div class="hbcands" role="listbox" aria-label="검색 결과">' + HB.items.map(it => {
+      const on = hbItemKey(it) === HB.selKey;
+      return '<button type="button" class="hbcand" data-act="hbcand" data-k="' + esc(hbItemKey(it)) + '" aria-pressed="' + on + '">' +
+        (it.cover ? '<img src="' + esc(hbCover(it.cover)) + '" alt="" loading="lazy">' : '') +
+        '<span class="t"><b>' + esc(it.title) + '</b><small>' + esc([it.author, it.publisher].filter(Boolean).join(' · ')) + '</small></span>' +
+        '</button>';
+    }).join('') + '</div>';
+  }
+  if (HB.detBusy) h += '<div class="hbstatus">책 정보와 시리즈를 불러오는 중…</div>';
+  else if (HB.detErr) h += '<div class="hbstatus err">' + esc(HB.detErr) + '</div>';
+  if (HB.detail) h += hbDetailHtml();
+  if (HB.result) h += hbResultHtml();
+  out.innerHTML = h;
+  out.querySelectorAll('img').forEach(im => im.addEventListener('error', () => im.remove()));
+}
+async function hbApiSearch(q){
+  if (!SYNC.ready && SYNC_BOOT){ try { await SYNC_BOOT; } catch (e) {} }
+  if (SYNC.backend){
+    const r = await fetch('api/book-search?q=' + encodeURIComponent(q), {cache: 'no-store'});
+    if (!r.ok) throw new Error('http ' + r.status);
+    const d = await r.json();
+    if (!d || !d.ok) throw new Error((d && d.error) || '검색하지 못했어요');
+    return d.items || [];
+  }
+  if (window.HBWeb && window.HBWeb.search) return window.HBWeb.search(q);
+  throw new Error('검색을 할 수 없는 곳이에요');
+}
+async function hbApiDetail(item, brief){
+  if (!SYNC.ready && SYNC_BOOT){ try { await SYNC_BOOT; } catch (e) {} }
+  if (SYNC.backend){
+    const r = await fetch('api/book-detail?source=' + encodeURIComponent(item.source || 'yes24') + '&id=' + encodeURIComponent(item.id || '') + (brief ? '&brief=1' : ''), {cache: 'no-store'});
+    if (!r.ok) throw new Error('http ' + r.status);
+    const d = await r.json();
+    if (!d || !d.ok) throw new Error((d && d.error) || '책 정보를 불러오지 못했어요');
+    if (d.book && !d.book.adv4 && d.book.advisory) d.book.adv4 = adv4FromAdvisory(d.book.advisory);
+    return d;
+  }
+  if (window.HBWeb && window.HBWeb.detail) return window.HBWeb.detail(item, {brief: !!brief});
+  throw new Error('검색을 할 수 없는 곳이에요');
+}
+async function hbDoSearch(q){
+  HB.q = q; HB.qDraft = q; HB.busy = true; HB.err = ''; HB.items = []; HB.selKey = '';
+  HB.detail = null; HB.series = null; HB.seriesName = ''; HB.result = null; HB.checked = {};
+  HB.detBusy = false; HB.detErr = '';
+  hbRenderOut();
+  const seq = ++HB_SEQ;
+  try {
+    const items = await hbApiSearch(q);
+    if (seq !== HB_SEQ) return;
+    HB.busy = false; HB.items = items;
+    if (!items.length){
+      HB.err = '「' + q + '」 검색 결과가 없어요. 책 제목이나 시리즈 이름을 조금 다르게 적어 보세요.';
+      hbRenderOut(); return;
+    }
+    HB.selKey = hbItemKey(items[0]);
+    hbRenderOut();
+    await hbLoadDetail(items[0], seq);
+  } catch (e){
+    if (seq !== HB_SEQ) return;
+    HB.busy = false;
+    HB.err = '검색하지 못했어요 — ' + ((e && e.message) || '연결을 확인해 주세요');
+    hbRenderOut();
+  }
+}
+async function hbLoadDetail(item, seq){
+  HB.detBusy = true; HB.detErr = ''; HB.detail = null; HB.series = null; HB.seriesName = ''; HB.result = null;
+  HB.selKey = hbItemKey(item);
+  hbRenderOut();
+  const mySeq = seq || HB_SEQ;
+  try {
+    const d = await hbApiDetail(item, false);
+    if (mySeq !== HB_SEQ) return;
+    HB.detBusy = false;
+    HB.detail = d;
+    HB.series = d.series || null;
+    HB.seriesName = (d.series && d.series.name) || '';
+    HB.checked = hbDefaultChecks();
+    hbRenderOut();
+  } catch (e){
+    if (mySeq !== HB_SEQ) return;
+    HB.detBusy = false;
+    HB.detErr = '책 정보를 불러오지 못했어요 — ' + ((e && e.message) || '연결을 확인해 주세요');
+    hbRenderOut();
+  }
+}
+function hbArea(cats){
+  const s = (cats || []).join(' ');
+  if (/소설|문학|시\/|희곡|만화|동화|그림책/.test(s)) return '문학';
+  if (/사회|역사|정치|경제|인문|철학|교육|여행|지리/.test(s)) return '사회';
+  if (/과학|수학|기술|공학|컴퓨터|의학|자연/.test(s)) return '과학';
+  if (/예술|체육|음악|미술|취미|실용/.test(s)) return '예체능';
+  return '한책 책나무';
+}
+async function hbMapLimit(arr, limit, fn){
+  const out = new Array(arr.length);
+  let idx = 0;
+  const workers = [];
+  for (let w = 0; w < Math.min(limit, arr.length); w++){
+    workers.push((async () => {
+      while (idx < arr.length){ const i = idx++; try { out[i] = await fn(arr[i], i); } catch (e) { out[i] = null; } }
+    })());
+  }
+  await Promise.all(workers);
+  return out;
+}
+async function hbAdd(mode){
+  if (HB.adding) return;
+  const ordered = hbCheckedItems();
+  if (!ordered.length){ toast('넣을 책을 먼저 체크해 주세요'); return; }
+  const child = HB.child;
+  const startMonth = hbCurMonth();
+  const startWeek = Math.min(4, Math.max(1, Number(HB.week) || 1));
+  const monthKeys = Object.keys(MONTHS);
+  const startIdx = Math.max(0, monthKeys.indexOf(startMonth));
+  const plan = [];
+  let clamped = 0;
+  ordered.forEach((it, n) => {
+    let mk = startMonth, w = startWeek;
+    if (mode === 'series'){
+      const pos = (startWeek - 1) + n;
+      const mi = startIdx + Math.floor(pos / 4);
+      if (mi < monthKeys.length){ mk = monthKeys[mi]; w = (pos % 4) + 1; }
+      else { mk = monthKeys[monthKeys.length - 1]; w = 4; clamped++; }
+    }
+    plan.push({it: it, mk: mk, w: w});
+  });
+  HB.adding = true; HB.result = null;
+  hbRenderOut();
+  const mainKey = HB.detail ? hbItemKey(HB.detail.book) : '';
+  const detailByKey = {};
+  if (HB.detail && HB.detail.book) detailByKey[mainKey] = HB.detail.book;
+  const need = plan.filter(p => !detailByKey[hbItemKey(p.it)]);
+  if (need.length){
+    await hbMapLimit(need, SYNC.backend ? 4 : 2, async p => {
+      try {
+        const d = await hbApiDetail(p.it, true);
+        if (d && d.book) detailByKey[hbItemKey(p.it)] = d.book;
+      } catch (e) {}
+    });
+  }
+  /* 같은 달·아이 목록에 이미 있는 책(기본 책 + 추가한 책)은 건너뛴다 */
+  const existNorm = {};
+  const nextCid = {};
+  const updates = {};
+  const lines = [], skipped = [];
+  plan.forEach(p => {
+    const it = p.it, k = hbItemKey(it);
+    const bk = detailByKey[k] || {};
+    const bkTitle = String(bk.title || '');
+    const ti = String((bkTitle && !/^도서 #/.test(bkTitle)) ? bkTitle : (it.title || bkTitle)).slice(0, 120);
+    const ek = p.mk + '|' + child;
+    if (!existNorm[ek]){
+      existNorm[ek] = {};
+      booksOf(p.mk, child).forEach(x => { existNorm[ek][hbNorm(x.ti)] = 1; });
+    }
+    const nt = hbNorm(ti);
+    if (!ti || existNorm[ek][nt]){ skipped.push('이미 목록에 있어요 · 『' + ti + '』'); return; }
+    existNorm[ek][nt] = 1;
+    const ck = p.mk + '|' + child;
+    if (nextCid[ck] == null){
+      const used = customBooks(p.mk, child).map(b => Number(b.cid) || 0);
+      nextCid[ck] = (used.length ? Math.max.apply(null, used) : 0) + 1;
+    }
+    const cid = String(nextCid[ck]++).padStart(2, '0');
+    const obj = {
+      ti: ti,
+      au: String(bk.author || it.author || '').slice(0, 80),
+      pub: String(bk.publisher || it.publisher || '').slice(0, 60),
+      cv: String(bk.cover || it.cover || ''),
+      sm: String(bk.summary || '').slice(0, 600),
+      adv: String(bk.adv4 || '').slice(0, 400),
+      isbn: String(bk.isbn || ''),
+      src: it.source || '', sid: String(it.id || ''),
+      ser: (HB.seriesName || '').slice(0, 80), vol: (it.vol == null ? null : it.vol),
+      w: p.w, ar: hbArea(bk.categories || []), lv: '직접 추가',
+      no: '한책 책나무에서 추가' + (HB.seriesName ? ' · ' + HB.seriesName : '') + (it.vol != null ? ' ' + it.vol + '권' : ''),
+      at: Date.now()
+    };
+    updates[customKey(p.mk, child, cid)] = JSON.stringify(obj);
+    lines.push(MONTHS[p.mk].title + ' ' + p.w + '주차 · 『' + ti + '』');
+  });
+  if (Object.keys(updates).length){
+    lsetMany(updates);
+    afterCustomChange();
+  }
+  HB.adding = false;
+  const notes = [];
+  if (clamped) notes.push('4주차를 넘은 ' + clamped + '권은 마지막 달 4주차에 함께 넣었어요.');
+  if (skipped.length) notes.push('건너뛴 책: ' + skipped.join(' / '));
+  HB.result = {
+    title: Object.keys(updates).length ? ('위클리 북에 넣었어요 — ' + MONTHS[startMonth].title + ' ' + (child === 'hwan' ? '환이' : '원이')) : '새로 넣은 책이 없어요',
+    lines: lines.concat(skipped), note: notes.join(' ')
+  };
+  render();
+  const n = Object.keys(updates).length;
+  toast(n ? (n + '권을 위클리 북에 넣었어요') : '이미 목록에 있는 책이에요');
+}
+function deleteCustomBook(child, idx){
+  const b = booksOf(MONTH, child)[idx];
+  if (!b || !b.custom) return;
+  const base = 'plan_' + MONTH + '_' + child + '_c' + b.cid;
+  const updates = {};
+  updates[customKey(MONTH, child, b.cid)] = null;
+  updates[base + '_done'] = null;
+  updates[base + '_borrowed'] = null;
+  updates['plan_' + MONTH + '_libstat_' + child + '_c' + b.cid] = null;
+  lsetMany(updates);
+  afterCustomChange();
+  render();
+  toast('『' + b.ti + '』을 목록에서 지웠어요');
 }
 
 /* ───────────── 그리기 ───────────── */
@@ -1921,7 +3002,7 @@ function renderBtSync(){
   box.innerHTML = '📗 지남매 책나무 완독' + (parts.length ? ' — ' + parts.join(' · ') : '') +
     (btMapped()
       ? '<br>이 중 <b>' + btMapped() + '권</b>이 ' + MO.title + ' 플랜에 있어 완독으로 표시했어요.'
-      : '<br>' + MO.title + ' 플랜 ' + (MO.child.hwan.books.length + MO.child.won.books.length) +
+      : '<br>' + MO.title + ' 플랜 ' + (booksOf(MONTH, 'hwan').length + booksOf(MONTH, 'won').length) +
         '권과 겹치는 책은 아직 없어요. 플랜 책을 완독하면 여기에 바로 표시돼요.');
 }
 
@@ -1989,6 +3070,66 @@ view.addEventListener('click', async e => {
   if (!el) return;
   const act = el.dataset.act;
 
+  if (act === 'roadtab'){
+    ROADNOTE_TAB = el.dataset.v;
+    sset('plan_roadnote_tab', ROADNOTE_TAB);
+    const box = $('roadedit');
+    if (box) box.innerHTML = roadEditorHtml();
+    return;
+  }
+
+  if (act === 'roadsave'){
+    roadNoteSave();
+    return;
+  }
+
+  if (act === 'hbcand'){
+    const k = el.dataset.k;
+    const it = HB.items.filter(x => hbItemKey(x) === k)[0];
+    if (it) hbLoadDetail(it, HB_SEQ);
+    return;
+  }
+
+  if (act === 'hbopt'){
+    const k = el.dataset.k;
+    let v = el.dataset.v;
+    if (k === 'week') v = Number(v);
+    HB[k] = v;
+    if (k === 'child') sset('plan_hb_child', v);
+    hbRenderOut();
+    return;
+  }
+
+  if (act === 'hball'){
+    const on = el.dataset.v === '1';
+    HB.checked = {};
+    if (on) hbSeriesList().forEach(it => { HB.checked[hbItemKey(it)] = true; });
+    hbRenderOut();
+    return;
+  }
+
+  if (act === 'hbaddweek'){ hbAdd('week'); return; }
+  if (act === 'hbaddseries'){ hbAdd('series'); return; }
+
+  if (act === 'delcustom'){
+    const cardEl = el.closest('.card');
+    if (!cardEl) return;
+    if (!el.dataset.armed){
+      el.dataset.armed = '1';
+      el.classList.add('arm');
+      el.innerHTML = '한 번 더 누르면 삭제';
+      setTimeout(() => {
+        if (!el.isConnected) return;
+        el.classList.remove('arm');
+        el.innerHTML = '🗑 삭제';
+        delete el.dataset.armed;
+      }, 3500);
+      return;
+    }
+    deleteCustomBook(cardEl.dataset.child, Number(cardEl.dataset.idx));
+    return;
+  }
+
   if (act === 'copytitle'){
     await copyTitle(el);
     return;
@@ -2055,6 +3196,31 @@ view.addEventListener('click', async e => {
     refreshCard(cardEl, child, idx);
     renderProgress();
   }
+});
+
+/* 한책 책나무 검색창·체크박스·로드맵 메모 입력 */
+view.addEventListener('submit', e => {
+  if (!e.target || e.target.id !== 'hbform') return;
+  e.preventDefault();
+  const inp = $('hbq');
+  const q = inp ? inp.value.trim() : '';
+  if (!q){ toast('책 제목이나 시리즈 이름을 입력해 주세요'); return; }
+  hbDoSearch(q);
+});
+view.addEventListener('input', e => {
+  if (!e.target) return;
+  if (e.target.id === 'roadnote') ROAD_DRAFT[ROADNOTE_TAB] = e.target.value;
+  else if (e.target.id === 'hbq') HB.qDraft = e.target.value;
+});
+view.addEventListener('change', e => {
+  const cb = e.target && e.target.closest ? e.target.closest('input[data-hbcheck]') : null;
+  if (!cb) return;
+  const k = cb.dataset.k;
+  if (cb.checked) HB.checked[k] = true; else delete HB.checked[k];
+  const row = cb.closest('.hbitem');
+  if (row) row.classList.toggle('on', cb.checked);
+  const acts = view.querySelector('.hbacts');
+  if (acts) acts.outerHTML = hbAddButtonsHtml();
 });
 
 /* 청구기호 복사 — 카드와 시트에서 같이 씀 */
@@ -2318,7 +3484,7 @@ function safeBlock(n, cls, withHead){
   if (!n) return '';
   const s = nSplit(n);
   const chips = s.items.map(it =>
-    '<span class="nchip' + (/있음|약간/.test(it) ? ' w' : '') + '">' + esc(it) + '</span>').join('');
+    '<span class="nchip' + (/있음|약간|주의/.test(it) ? ' w' : '') + '">' + esc(it) + '</span>').join('');
   return '<div class="sk-safe ' + (cls || 'none') + (withHead ? '' : ' thin') + '">' +
       (withHead ? '<h3 class="sk-h">선정성 · 폭력 · 욕설 · 비하 여부</h3>' : '') +
       '<div class="nchips">' + chips + '</div>' +
@@ -2430,7 +3596,7 @@ function origCard(child, idx, cur){
 
 /* ── 줄거리·정보 시트 (대체 책이면 간단 소개) ── */
 function openInfo(child, idx, mode){
-  const base = MO.child[child] && MO.child[child].books[idx];
+  const base = booksOf(MONTH, child)[idx];
   if (!base) return;
   sheetSlot = {child: child, idx: idx};
   const e = effBook(child, idx);
@@ -2496,7 +3662,9 @@ function openInfo(child, idx, mode){
       ((b.ha && b.ha[0] !== 'none') ? '<p class="note">한라도서관은 2027-10-31까지 휴관이라, 꿈바당 임시자료실 예약대출로 받아요.</p>' : '') +
       swapBtn;
   } else {
-    const x = (MO.extra[child] && MO.extra[child][idx]) || {s:'none', p:'', n:''};
+    const x = b.custom
+      ? {s: 'none', p: b.sm || '줄거리 정보가 아직 없어요. 한책 책나무에서 다시 검색해 보세요.', n: b.adv || ''}
+      : ((MO.extra[child] && MO.extra[child][idx]) || {s:'none', p:'', n:''});
     sheetContent.innerHTML =
       '<div class="sk-head">' + cover +
         '<div class="sk-meta">' +
@@ -2606,7 +3774,7 @@ document.addEventListener('click', e => {
 });
 
 render();
-startSync().then(() => { if (!window.initialData) btFetch(); });
+SYNC_BOOT = startSync().then(() => { if (!window.initialData) btFetch(); });
 </script>
 </body>
 </html>
