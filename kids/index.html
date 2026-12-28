@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, maximum-scale=5">
-<meta name="theme-color" content="#eaf7f4">
+<meta name="theme-color" content="#f6f4ef">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="지남매 책벌레 아이들">
@@ -16,19 +16,19 @@
 <style>
 
 :root{
-  --bg1:#e9f7f3; --bg2:#e3eff8; --card:#ffffff;
-  --line:#e3edeb; --line2:#d3e3e0;
-  --ink:#12332f; --ink2:#4d6d68; --ink3:#8aa5a0;
-  --teal:#12a594; --teal-d:#0c8478; --teal-soft:#e7f7f4; --teal-soft2:#d3f0ea;
-  --mint:#3fc1b0; --amber:#eda33f; --rose:#ee6f6c; --violet:#8b7ce0;
-  --radius:20px; --shadow:0 12px 30px rgba(16,72,66,.07), 0 2px 6px rgba(16,72,66,.04);
+  --bg1:#f6f4ef; --bg2:#f6f4ef; --card:#ffffff;
+  --line:#e4dfd3; --line2:#d5cebf;
+  --ink:#1f1c17; --ink2:#5f5a50; --ink3:#8d877a;
+  --teal:#2d6a4f; --teal-d:#235c44; --teal-soft:#e8f1ec; --teal-soft2:#cfe0d5;
+  --mint:#40916c; --amber:#eda33f; --rose:#ee6f6c; --violet:#8b7ce0;
+  --radius:20px; --shadow:0 14px 32px rgba(31,40,30,.07), 0 2px 6px rgba(31,40,30,.04);
 }
 *{box-sizing:border-box; -webkit-tap-highlight-color:transparent}
 html,body{margin:0;padding:0}
 body{
   font-family:Pretendard,-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo",system-ui,"Segoe UI",sans-serif;
   color:var(--ink);
-  background:linear-gradient(165deg,var(--bg1) 0%,var(--bg2) 55%,#eef7f2 100%);
+  background:linear-gradient(165deg,var(--bg1) 0%,var(--bg2) 55%,#f6f4ef 100%);
   background-attachment:fixed;
   min-height:100dvh;
   padding-bottom:env(safe-area-inset-bottom);
@@ -39,7 +39,7 @@ button{font-family:inherit; font-size:inherit; cursor:pointer; border:0; backgro
 input,select,textarea{font-family:inherit; font-size:inherit; color:inherit}
 h1,h2,h3,h4,p{margin:0}
 ::-webkit-scrollbar{width:8px;height:8px}
-::-webkit-scrollbar-thumb{background:#cfe3df;border-radius:8px}
+::-webkit-scrollbar-thumb{background:#d6d1c3;border-radius:8px}
 
 .app{max-width:1600px;margin:0 auto;padding:14px;display:flex;gap:18px;align-items:flex-start}
 
@@ -51,24 +51,24 @@ h1,h2,h3,h4,p{margin:0}
 .brand{display:flex;align-items:center;gap:10px;margin-bottom:12px}
 .brand .logo{width:42px;height:42px;flex:0 0 42px;line-height:0}
 .brand h1{font-size:22px;font-weight:800;letter-spacing:-.3px}
-.kids-badge{display:inline-block;vertical-align:2px;margin-left:4px;font-size:12.5px;font-weight:900;letter-spacing:.3px;color:#0c8478;background:var(--teal-soft);border:1px solid var(--teal-soft2);border-radius:999px;padding:2px 6px}
+.kids-badge{display:inline-block;vertical-align:2px;margin-left:4px;font-size:12.5px;font-weight:900;letter-spacing:.3px;color:#235c44;background:var(--teal-soft);border:1px solid var(--teal-soft2);border-radius:999px;padding:2px 6px}
 .brand p{font-size:13.5px;color:var(--ink3);margin-top:1px;font-weight:600}
 .sync{
   display:flex;align-items:center;gap:6px;border-radius:12px;padding:8px 10px;font-size:14px;font-weight:700;
-  background:linear-gradient(120deg,#12a594,#2bbf9c);color:#fff;box-shadow:0 6px 14px rgba(18,165,148,.22);
+  background:linear-gradient(120deg,#2d6a4f,#40916c);color:#fff;box-shadow:0 6px 14px rgba(45,106,79,.22);
 }
-.sync .dot{width:7px;height:7px;border-radius:50%;background:#d9fff5;box-shadow:0 0 0 3px rgba(255,255,255,.25)}
+.sync .dot{width:7px;height:7px;border-radius:50%;background:#d7efe1;box-shadow:0 0 0 3px rgba(255,255,255,.25)}
 .sync.err{background:linear-gradient(120deg,#e2726f,#ef8f7c);box-shadow:0 6px 14px rgba(226,114,111,.22)}
 
-.side-tabs{display:grid;grid-template-columns:repeat(4,1fr);gap:4px;background:#f2f8f7;border-radius:12px;padding:4px;margin:12px 0 14px}
+.side-tabs{display:grid;grid-template-columns:repeat(4,1fr);gap:4px;background:#edeae2;border-radius:12px;padding:4px;margin:12px 0 14px}
 .side-tabs button{padding:9px 0;border-radius:9px;font-size:15.5px;font-weight:700;color:var(--ink2);white-space:nowrap}
-.side-tabs button.on{background:#fff;color:var(--teal-d);box-shadow:0 2px 6px rgba(16,72,66,.10)}
+.side-tabs button.on{background:#fff;color:var(--teal-d);box-shadow:0 2px 6px rgba(31,40,30,.10)}
 
 .section-label{font-size:13.5px;font-weight:800;color:var(--ink3);letter-spacing:.6px;margin:12px 2px 8px}
 .profiles{display:flex;flex-direction:column;gap:9px}
 .profile{border:1.5px solid var(--line);border-radius:16px;padding:12px 12px 10px;cursor:pointer;transition:.16s;background:#fff}
 .profile:hover{border-color:var(--teal-soft2)}
-.profile.on{border-color:var(--teal);box-shadow:0 0 0 3px rgba(18,165,148,.10);background:linear-gradient(180deg,#f6fdfb,#fff)}
+.profile.on{border-color:var(--teal);box-shadow:0 0 0 3px rgba(45,106,79,.10);background:linear-gradient(180deg,#f4f7f2,#fff)}
 .p-head{display:flex;align-items:center;gap:6px;margin-bottom:8px}
 .p-name{font-weight:800;font-size:17px;flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .p-name .num{color:var(--teal);font-weight:900;margin-right:2px}
@@ -77,10 +77,10 @@ h1,h2,h3,h4,p{margin:0}
 .p-stats{display:flex;flex-direction:column;gap:4px}
 .p-row{display:flex;align-items:center;gap:6px;font-size:14px;color:var(--ink2);font-weight:600}
 .kind-tag{font-size:12.5px;font-weight:800;border-radius:5px;padding:2px 0;text-align:center;width:42px;color:#fff}
-.k-han{background:#3fb6a5}.k-eng{background:#5b9bd5}.k-lis{background:#e0a24a}
+.k-han{background:#40916c}.k-eng{background:#5b9bd5}.k-lis{background:#e0a24a}
 .p-row b{color:var(--ink);font-weight:800}
 .profile-add{
-  width:100%;margin-top:9px;border:1.5px dashed var(--line2);border-radius:12px;padding:9px;font-size:15.5px;font-weight:800;color:var(--teal-d);background:#fbfefd
+  width:100%;margin-top:9px;border:1.5px dashed var(--line2);border-radius:12px;padding:9px;font-size:15.5px;font-weight:800;color:var(--teal-d);background:#faf9f4
 }
 .profile-actions{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:9px}
 .profile-actions.single{grid-template-columns:1fr}
@@ -92,7 +92,7 @@ h1,h2,h3,h4,p{margin:0}
 .settings-sheet .side-note{margin-top:14px}
 .settings-sheet .guide{margin-top:12px}
 .my{margin-top:6px;display:flex;flex-direction:column;gap:5px}
-.my-btn{display:flex;align-items:center;gap:8px;padding:10px 11px;border-radius:11px;font-size:15.5px;font-weight:700;color:var(--ink);background:#f7fbfa;border:1px solid #eef5f3}
+.my-btn{display:flex;align-items:center;gap:8px;padding:10px 11px;border-radius:11px;font-size:15.5px;font-weight:700;color:var(--ink);background:#f8f6f0;border:1px solid #f0ede5}
 .my-btn span{font-size:17px}
 .my-btn em{margin-left:auto;font-style:normal;font-size:13.5px;color:var(--ink3);font-weight:700}
 .my-btn.danger{color:#c25a57;background:#fdf6f6;border-color:#f7e7e7}
@@ -105,8 +105,8 @@ h1,h2,h3,h4,p{margin:0}
 .main-head h2{font-size:24px;font-weight:900;letter-spacing:-.4px}
 .main-head .sub{font-size:15px;color:var(--ink3);font-weight:700;margin-top:3px}
 .primary{
-  background:linear-gradient(120deg,#12a594,#2bbf9c);color:#fff;font-weight:800;border-radius:12px;padding:11px 16px;font-size:16px;
-  box-shadow:0 8px 18px rgba(18,165,148,.24);white-space:nowrap
+  background:linear-gradient(120deg,#2d6a4f,#40916c);color:#fff;font-weight:800;border-radius:12px;padding:11px 16px;font-size:16px;
+  box-shadow:0 8px 18px rgba(45,106,79,.24);white-space:nowrap
 }
 .primary:active{transform:translateY(1px)}
 .tabs{display:flex;gap:6px;flex-wrap:wrap;margin:14px 0 10px}
@@ -115,14 +115,14 @@ h1,h2,h3,h4,p{margin:0}
 }
 .tabs button.on{border-color:var(--teal);color:var(--teal-d);background:var(--teal-soft)}
 .tabs button i{font-style:normal;color:var(--ink3);font-weight:700;margin-left:3px}
-.hint{font-size:14px;color:var(--ink3);line-height:1.6;background:#f8fcfb;border:1px dashed #e0eee9;border-radius:12px;padding:9px 11px;margin-bottom:12px}
+.hint{font-size:14px;color:var(--ink3);line-height:1.6;background:#f8f6f0;border:1px dashed #e2ddd0;border-radius:12px;padding:9px 11px;margin-bottom:12px}
 
 .toolbar{display:flex;flex-direction:column;gap:8px;margin-bottom:10px}
 .sorts{display:flex;gap:5px;flex-wrap:wrap}
 .sorts .s{
   border:1.5px solid var(--line);background:#fff;border-radius:9px;padding:7px 11px;font-size:14px;font-weight:800;color:var(--ink2)
 }
-.sorts .s.on{border-color:var(--teal);color:#fff;background:linear-gradient(120deg,#12a594,#25b49f)}
+.sorts .s.on{border-color:var(--teal);color:#fff;background:linear-gradient(120deg,#2d6a4f,#40916c)}
 .sorts .s .arrow{font-size:11px;margin-left:3px;opacity:.95}
 .dir{border:1.5px solid var(--line2);border-radius:9px;padding:7px 10px;font-size:14px;font-weight:800;color:var(--ink2);background:#fff}
 .tools{display:flex;gap:6px;align-items:center;flex-wrap:wrap}
@@ -142,34 +142,34 @@ h1,h2,h3,h4,p{margin:0}
 .table-wrap{border:1px solid var(--line);border-radius:14px;overflow:hidden}
 table{width:100%;border-collapse:collapse;table-layout:fixed}
 thead th{
-  background:linear-gradient(180deg,#12a594,#0f9a8b);color:#fff;font-size:14px;font-weight:800;
+  background:linear-gradient(180deg,#2d6a4f,#2d6a4f);color:#fff;font-size:14px;font-weight:800;
   padding:10px 6px;text-align:left;white-space:nowrap;letter-spacing:-.2px
 }
 thead th:first-child{border-radius:14px 0 0 0}
 thead th:last-child{border-radius:0 14px 0 0}
 tbody td{padding:9px 6px;border-bottom:1px solid #f0f6f4;font-size:15px;vertical-align:middle;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-tbody tr:hover{background:#f8fcfb}
+tbody tr:hover{background:#f8f6f0}
 tbody tr.sel{background:var(--teal-soft)}
 td.c{text-align:center}
 .t-title{display:flex;align-items:center;gap:7px;min-width:0}
 .cover-thumb{
-  width:34px;height:46px;border-radius:6px;object-fit:cover;background:#eef5f3;flex:0 0 34px;
-  box-shadow:0 1px 3px rgba(16,72,66,.18);cursor:zoom-in
+  width:34px;height:46px;border-radius:6px;object-fit:cover;background:#f0ede5;flex:0 0 34px;
+  box-shadow:0 1px 3px rgba(31,40,30,.18);cursor:zoom-in
 }
 .cover-ph{
   width:34px;height:46px;border-radius:6px;flex:0 0 34px;display:flex;align-items:center;justify-content:center;
-  font-size:17px;background:linear-gradient(160deg,#e7f6f2,#dcecf7);color:#7fae9f
+  font-size:17px;background:linear-gradient(160deg,#edeae1,#e3e7dc);color:#8c9a8a
 }
 .t-title .txt{min-width:0}
 .t-title .txt b{display:block;font-weight:800;font-size:15px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .t-title .txt small{display:block;color:var(--ink3);font-size:13px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .badge{font-size:12.5px;font-weight:800;border-radius:6px;padding:3px 7px;color:#fff;white-space:nowrap}
-.badge.k-한글책{background:#3fb6a5}.badge.k-영어책{background:#5b9bd5}.badge.k-집듣{background:#e0a24a}
+.badge.k-한글책{background:#40916c}.badge.k-영어책{background:#5b9bd5}.badge.k-집듣{background:#e0a24a}
 .chip-count{
   border:1px solid var(--line2);border-radius:8px;padding:4px 9px;font-size:14px;font-weight:800;color:var(--ink2);background:#fff
 }
 .chip-count:hover{border-color:var(--teal);color:var(--teal-d)}
-.stars{color:#e8ebea;font-size:15px;letter-spacing:-1px;cursor:pointer;background:none;padding:4px 2px;line-height:1}
+.stars{color:#e3dfd3;font-size:15px;letter-spacing:-1px;cursor:pointer;background:none;padding:4px 2px;line-height:1}
 .stars b{color:#f3b23f;font-weight:400}
 .row-actions{display:flex;gap:4px;justify-content:flex-end}
 .icon-btn{flex:0 0 auto;border:1px solid var(--line2);border-radius:8px;width:30px;height:30px;display:inline-flex;align-items:center;justify-content:center;font-size:13.5px;background:#fff;color:var(--ink2)}
@@ -187,18 +187,18 @@ td.c{text-align:center}
 .card .cover-thumb,.card .cover-ph{width:48px;height:66px;flex:0 0 48px;border-radius:8px}
 .card-title{font-weight:800;font-size:16.5px;line-height:1.35;margin-bottom:3px}
 .card-meta{font-size:13.5px;color:var(--ink2);line-height:1.5}
-.card-foot{display:flex;align-items:center;gap:6px;margin-top:9px;flex-wrap:wrap;padding-top:8px;border-top:1px dashed #edf4f2}
+.card-foot{display:flex;align-items:center;gap:6px;margin-top:9px;flex-wrap:wrap;padding-top:8px;border-top:1px dashed #eae6dc}
 .card-foot .sp{flex:1}
-.card-foot .pill{font-size:13px;color:var(--ink2);background:#f5faf9;border:1px solid #ebf4f1;border-radius:7px;padding:2.5px 6px;font-weight:700}
+.card-foot .pill{font-size:13px;color:var(--ink2);background:#f5f3ec;border:1px solid #ebe7dd;border-radius:7px;padding:2.5px 6px;font-weight:700}
 .card .cb{flex:0 0 auto;margin-left:2px}
 .pager{display:flex;align-items:center;justify-content:center;gap:6px;margin-top:14px;flex-wrap:wrap}
 .pager button{border:1px solid var(--line2);background:#fff;border-radius:9px;min-width:38px;padding:7px 10px;font-size:15px;font-weight:800;color:var(--ink2)}
-.pager button.on{background:linear-gradient(120deg,#12a594,#25b49f);color:#fff;border-color:transparent}
+.pager button.on{background:linear-gradient(120deg,#2d6a4f,#40916c);color:#fff;border-color:transparent}
 .pager button:disabled{opacity:.42}
 .pager select{border:1px solid var(--line2);border-radius:9px;padding:7px 9px;font-size:16px;font-weight:700;background:#fff}
 
 /* ---------------- modal ---------------- */
-.overlay{position:fixed;inset:0;background:rgba(9,45,40,.44);display:none;align-items:flex-end;justify-content:center;z-index:60;backdrop-filter:blur(2px)}
+.overlay{position:fixed;inset:0;background:rgba(22,28,20,.44);display:none;align-items:flex-end;justify-content:center;z-index:60;backdrop-filter:blur(2px)}
 .overlay.open{display:flex}
 .sheet{
   background:#fff;width:100%;max-width:720px;border-radius:24px 24px 0 0;max-height:92dvh;overflow:auto;
@@ -214,16 +214,16 @@ td.c{text-align:center}
 .field input,.field select,.field textarea{
   border:1.5px solid var(--line);border-radius:10px;padding:10px 11px;font-size:16px;background:#fff;width:100%
 }
-.field input:focus,.field select:focus{outline:none;border-color:var(--teal);box-shadow:0 0 0 3px rgba(18,165,148,.12)}
+.field input:focus,.field select:focus{outline:none;border-color:var(--teal);box-shadow:0 0 0 3px rgba(45,106,79,.12)}
 .seg{display:flex;gap:6px}
 .seg button{flex:1;border:1.5px solid var(--line);border-radius:10px;padding:9px 0;font-size:15.5px;font-weight:800;color:var(--ink2);background:#fff}
 .seg button.on{border-color:var(--teal);color:var(--teal-d);background:var(--teal-soft)}
 .rating-pick{display:flex;gap:3px;align-items:center}
-.rating-pick button{font-size:26px;line-height:1;color:#e8ebea;padding:0}
+.rating-pick button{font-size:26px;line-height:1;color:#e3dfd3;padding:0}
 .rating-pick button.on{color:#f3b23f}
 .btn-row{display:flex;gap:8px;margin-top:16px}
 .btn-row button{flex:1;border-radius:12px;padding:13px;font-size:16.5px;font-weight:800}
-.btn-main{background:linear-gradient(120deg,#12a594,#25b49f);color:#fff;box-shadow:0 8px 18px rgba(18,165,148,.22)}
+.btn-main{background:linear-gradient(120deg,#2d6a4f,#40916c);color:#fff;box-shadow:0 8px 18px rgba(45,106,79,.22)}
 .btn-sub{background:#f4f8f7;color:var(--ink2);border:1px solid var(--line2)}
 .btn-danger{background:#fdf2f2;color:#c25a57;border:1px solid #f5dede}
 .hr{height:1px;background:var(--line);margin:14px 0}
@@ -233,10 +233,10 @@ td.c{text-align:center}
 .search-box input{flex:1;border:1.5px solid var(--line);border-radius:10px;padding:10px 11px;font-size:16px}
 .search-box button{border-radius:10px;padding:0 12px;font-size:15.5px;font-weight:800;background:var(--teal-soft);color:var(--teal-d);border:1px solid var(--teal-soft2);white-space:nowrap}
 .results{margin-top:9px;border:1px solid var(--line);border-radius:12px;overflow:hidden;max-height:290px;overflow-y:auto}
-.result{display:flex;gap:9px;padding:8px 9px;border-bottom:1px solid #f2f7f5;cursor:pointer;align-items:center}
+.result{display:flex;gap:9px;padding:8px 9px;border-bottom:1px solid #f3f0e9;cursor:pointer;align-items:center}
 .result:last-child{border-bottom:0}
 .result:hover{background:#f6fbfa}
-.result img,.result .cover-ph{width:34px;height:46px;flex:0 0 34px;border-radius:5px;object-fit:cover;background:#eef5f3}
+.result img,.result .cover-ph{width:34px;height:46px;flex:0 0 34px;border-radius:5px;object-fit:cover;background:#f0ede5}
 .result .cover-ph{display:flex;align-items:center;justify-content:center;font-size:17px}
 .result .r-t{font-weight:800;font-size:15.5px;line-height:1.3}
 .result .r-s{font-size:13.5px;color:var(--ink3);margin-top:2px;line-height:1.35}
@@ -245,7 +245,7 @@ td.c{text-align:center}
 .barcode-row{display:flex;gap:6px;align-items:center;margin-top:8px;flex-wrap:wrap}
 .barcode-row label{
   display:inline-flex;align-items:center;gap:6px;border:1.5px dashed var(--teal-soft2);border-radius:10px;padding:8px 11px;
-  font-size:15px;font-weight:800;color:var(--teal-d);background:#f6fdfb;cursor:pointer
+  font-size:15px;font-weight:800;color:var(--teal-d);background:#f4f7f2;cursor:pointer
 }
 .barcode-row .isbn-in{flex:1;min-width:110px;border:1.5px solid var(--line);border-radius:10px;padding:9px 11px;font-size:16px}
 .status{font-size:14px;font-weight:700;color:var(--teal-d);margin-top:6px;min-height:16px}
@@ -261,11 +261,11 @@ td.c{text-align:center}
 /* stats */
 .stat-top{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:14px}
 .stat-top select{border:1.5px solid var(--line);border-radius:10px;padding:9px 11px;font-size:16px;font-weight:800;background:#fff}
-.switch{display:flex;background:#f2f8f7;border-radius:10px;padding:3px;margin-left:auto}
+.switch{display:flex;background:#edeae2;border-radius:10px;padding:3px;margin-left:auto}
 .switch button{padding:7px 12px;border-radius:8px;font-size:14px;font-weight:800;color:var(--ink2)}
-.switch button.on{background:#fff;color:var(--teal-d);box-shadow:0 2px 5px rgba(16,72,66,.1)}
+.switch button.on{background:#fff;color:var(--teal-d);box-shadow:0 2px 5px rgba(31,40,30,.1)}
 .stat-cards{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:14px}
-.stat-card{border:1px solid var(--line);border-radius:14px;padding:10px;background:linear-gradient(180deg,#fbfefd,#fff)}
+.stat-card{border:1px solid var(--line);border-radius:14px;padding:10px;background:linear-gradient(180deg,#faf9f4,#fff)}
 .stat-card span{font-size:13px;font-weight:800;color:var(--ink3)}
 .stat-card b{display:block;font-size:23px;letter-spacing:-.8px;font-weight:900;color:var(--teal-d);letter-spacing:-.5px;margin-top:2px}
 .stat-card em{font-style:normal;font-size:13px;color:var(--ink3);font-weight:700}
@@ -273,7 +273,7 @@ td.c{text-align:center}
 .bar-row{display:grid;grid-template-columns:36px 1fr 78px;gap:7px;align-items:center;font-size:13.5px}
 .bar-row .m{font-weight:800;color:var(--ink2)}
 .bar-track{height:17px;background:#f1f7f6;border-radius:6px;overflow:hidden;display:flex;gap:2px}
-.bar-fill{height:100%;border-radius:5px;background:linear-gradient(90deg,#2bbf9c,#12a594);min-width:2px}
+.bar-fill{height:100%;border-radius:5px;background:linear-gradient(90deg,#40916c,#2d6a4f);min-width:2px}
 .bar-fill.eng{background:linear-gradient(90deg,#7db3e6,#5b9bd5)}
 .bar-fill.lis{background:linear-gradient(90deg,#f0c07a,#e0a24a)}
 .bar-row .v{text-align:right;font-weight:800;color:var(--ink2);white-space:nowrap}
@@ -285,15 +285,15 @@ td.c{text-align:center}
 
 .pick-list{display:flex;flex-direction:column;gap:6px;max-height:60dvh;overflow:auto}
 .pick-item{display:flex;align-items:center;gap:9px;border:1px solid var(--line);border-radius:11px;padding:8px 10px;cursor:pointer}
-.pick-item:hover{background:#f7fbfa;border-color:var(--teal-soft2)}
+.pick-item:hover{background:#f8f6f0;border-color:var(--teal-soft2)}
 .pick-item img,.pick-item .cover-ph{width:28px;height:38px;flex:0 0 28px;border-radius:4px;object-fit:cover}
-.pick-item .cover-ph{display:flex;align-items:center;justify-content:center;font-size:15px;background:#eef5f3}
+.pick-item .cover-ph{display:flex;align-items:center;justify-content:center;font-size:15px;background:#f0ede5}
 .pick-item b{font-size:15.5px;font-weight:800}
 .pick-item small{display:block;color:var(--ink3);font-size:13.5px}
 
 .cover-view{display:flex;flex-direction:column;align-items:center;gap:12px}
-.cover-view img{max-width:78%;max-height:64dvh;border-radius:10px;box-shadow:0 12px 30px rgba(16,72,66,.22)}
-.cover-view .ph{width:200px;height:270px;border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:48px;background:linear-gradient(160deg,#e7f6f2,#dcecf7)}
+.cover-view img{max-width:78%;max-height:64dvh;border-radius:10px;box-shadow:0 12px 30px rgba(31,40,30,.22)}
+.cover-view .ph{width:200px;height:270px;border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:48px;background:linear-gradient(160deg,#edeae1,#e3e7dc)}
 .cover-view h4{font-size:17px;font-weight:800;text-align:center}
 .cover-view p{font-size:15px;color:var(--ink3)}
 .note{font-size:15px;color:var(--ink2);line-height:1.65}
@@ -364,23 +364,23 @@ td.c{text-align:center}
 .guide{gap:5px;margin-top:10px;padding-top:10px}
 .brand{margin-bottom:10px}
 .side-tabs{margin:10px 0 10px}
-.side-note{font-size:13.5px;color:var(--ink3);line-height:1.55;margin-top:10px;background:#f7fbfa;border:1px dashed #e0eee9;border-radius:10px;padding:8px 10px}
+.side-note{font-size:13.5px;color:var(--ink3);line-height:1.55;margin-top:10px;background:#f8f6f0;border:1px dashed #e2ddd0;border-radius:10px;padding:8px 10px}
 .side-note b{color:var(--teal-d)}
 .my-btn.on-cloud{background:var(--teal-soft);border-color:var(--teal-soft2);color:var(--teal-d)}
 .my-btn.on-cloud em{color:var(--teal-d)}
 
-.cloud-status{border:1.5px solid var(--line);border-radius:12px;padding:10px 12px;font-size:15px;font-weight:700;color:var(--ink2);background:#f9fcfb;line-height:1.5;margin-bottom:12px}
+.cloud-status{border:1.5px solid var(--line);border-radius:12px;padding:10px 12px;font-size:15px;font-weight:700;color:var(--ink2);background:#faf9f4;line-height:1.5;margin-bottom:12px}
 .cloud-status b{color:var(--ink)}
-.cloud-status.ok{border-color:#bfe9df;background:#f2fdf9;color:#0c8478}
+.cloud-status.ok{border-color:#cfe0d5;background:#f1f7f3;color:#235c44}
 .cloud-status.err{border-color:#f2dede;background:#fdf7f7;color:#bf5b58}
 .cloud-status small{display:block;font-weight:600;color:var(--ink3);font-size:13.5px;margin-top:3px}
 .cloud-grid{display:grid;grid-template-columns:1fr;gap:10px}
 @media(min-width:620px){.cloud-grid{grid-template-columns:1fr 1fr}}
 .cloud-actions{display:flex;gap:7px;flex-wrap:wrap;margin-top:6px}
 .cloud-actions button{border-radius:10px;padding:9px 12px;font-size:15px;font-weight:800;border:1px solid var(--line2);background:#fff;color:var(--ink2)}
-.cloud-actions .go{background:linear-gradient(120deg,#12a594,#25b49f);color:#fff;border:0;box-shadow:0 6px 14px rgba(18,165,148,.22)}
+.cloud-actions .go{background:linear-gradient(120deg,#2d6a4f,#40916c);color:#fff;border:0;box-shadow:0 6px 14px rgba(45,106,79,.22)}
 .cloud-actions .off{color:#c25a57;background:#fdf7f7;border-color:#f5dede}
-.guide-box{margin-top:14px;border:1px solid var(--line);border-radius:12px;background:#fbfefd;overflow:hidden}
+.guide-box{margin-top:14px;border:1px solid var(--line);border-radius:12px;background:#faf9f4;overflow:hidden}
 .guide-box>summary{cursor:pointer;padding:11px 12px;font-size:15.5px;font-weight:800;color:var(--teal-d);list-style:none;display:flex;align-items:center;gap:6px}
 .guide-box>summary::-webkit-details-marker{display:none}
 .guide-box>summary::marker{content:''}
@@ -397,17 +397,17 @@ body{min-height:100vh;min-height:100dvh}
 .guide-in ol.steps li::before{content:counter(gs);position:absolute;left:0;top:1px;width:17px;height:17px;border-radius:50%;background:var(--teal);color:#fff;font-size:13px;font-weight:900;display:flex;align-items:center;justify-content:center}
 .guide-in a{color:var(--teal-d);font-weight:800;text-decoration:none;border-bottom:1px solid #bfe7de}
 .code-box{position:relative;background:#0f2b27;color:#d8f5ee;border-radius:10px;padding:10px 12px;font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:12.5px;line-height:1.55;white-space:pre;overflow:auto;margin-top:6px}
-.code-box .copy{position:absolute;right:6px;top:6px;background:rgba(255,255,255,.14);color:#eafff9;border:0;border-radius:7px;padding:4px 8px;font-size:11.5px;font-weight:800;font-family:inherit}
+.code-box .copy{position:absolute;right:6px;top:6px;background:rgba(255,255,255,.14);color:#e8f1ec;border:0;border-radius:7px;padding:4px 8px;font-size:11.5px;font-weight:800;font-family:inherit}
 .guide-in .warn-note{font-size:13.5px;color:#a2622c;background:#fff9ef;border:1px solid #f6e6c8;border-radius:9px;padding:8px 10px;margin-top:8px;line-height:1.55}
 
 /* ---- scanner ---- */
 .overlay.scan{z-index:80;align-items:center;padding:16px}
 .scan-sheet{max-width:460px;border-radius:22px;padding:16px 14px calc(16px + env(safe-area-inset-bottom))}
-#scanVideoWrap{position:relative;background:#08211d;border-radius:14px;overflow:hidden;aspect-ratio:4/3;display:none}
+#scanVideoWrap{position:relative;background:#0d1a15;border-radius:14px;overflow:hidden;aspect-ratio:4/3;display:none}
 #scanVideoWrap.on{display:block}
 #scanVideo{width:100%;height:100%;object-fit:cover;display:block}
 .scan-frame{position:absolute;left:8%;right:8%;top:36%;height:26%;border:3px solid rgba(255,255,255,.92);border-radius:10px;box-shadow:0 0 0 999px rgba(0,0,0,.32);pointer-events:none}
-#scanH5{position:relative;width:100%;border-radius:14px;overflow:hidden;line-height:0;background:#08211d}
+#scanH5{position:relative;width:100%;border-radius:14px;overflow:hidden;line-height:0;background:#0d1a15}
 #scanH5:empty{display:none}
 #scanH5 video,#scanH5 canvas{width:100%;max-width:100%;height:auto;display:block;border-radius:14px}
 #scanH5 video.drawingBuffer,#scanH5 canvas.drawingBuffer{position:absolute;left:0;top:0;width:100%;height:100%}
@@ -416,7 +416,7 @@ body{min-height:100vh;min-height:100dvh}
 
 /* ---- misc ---- */
 .toast-wrap{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:120;display:flex;flex-direction:column;gap:6px;align-items:center;pointer-events:none;width:max-content;max-width:92vw}
-.toast{background:rgba(15,43,39,.94);color:#eafff9;font-size:15.5px;font-weight:700;padding:9px 14px;border-radius:11px;box-shadow:0 10px 24px rgba(0,0,0,.24);opacity:0;transform:translateY(8px);transition:.22s;max-width:92vw;text-align:center;line-height:1.45}
+.toast{background:rgba(26,34,26,.94);color:#e8f1ec;font-size:15.5px;font-weight:700;padding:9px 14px;border-radius:11px;box-shadow:0 10px 24px rgba(0,0,0,.24);opacity:0;transform:translateY(8px);transition:.22s;max-width:92vw;text-align:center;line-height:1.45}
 .toast.on{opacity:1;transform:none}
 .warn-strip{display:none;background:#fff9ef;border:1px solid #f6e6c8;color:#a2622c;border-radius:11px;padding:8px 11px;font-size:14px;font-weight:700;line-height:1.55;margin-bottom:10px}
 .warn-strip.on{display:block}
@@ -433,12 +433,12 @@ body{min-height:100vh;min-height:100dvh}
   html,body{background:#fff !important;padding:0 !important}
   .app,.overlay,.toast-wrap,#printArea{display:none !important}
   #printArea{display:block !important}
-  #printArea *{color:#102e2a}
+  #printArea *{color:#1f1c17}
   #printArea h1{font-size:19px;margin:0 0 2px;font-weight:800}
-  #printArea .p-sub{font-size:11px;color:#5b7a75;margin-bottom:10px}
+  #printArea .p-sub{font-size:11px;color:#5f5a50;margin-bottom:10px}
   #printArea .p-sum{display:flex;gap:8px;margin:0 0 12px;flex-wrap:wrap}
-  #printArea .p-sum div{border:1px solid #cfe3df;border-radius:7px;padding:5px 9px;font-size:10.5px}
-  #printArea .p-sum b{color:#0c8478;font-size:13px}
+  #printArea .p-sum div{border:1px solid #d6d1c3;border-radius:7px;padding:5px 9px;font-size:10.5px}
+  #printArea .p-sum b{color:#235c44;font-size:13px}
   #printArea table{width:100%;border-collapse:collapse;font-size:9.5px;table-layout:auto}
   #printArea thead{display:table-header-group}
   #printArea th:nth-child(1){width:4%}
@@ -451,12 +451,12 @@ body{min-height:100vh;min-height:100dvh}
   #printArea th:nth-child(8){width:9%}
   #printArea th:nth-child(9){width:5%}
   #printArea th:nth-child(10){width:5%}
-  #printArea th{background:#0f9a8b;color:#fff !important;padding:5px 4px;text-align:left;font-weight:700;-webkit-print-color-adjust:exact;print-color-adjust:exact}
-  #printArea td{border-bottom:1px solid #e2efec;padding:4px;vertical-align:top}
+  #printArea th{background:#2d6a4f;color:#fff !important;padding:5px 4px;text-align:left;font-weight:700;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  #printArea td{border-bottom:1px solid #eae6dc;padding:4px;vertical-align:top}
   #printArea td.r{text-align:right}
   #printArea td.t{font-weight:700}
   #printArea tr,#printArea td,#printArea th{page-break-inside:avoid}
-  #printArea .p-foot{margin-top:12px;font-size:9px;color:#8aa5a0}
+  #printArea .p-foot{margin-top:12px;font-size:9px;color:#8d877a}
 }
 
 /* ---- 읽고 있는 중 (쪽수 기록) ---- */
@@ -468,7 +468,7 @@ body{min-height:100vh;min-height:100dvh}
 .rd-now{font-size:13.5px;font-weight:800;color:var(--teal-d);white-space:nowrap}
 .prog-line{margin:7px 0 0}
 .prog-bar{height:7px;border-radius:999px;background:#e8f2ef;overflow:hidden}
-.prog-bar i{display:block;height:100%;border-radius:999px;background:linear-gradient(90deg,#3fc1b0,#12a594);transition:width .3s}
+.prog-bar i{display:block;height:100%;border-radius:999px;background:linear-gradient(90deg,#3fc1b0,#2d6a4f);transition:width .3s}
 .prog-bar.big{height:12px}
 .prog-cap{font-size:14px;color:var(--ink2);font-weight:700;margin-top:5px}
 .prog-cap b{color:var(--teal-d);font-weight:900}
@@ -476,7 +476,42 @@ body{min-height:100vh;min-height:100dvh}
 .prog-btn{color:var(--teal-d);border-color:var(--teal-soft2);background:var(--teal-soft)}
 .done-btn{color:#8a6420;border-color:#f1e3c8;background:#fdf7ea}
 .quick-add{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
-.quick-add button{border:1.5px dashed var(--line2);background:#fbfefd;color:var(--teal-d);border-radius:10px;padding:8px 11px;font-size:15px;font-weight:800}
+.quick-add button{border:1.5px dashed var(--line2);background:#faf9f4;color:var(--teal-d);border-radius:10px;padding:8px 11px;font-size:15px;font-weight:800}
+
+/* ---- 읽고 있는 중: 카드 클릭 → 바로 진행 기록 · 큰 글씨/큰 버튼 ---- */
+.card.reading{cursor:pointer;border-color:var(--teal-soft2);transition:transform .08s, box-shadow .12s}
+.card.reading:active{transform:scale(.995)}
+.card.reading .rd-hint{display:inline-flex;align-items:center;gap:5px;margin-top:7px;font-size:15px;font-weight:800;color:var(--teal-d);background:var(--teal-soft);border:1px solid var(--teal-soft2);border-radius:10px;padding:8px 10px;line-height:1.3}
+.card.reading .card-foot .mini{min-height:44px;padding:0 13px;font-size:15px;font-weight:800;border-radius:10px;display:inline-flex;align-items:center;gap:4px}
+.rd-quick{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:12px 0 2px}
+.rd-quick button{min-height:52px;border:1.5px solid var(--teal-soft2);background:var(--teal-soft);color:var(--teal-d);border-radius:12px;font-size:18px;font-weight:900;transition:transform .08s}
+.rd-quick button:active{transform:scale(.97);background:var(--teal-soft2)}
+.rd-quick button.rd-all{grid-column:1/-1;min-height:46px;background:#faf9f4;border-style:dashed;border-color:var(--line2);font-size:16px}
+.rd-quick-note{font-size:14px;font-weight:700;color:var(--ink3);margin:7px 2px 0}
+.rd-save-btn{min-height:48px}
+.rd-done-btn{min-height:48px;font-size:16.5px;border-radius:12px;padding:12px;font-weight:800;width:100%}
+.rd-done-box{background:var(--teal-soft);border:1.5px solid var(--teal-soft2);border-radius:14px;padding:14px 10px;margin:4px 0 2px;text-align:center}
+.rd-done-box h4{font-size:18px;font-weight:900;color:var(--teal-d);margin-bottom:4px}
+.rd-done-box p{font-size:14.5px;font-weight:700;color:var(--ink2);line-height:1.5}
+.rd-stars{display:flex;justify-content:center;gap:4px;margin-top:10px}
+.rd-stars button{font-size:40px;line-height:1;min-width:48px;min-height:48px;color:#e3dfd3;padding:0 2px;border-radius:10px}
+.rd-stars button.on{color:#f3b23f}
+.rd-stars-txt{font-size:14.5px;font-weight:800;color:var(--ink2);margin-top:4px;min-height:20px}
+.rd-pick-box{background:var(--teal-soft);border:1.5px solid var(--teal-soft2);border-radius:14px;padding:10px;margin-bottom:12px}
+.rd-pick-head{font-size:16px;font-weight:900;color:var(--teal-d);line-height:1.35}
+.rd-pick-sub{font-size:14px;font-weight:700;color:var(--ink2);line-height:1.45;margin-top:2px}
+.rd-pick-item{display:flex;align-items:center;gap:9px;width:100%;text-align:left;background:#fff;border:1.5px solid var(--teal-soft2);border-radius:12px;padding:9px;margin-top:7px;min-height:64px}
+.rd-pick-item:active{background:#f4f7f2}
+.rd-pick-cover{width:38px;height:52px;flex:0 0 38px;border-radius:6px;object-fit:cover}
+.rd-pick-item .cover-ph{width:38px;height:52px;flex:0 0 38px;border-radius:6px;display:flex;align-items:center;justify-content:center;font-size:18px}
+.rd-pick-txt{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
+.rd-pick-txt b{font-size:15.5px;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rd-pick-txt small{font-size:13.5px;color:var(--ink2);font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rd-pick-bar{display:block;height:5px;border-radius:999px;background:#ebe8de;overflow:hidden;margin-top:3px}
+.rd-pick-bar i{display:block;height:100%;border-radius:999px;background:linear-gradient(90deg,#40916c,#2d6a4f)}
+.rd-pick-go{flex:0 0 auto;font-size:14.5px;font-weight:900;color:#fff;background:linear-gradient(120deg,#2d6a4f,#40916c);border-radius:10px;padding:0 11px;min-height:44px;display:inline-flex;align-items:center;white-space:nowrap}
+.rd-pick-or{display:flex;align-items:center;gap:8px;margin-top:11px;font-size:13px;font-weight:800;color:var(--ink3)}
+.rd-pick-or::before,.rd-pick-or::after{content:"";flex:1;height:1px;background:var(--teal-soft2)}
 
 
 /* ===== 글씨 확대에 따른 배치 보정 ===== */
@@ -487,11 +522,11 @@ body{min-height:100vh;min-height:100dvh}
   .cards{display:grid;grid-template-columns:1fr 1fr;align-items:start;gap:10px}
 }
 /* ===== 분류별 섹션 (한글책·영어책·집듣 / 읽는 중·완독) ===== */
-.kind-head{display:flex;align-items:center;gap:7px;padding:8px 12px;margin:0 0 8px;border-radius:12px;font-size:15.5px;font-weight:900;color:var(--ink);background:#f2faf8;border:1px solid #d9f0ea}
+.kind-head{display:flex;align-items:center;gap:7px;padding:8px 12px;margin:0 0 8px;border-radius:12px;font-size:15.5px;font-weight:900;color:var(--ink);background:#f1f4ef;border:1px solid #cfe0d5}
 .kind-head .kh-emoji{font-size:17px;line-height:1}
-.kind-head .kh-count{margin-left:auto;font-size:13.5px;font-weight:800;background:#fff;border:1px solid #d9ebe6;border-radius:999px;padding:2px 9px;color:var(--ink2);white-space:nowrap}
+.kind-head .kh-count{margin-left:auto;font-size:13.5px;font-weight:800;background:#fff;border:1px solid #d9e2db;border-radius:999px;padding:2px 9px;color:var(--ink2);white-space:nowrap}
 .kind-head .kh-sub{font-style:normal;font-size:12.5px;font-weight:800;color:var(--ink3);margin-left:2px;white-space:nowrap}
-.kind-head.kh-han{background:#effaf8;border-color:#bfe9e1;color:#0d6f65}
+.kind-head.kh-han{background:#e8f1ec;border-color:#cfe0d5;color:#2d6a4f}
 .kind-head.kh-eng{background:#f1f7fd;border-color:#c6dff5;color:#2c5f96}
 .kind-head.kh-lis{background:#fdf7ec;border-color:#f1ddb9;color:#8a5a14}
 .kind-head.kh-reading{background:#fff7ea;border-color:#f2ddb5;color:#8a5a14}
@@ -508,7 +543,7 @@ body{min-height:100vh;min-height:100dvh}
 .kind-stat .ks-name{display:block;font-size:13px;font-weight:800;color:var(--ink2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .kind-stat b{display:block;font-size:19px;font-weight:900;letter-spacing:-.3px;color:var(--ink);margin-top:1px}
 .kind-stat em{font-style:normal;font-size:12.5px;font-weight:700;color:var(--ink3)}
-.kind-stat.kh-han{border-color:#bfe9e1;background:#f3fbfa}
+.kind-stat.kh-han{border-color:#cfe0d5;background:#f1f5f1}
 .kind-stat.kh-eng{border-color:#c6dff5;background:#f4f9fe}
 .kind-stat.kh-lis{border-color:#f1ddb9;background:#fdf9f0}
 @media (max-width:900px){
@@ -1260,10 +1295,10 @@ function renderProfiles(){
       var c = st.st[k];
       var tag = k === '한글책' ? 'han' : k === '영어책' ? 'eng' : 'lis';
       return '<div class="p-row"><span class="kind-tag k-' + tag + '">' + k.replace('책', '') + '</span>' +
-        '<span><b>' + c.n + '</b>권 <span class="p-pages" style="color:#9fb6b1">(' + NUM(c.p) + 'p)</span></span></div>';
+        '<span><b>' + c.n + '</b>권 <span class="p-pages" style="color:#8d877a">(' + NUM(c.p) + 'p)</span></span></div>';
     }).join('');
     if(st.rn) rows += '<div class="p-row"><span class="kind-tag" style="background:#b08d5f">읽는중</span>' +
-      '<span><b>' + st.rn + '</b>권 <span class="p-pages" style="color:#9fb6b1">(' + NUM(st.rp) + 'p)</span></span></div>';
+      '<span><b>' + st.rn + '</b>권 <span class="p-pages" style="color:#8d877a">(' + NUM(st.rp) + 'p)</span></span></div>';
     return '<div class="profile ' + (p.id === S.activeId ? 'on' : '') + '" data-pid="' + esc(p.id) + '">' +
       '<div class="p-head">' +
         '<span class="p-name" title="' + esc(stageTitle) + '"><span class="num">' + (i+1) + '/</span> ' +
@@ -1484,7 +1519,9 @@ function renderList(){
   };
   var cardHtml = function(it){
     var b = it.b;
-    return '<div class="card ' + (S.selected.has(b.id) ? 'sel' : '') + '" data-id="' + esc(b.id) + '">' +
+    var isReading = b.status === 'reading';
+    return '<div class="card ' + (isReading ? 'reading ' : '') + (S.selected.has(b.id) ? 'sel' : '') + '" data-id="' + esc(b.id) + '"' +
+      (isReading ? ' data-reading="1" role="button" tabindex="0" aria-label="' + esc(b.title) + ' 진행 기록하기"' : '') + '>' +
       '<div class="card-top">' + coverImg(b, 'cover-thumb') +
         '<div style="flex:1;min-width:0">' +
           '<div class="card-title">' + esc(b.title) + '</div>' +
@@ -1493,13 +1530,14 @@ function renderList(){
         '</div>' +
         '<span class="badge k-' + esc(b.kind) + '" style="align-self:flex-start">' + esc(b.kind) + '</span>' +
       '</div>' +
-      (b.status === 'reading'
+      (isReading
         ? '<div class="prog-line"><div class="prog-bar"><i style="width:' + pagePct(b) + '%"></i></div>' +
-          '<div class="prog-cap">📖 읽는 중 · <b>' + NUM(b.currentPage) + '</b> / ' + NUM(b.totalPages || b.pages) + '쪽 (' + pagePct(b) + '%)</div></div>'
+          '<div class="prog-cap">📖 읽는 중 · <b>' + NUM(b.currentPage) + '</b> / ' + (Number(b.totalPages || b.pages) ? NUM(b.totalPages || b.pages) : '?') + '쪽 (' + pagePct(b) + '%)</div>' +
+          '<div class="rd-hint">👆 누르면 진행 기록 · 오늘 읽은 쪽수 남기기</div></div>'
         : '') +
       '<div class="card-foot">' +
         (b.status === 'reading'
-          ? '<span class="pill" style="color:var(--teal-d);font-weight:800">📖 ' + NUM(b.currentPage) + ' / ' + NUM(b.totalPages || b.pages) + '쪽</span>' +
+          ? '<span class="pill" style="color:var(--teal-d);font-weight:800">📖 ' + NUM(b.currentPage) + ' / ' + (Number(b.totalPages || b.pages) ? NUM(b.totalPages || b.pages) : '?') + '쪽</span>' +
             '<span class="pill">시작 ' + esc(fmtDate(b.start_date || b.read_date)) + '</span>' +
             '<button class="mini prog-btn" data-prog="' + esc(b.id) + '">✏️ 쪽수 기록</button>' +
             '<button class="mini done-btn" data-finish="' + esc(b.id) + '">✅ 완독</button>'
@@ -1555,13 +1593,40 @@ function bindRowEvents(){
   $$('[data-rate]').forEach(function(b){ b.onclick = function(){ openRating(b.dataset.rate); }; });
   $$('[data-prog]').forEach(function(b){ b.onclick = function(ev){ ev.stopPropagation(); openReading(b.dataset.prog); }; });
   $$('[data-finish]').forEach(function(b){ b.onclick = function(ev){ ev.stopPropagation(); finishBook(b.dataset.finish); }; });
+  /* 📖 읽고 있는 중 카드/행은 어디를 눌러도 바로 진행 기록 창이 열린다 */
+  $$('#cardList .card.reading').forEach(function(card){
+    card.onclick = function(ev){
+      if(ev.target && ev.target.closest && ev.target.closest('button, input, a, label')) return;
+      openReading(card.dataset.id);
+    };
+    card.onkeydown = function(ev){
+      if(ev.target !== card) return;
+      if(ev.key === 'Enter' || ev.key === ' '){ ev.preventDefault(); openReading(card.dataset.id); }
+    };
+  });
+  $$('#tableWrap .kind-block[data-status="reading"] tr[data-id]').forEach(function(tr){
+    tr.style.cursor = 'pointer';
+    tr.onclick = function(ev){
+      if(ev.target && ev.target.closest && ev.target.closest('button, input, a, label')) return;
+      openReading(tr.dataset.id);
+    };
+  });
   $$('img[data-cover]').forEach(function(img){
-    img.onclick = function(){ openCover(img.dataset.cover); };
+    img.onclick = function(ev){
+      var rc = img.closest('.card.reading');
+      var rr = img.closest('.kind-block[data-status="reading"] tr[data-id]');
+      if(rc || rr){ ev.stopPropagation(); openReading((rc || rr).dataset.id); return; }
+      openCover(img.dataset.cover);
+    };
     img.onerror = function(){
       var d = document.createElement('div');
       d.className = img.className.replace('cover-thumb', 'cover-thumb') + ' cover-ph';
       d.textContent = '📕';
-      d.onclick = function(){ openCover(img.dataset.cover); };
+      d.onclick = function(ev){
+        var rc2 = d.closest('.card.reading');
+        if(rc2){ ev.stopPropagation(); openReading(rc2.dataset.id); return; }
+        openCover(img.dataset.cover);
+      };
       img.replaceWith(d);
     };
   });
@@ -1639,16 +1704,18 @@ function openBookForm(id){
   var p = S.profiles.filter(function(x){ return x.id === pid; })[0] || S.profiles[0];
   S.coverDraft = b ? (b.cover_url || '') : '';
   var status = b ? statusOf(b) : 'done';
+  var readingNow = !b ? S.books.filter(function(x){ return x.profile_id === pid && x.status === 'reading'; }) : [];
 
   openSheet(sheetHead(b ? '책정보 수정' : '새 책 등록') +
     '<div style="display:flex;gap:8px;align-items:center;margin-bottom:12px;font-size:15px;color:var(--ink2);font-weight:700">' +
       '<span class="badge k-한글책" style="background:var(--teal)">' + (p ? treeStageIcon(statsOf(p.id).tn) + ' ' + esc(p.name) : '') + '</span> 프로필에 기록합니다' +
     '</div>' +
+    readingPickerHtml(readingNow) +
     '<div class="field"><label>책 검색 (제목·키워드·작가·ISBN·바코드)</label>' +
       '<div class="search-box"><input id="bsQuery" placeholder="예: 마당을 나온 암탉 / 암탉 / 황선미 / 9788971968710">' +
         '<button id="bsSearch">검색</button></div>' +
       '<div class="barcode-row">' +
-        '<button type="button" class="mini" id="bsScan" style="padding:8px 11px;border-style:dashed;background:#f6fdfb;color:var(--teal-d);font-size:15px">📷 카메라로 스캔</button>' +
+        '<button type="button" class="mini" id="bsScan" style="padding:8px 11px;border-style:dashed;background:#f4f7f2;color:var(--teal-d);font-size:15px">📷 카메라로 스캔</button>' +
         '<label for="photoInput">📸 바코드 사진</label>' +
         '<label for="albumInput" style="border-style:solid">🖼 앨범에서</label>' +
         '<input class="isbn-in" id="bsIsbn" placeholder="ISBN 직접 입력" inputmode="numeric">' +
@@ -1687,11 +1754,14 @@ function openBookForm(id){
         '<button type="button" id="bsCoverApply">적용</button></div></div>' +
       '<div class="field full"><label>표지 미리보기</label>' +
         '<div id="bsCover" style="display:flex;gap:10px;align-items:center">' +
-          '<div class="cover-ph" style="width:46px;height:62px;border-radius:6px;display:flex;align-items:center;justify-content:center;background:#eef5f3">📕</div>' +
+          '<div class="cover-ph" style="width:46px;height:62px;border-radius:6px;display:flex;align-items:center;justify-content:center;background:#f0ede5">📕</div>' +
           '<div style="font-size:14px;color:var(--ink3);line-height:1.5">책을 검색해 고르면 표지가 함께 저장됩니다.<br>등록 후 목록에서 표지를 눌러 크게 볼 수 있어요.</div>' +
         '</div></div>' +
     '</div>' +
     '<div class="btn-row"><button class="btn-sub" id="bsCancel">취소</button><button class="btn-main" id="bsSave">' + (b ? '수정 저장' : '등록하기') + '</button></div>');
+  $$('#rdPickBox [data-rdpick]').forEach(function(btn){
+    btn.onclick = function(){ openReading(btn.dataset.rdpick); };
+  });
 
   var kind = b ? b.kind : '한글책';
   var rating = b ? (b.rating || 0) : 0;
@@ -1739,7 +1809,7 @@ function openBookForm(id){
         '<div style="font-size:14px;color:var(--teal-d);line-height:1.5;font-weight:700">표지를 함께 저장합니다.<br>' +
         '<span style="color:var(--ink3);font-weight:600">' + esc(note || '') + '</span></div>';
     }else{
-      box.innerHTML = '<div class="cover-ph" style="width:46px;height:62px;border-radius:6px;display:flex;align-items:center;justify-content:center;background:#eef5f3">📕</div>' +
+      box.innerHTML = '<div class="cover-ph" style="width:46px;height:62px;border-radius:6px;display:flex;align-items:center;justify-content:center;background:#f0ede5">📕</div>' +
         '<div style="font-size:14px;color:var(--ink3);line-height:1.5">표지 없이 저장됩니다.<br>나중에 책정보 수정에서 넣을 수 있어요.</div>';
     }
   }
@@ -2236,7 +2306,7 @@ async function runSearch(q, type){
         ? '<img src="' + esc(thumbUrl(it.cover_url)) + '" style="width:46px;height:62px;border-radius:6px;object-fit:cover">' +
           '<div style="font-size:14px;color:var(--teal-d);line-height:1.5;font-weight:700">표지를 함께 저장합니다.<br>' +
           '<span style="color:var(--ink3);font-weight:600">' + esc(bookSourceLabel(it)) + '에서 가져옴</span></div>'
-        : '<div class="cover-ph" style="width:46px;height:62px;border-radius:6px;display:flex;align-items:center;justify-content:center;background:#eef5f3">📕</div>' +
+        : '<div class="cover-ph" style="width:46px;height:62px;border-radius:6px;display:flex;align-items:center;justify-content:center;background:#f0ede5">📕</div>' +
           '<div style="font-size:14px;color:var(--ink3);line-height:1.5">표지 없이 저장됩니다.</div>';
     }
     setStatus(it.pages ? '책 정보를 채웠어요. 확인하고 저장해 주세요.'
@@ -2935,44 +3005,71 @@ async function finishBook(id){
     ok: '완독으로 기록', cancel: '조금 더 읽을게요', danger: false
   });
   if(!ok) return;
-  completeBook(b);
-  closeSheet();
+  completeBook(b, true);
+  showReadingDone(b);
+}
+function rdLogHtml(b){
+  var log = (b.pageLog || []).slice().reverse().slice(0, 8);
+  if(!log.length) return '';
+  return '<div class="hr"></div><div class="section-label" style="margin:0 2px 6px">쪽수 기록</div>' +
+    '<div class="hist-list" id="rdHist">' + log.map(function(x){
+      return '<div class="hist-item"><span class="hist-date">' + esc(fmtDate(x.d)) + '</span>' +
+        '<span style="margin-left:auto;font-weight:800;color:var(--teal-d)">' + NUM(x.p) + '쪽</span></div>';
+    }).join('') + '</div>';
+}
+function readingPickerHtml(list){
+  if(!list || !list.length) return '';
+  return '<div class="rd-pick-box" id="rdPickBox">' +
+    '<div class="rd-pick-head">📖 지금 읽고 있는 책 이어서 기록하기</div>' +
+    '<div class="rd-pick-sub">제목을 다시 넣지 말고, 읽고 있는 책을 눌러 오늘 읽은 쪽수를 남겨요.</div>' +
+    list.map(function(x){
+      var t = Number(x.totalPages || x.pages) || 0;
+      var n = Number(x.currentPage) || 0;
+      var pct = pagePct(x);
+      return '<button type="button" class="rd-pick-item" data-rdpick="' + esc(x.id) + '">' +
+        coverImg(x, 'rd-pick-cover') +
+        '<span class="rd-pick-txt"><b>' + esc(x.title) + '</b>' +
+          '<small>' + esc(x.author || '작가 미상') + ' · ' + (t ? (NUM(n) + ' / ' + NUM(t) + '쪽 (' + pct + '%)') : (NUM(n) + '쪽 읽음')) + '</small>' +
+          '<span class="rd-pick-bar"><i style="width:' + pct + '%"></i></span></span>' +
+        '<span class="rd-pick-go">✏️ 기록</span></button>';
+    }).join('') +
+    '<div class="rd-pick-or">또는 새 책을 아래에서 검색해 등록</div>' +
+  '</div>';
+}
+function rdBookHeadHtml(b){
+  return '<div style="display:flex;gap:10px;align-items:center;margin-bottom:12px">' +
+    (b.cover_url ? '<img src="' + esc(thumbUrl(b.cover_url)) + '" style="width:52px;height:70px;border-radius:8px;object-fit:cover">' :
+      '<div class="cover-ph" style="width:52px;height:70px;border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:22px;background:#f0ede5">📕</div>') +
+    '<div style="min-width:0"><div style="font-weight:800;font-size:17.5px;line-height:1.3">' + esc(b.title) + '</div>' +
+    '<div style="font-size:14.5px;color:var(--ink2);font-weight:700;margin-top:2px">' + esc(b.author || '작가 미상') +
+      (b.status === 'reading' && b.start_date ? ' · ' + esc(fmtDate(b.start_date)) + ' 시작' : '') + '</div></div></div>';
 }
 function openReading(id){
   var b = S.books.filter(function(x){ return x.id === id; })[0];
   if(!b) return;
+  var tw = $('#toastWrap'); if(tw) tw.innerHTML = '';
   var total = Number(b.totalPages || b.pages) || 0;
   var cur = Number(b.currentPage) || 0;
-  var log = (b.pageLog || []).slice().reverse().slice(0, 8);
-  openSheet(sheetHead('읽는 중 · 쪽수 기록') +
-    '<div style="display:flex;gap:9px;align-items:center;margin-bottom:12px">' +
-      (b.cover_url ? '<img src="' + esc(thumbUrl(b.cover_url)) + '" style="width:44px;height:60px;border-radius:6px;object-fit:cover">' :
-        '<div class="cover-ph" style="width:44px;height:60px;border-radius:6px;display:flex;align-items:center;justify-content:center;background:#eef5f3">📕</div>') +
-      '<div><div style="font-weight:800;font-size:16.5px">' + esc(b.title) + '</div>' +
-      '<div style="font-size:14px;color:var(--ink3)">' + esc(b.author || '') +
-        (b.start_date ? ' · ' + esc(fmtDate(b.start_date)) + ' 시작' : '') + '</div></div>' +
-    '</div>' +
+  openSheet(sheetHead('📖 읽는 중 · 진행 기록') +
+    rdBookHeadHtml(b) +
     '<div class="prog-big">' +
       '<div class="prog-bar big"><i id="rdBar" style="width:' + pagePct(b) + '%"></i></div>' +
-      '<div class="prog-cap" id="rdCap"><b>' + NUM(cur) + '</b> / ' + (total ? NUM(total) : '?') + '쪽 · ' + pagePct(b) + '%</div>' +
+      '<div class="prog-cap" id="rdCap" style="font-size:15.5px"><b>' + NUM(cur) + '</b> / ' + (total ? NUM(total) : '?') + '쪽 · ' + pagePct(b) + '%</div>' +
     '</div>' +
-    '<div class="form-grid">' +
-      '<div class="field"><label>총 페이지</label><input id="rdTotal" type="number" min="1" inputmode="numeric" value="' + (total || '') + '" placeholder="예: 287"></div>' +
-      '<div class="field"><label>지금 읽은 쪽수</label><input id="rdNow" type="number" min="0" inputmode="numeric" value="' + (cur || '') + '" placeholder="예: 50"></div>' +
-    '</div>' +
-    '<div class="quick-add" id="rdQuick">' +
+    '<div class="rd-quick" id="rdQuick">' +
       '<button type="button" data-addp="10">+10쪽</button>' +
       '<button type="button" data-addp="20">+20쪽</button>' +
       '<button type="button" data-addp="50">+50쪽</button>' +
-      '<button type="button" data-addp="all">끝까지 읽었어요</button>' +
+      '<button type="button" data-addp="all" class="rd-all">끝까지 읽었어요 (총 쪽수까지)</button>' +
     '</div>' +
-    (log.length ? '<div class="hr"></div><div class="section-label" style="margin:0 2px 6px">쪽수 기록</div>' +
-      '<div class="hist-list">' + log.map(function(x){
-        return '<div class="hist-item"><span class="hist-date">' + esc(fmtDate(x.d)) + '</span>' +
-          '<span style="margin-left:auto;font-weight:800;color:var(--teal-d)">' + NUM(x.p) + '쪽</span></div>';
-      }).join('') + '</div>' : '') +
-    '<div class="btn-row"><button class="btn-sub" id="rdCancel">닫기</button><button class="btn-main" id="rdSave">쪽수 저장</button></div>' +
-    '<div class="hr"></div><button class="btn-sub" id="rdDone" style="width:100%;border-radius:12px;padding:12px;font-weight:800">✅ 다 읽었어요 · 완독으로 기록</button>');
+    '<p class="rd-quick-note">누르면 바로 저장돼요. 읽은 만큼 눌러 주세요.</p>' +
+    '<div class="form-grid" style="margin-top:10px">' +
+      '<div class="field"><label>현재 쪽수</label><input id="rdNow" type="number" min="0" inputmode="numeric" value="' + (cur || '') + '" placeholder="예: 50"></div>' +
+      '<div class="field"><label>총 쪽수</label><input id="rdTotal" type="number" min="0" inputmode="numeric" value="' + (total || '') + '" placeholder="예: 287"></div>' +
+    '</div>' +
+    '<div class="btn-row"><button class="btn-sub" id="rdCancel">닫기</button><button class="btn-main rd-save-btn" id="rdSave">저장</button></div>' +
+    '<div id="rdHistWrap">' + rdLogHtml(b) + '</div>' +
+    '<div class="hr"></div><button class="btn-sub rd-done-btn" id="rdDone">✅ 다 읽었어요 (완독 처리)</button>');
 
   var drawProg = function(){
     var t = Math.max(0, parseInt($('#rdTotal').value, 10) || 0);
@@ -2982,44 +3079,107 @@ function openReading(id){
     $('#rdBar').style.width = pct + '%';
     $('#rdCap').innerHTML = '<b>' + NUM(n) + '</b> / ' + (t ? NUM(t) : '?') + '쪽 · ' + pct + '%';
   };
+  var refreshSheet = function(){
+    var t = Number(b.totalPages || b.pages) || 0;
+    var n = Number(b.currentPage) || 0;
+    $('#rdTotal').value = t || '';
+    $('#rdNow').value = n || '';
+    drawProg();
+    $('#rdHistWrap').innerHTML = rdLogHtml(b);
+  };
+  var applyProgress = function(t, n, opts){
+    opts = opts || {};
+    t = Math.max(0, t || 0);
+    n = Math.max(0, n || 0);
+    if(t && n > t) n = t;
+    b.totalPages = t;
+    if(t) b.pages = t;
+    b.currentPage = n;
+    if(!b.start_date) b.start_date = b.read_date || todayStr();
+    var lg = (b.pageLog || []).slice();
+    var last = lg.length ? lg[lg.length - 1] : null;
+    if(!last || Number(last.p) !== n) lg = lg.concat([{ d: todayStr(), p: n }]).slice(-60);
+    b.pageLog = lg;
+    if(opts.complete && t && n >= t){ completeBook(b, true); showReadingDone(b); return true; }
+    commitBook(b);
+    return false;
+  };
   $('#rdTotal').oninput = drawProg;
   $('#rdNow').oninput = drawProg;
+
   $$('#rdQuick [data-addp]').forEach(function(btn){
     btn.onclick = function(){
       var t = Math.max(0, parseInt($('#rdTotal').value, 10) || 0);
-      if(btn.dataset.addp === 'all'){
-        $('#rdNow').value = t || $('#rdNow').value;
+      var n = parseInt($('#rdNow').value, 10) || 0;
+      var step = btn.dataset.addp;
+      if(step === 'all'){
+        if(!t){ toast('총 쪽수를 먼저 적어 주세요.'); $('#rdTotal').focus(); return; }
+        n = t;
       }else{
-        var n = (parseInt($('#rdNow').value, 10) || 0) + (parseInt(btn.dataset.addp, 10) || 0);
+        n += parseInt(step, 10) || 0;
         if(t) n = Math.min(t, n);
-        $('#rdNow').value = n;
       }
-      drawProg();
+      applyProgress(t, n);
+      refreshSheet();
+      var twq = $('#toastWrap'); if(twq) twq.innerHTML = '';
+      var pct = t ? Math.min(100, Math.round(n / t * 100)) : 0;
+      if(t && n >= t) toast('쪽수를 기록했어요 · ' + n + ' / ' + t + '쪽 (100%) · 다 읽었으면 아래 ✅ 다 읽었어요를 눌러 주세요', 3200);
+      else toast(t ? ('쪽수를 기록했어요 · ' + n + ' / ' + t + '쪽 (' + pct + '%)') : ('현재 쪽수를 기록했어요 · ' + n + '쪽'));
     };
   });
   $('#rdCancel').onclick = closeSheet;
   $('#rdSave').onclick = function(){
     var t = Math.max(0, parseInt($('#rdTotal').value, 10) || 0);
     var n = Math.max(0, parseInt($('#rdNow').value, 10) || 0);
-    if(!t){ toast('총 페이지를 먼저 적어 주세요.'); $('#rdTotal').focus(); return; }
-    if(n > t) n = t;
-    b.totalPages = t;
-    b.pages = t;
-    b.currentPage = n;
-    if(!b.start_date) b.start_date = b.read_date || todayStr();
-    var last = (b.pageLog || []).length ? b.pageLog[b.pageLog.length - 1] : null;
-    if(!last || Number(last.p) !== n){
-      b.pageLog = (b.pageLog || []).concat([{ d: todayStr(), p: n }]).slice(-60);
-    }
-    if(n >= t){ completeBook(b); closeSheet(); return; }
-    commitBook(b);
+    if(n > t && t) n = t;
+    if(applyProgress(t, n, { complete: true })) return;
     closeSheet();
-    toast('쪽수를 기록했어요 · ' + n + ' / ' + t + '쪽 (' + Math.round(n / t * 100) + '%)');
+    toast(t ? ('쪽수를 기록했어요 · ' + n + ' / ' + t + '쪽 (' + Math.round(n / t * 100) + '%)') : ('현재 쪽수를 기록했어요 · ' + n + '쪽'));
   };
   $('#rdDone').onclick = function(){
-    completeBook(b);
-    closeSheet();
+    var t = Math.max(0, parseInt($('#rdTotal').value, 10) || 0);
+    var n = Math.max(0, parseInt($('#rdNow').value, 10) || 0);
+    if(t && n > t) n = t;
+    if(t){ b.totalPages = t; b.pages = t; }
+    if(n !== (Number(b.currentPage) || 0)){
+      b.currentPage = n;
+      var lg = (b.pageLog || []).slice();
+      var last = lg.length ? lg[lg.length - 1] : null;
+      if(!last || Number(last.p) !== n) b.pageLog = lg.concat([{ d: todayStr(), p: n }]).slice(-60);
+    }
+    completeBook(b, true);
+    showReadingDone(b);
   };
+}
+function showReadingDone(b){
+  var twd = $('#toastWrap'); if(twd) twd.innerHTML = '';
+  var total = Number(b.totalPages || b.pages) || 0;
+  var d = b.read_date || todayStr();
+  openSheet(sheetHead('🎉 완독했어요!') +
+    rdBookHeadHtml(b) +
+    '<div class="rd-done-box">' +
+      '<h4>✅ 완독으로 기록했어요</h4>' +
+      '<p>' + esc(fmtDate(d)) + ' · ' + readCount(b) + '회 · ' + (total ? NUM(total) + '쪽' : '쪽수 미기록') + '</p>' +
+      '<p style="margin-top:8px;font-weight:800;color:var(--teal-d);font-size:15.5px">읽은 느낌은 어땠나요? 별을 눌러 주세요</p>' +
+      '<div class="rd-stars" id="rdStars">' +
+        [1,2,3,4,5].map(function(i){
+          return '<button type="button" data-r="' + i + '" class="' + (b.rating >= i ? 'on' : '') + '" aria-label="별점 ' + i + '점">★</button>';
+        }).join('') +
+      '</div>' +
+      '<div class="rd-stars-txt" id="rdStarTxt">' + (b.rating ? b.rating + '점으로 저장됐어요' : '별을 누르면 바로 저장돼요') + '</div>' +
+    '</div>' +
+    '<div class="btn-row"><button class="btn-main" id="rdDoneClose">확인</button></div>');
+  $$('#rdStars [data-r]').forEach(function(btn){
+    btn.onclick = function(){
+      var v = +btn.dataset.r;
+      b.rating = (b.rating === v) ? 0 : v;
+      commitBook(b);
+      $$('#rdStars [data-r]').forEach(function(y){ y.classList.toggle('on', +y.dataset.r <= b.rating); });
+      $('#rdStarTxt').textContent = b.rating ? b.rating + '점으로 저장됐어요' : '별을 누르면 바로 저장돼요';
+      toast(b.rating ? ('별점을 저장했어요 · ' + b.rating + '점') : '별점을 지웠어요');
+    };
+  });
+  $('#rdDoneClose').onclick = closeSheet;
 }
 
 function openReads(id){
@@ -3029,7 +3189,7 @@ function openReads(id){
   openSheet(sheetHead('읽은 날짜 · 회독') +
     '<div style="display:flex;gap:9px;align-items:center;margin-bottom:12px">' +
       (b.cover_url ? '<img src="' + esc(thumbUrl(b.cover_url)) + '" style="width:44px;height:60px;border-radius:6px;object-fit:cover">' :
-        '<div class="cover-ph" style="width:44px;height:60px;border-radius:6px;display:flex;align-items:center;justify-content:center;background:#eef5f3">📕</div>') +
+        '<div class="cover-ph" style="width:44px;height:60px;border-radius:6px;display:flex;align-items:center;justify-content:center;background:#f0ede5">📕</div>') +
       '<div><div style="font-weight:800;font-size:16.5px">' + esc(b.title) + '</div>' +
       '<div style="font-size:14px;color:var(--ink3)">' + esc(b.author || '') + ' · 총 <b style="color:var(--teal-d)">' + readCount(b) + '회</b> 읽음</div></div>' +
     '</div>' +
@@ -3206,7 +3366,7 @@ function renderStats(year){
       '<div class="stat-card"><span>기록한 달</span><b>' + active + '개월</b><em>평균 ' + (active ? Math.round(totalN / active) : 0) + '권/월</em></div>' +
     '</div>' +
     kindSection +
-    '<div class="legend"><span><i style="background:#12a594"></i>한글책</span><span><i style="background:#5b9bd5"></i>영어책</span><span><i style="background:#e0a24a"></i>집듣</span></div>' +
+    '<div class="legend"><span><i style="background:#2d6a4f"></i>한글책</span><span><i style="background:#5b9bd5"></i>영어책</span><span><i style="background:#e0a24a"></i>집듣</span></div>' +
     '<div class="bars">' + months.map(function(m){
       var w = Math.round(m.p / maxP * 100);
       var han = m.kinds['한글책'], eng = m.kinds['영어책'], lis = m.kinds['집듣'];
@@ -3366,7 +3526,7 @@ function openGuide(){
       '<b>내 프로필</b><br>왼쪽에서 내 이름을 누르면 내 기록으로 바뀝니다. 프로필 이름은 엄마가 정해요. 이름 앞 나무는 완독한 책이 쌓일수록 ' + POT_SVG + ' 화분(0~50권) → 🌱 새싹(51~100권) → 🌲 나무(101~300권) → 🌳 풍성한 나무(301권~)로 자라요.' +
       '<div class="hr"></div><b>분류별 보기</b><br>기본은 <b>한글책</b> 탭이에요. <b>영어책</b>·<b>집듣</b> 탭은 따로 있고, <b>전체</b> 탭은 📖 읽고 있는 중과 완독(📘 한글책 · 📗 영어책 · 🎧 집듣)을 섹션으로 나눠 보여줘요.' +
       '<div class="hr"></div><b>책 등록</b><br>[등록+] → 책 검색(제목·키워드·작가·ISBN·바코드 카메라·바코드 사진) → 정보 확인 → [등록하기]. 표지는 인터넷 서점·Open Library에서 받아 저장됩니다.' +
-      '<div class="hr"></div><b>읽고 있는 중 · 쪽수 기록</b><br>책 등록에서 <b>📖 읽고 있는 중</b>을 고르면 <b>총 페이지</b>와 <b>지금 읽은 쪽수</b>를 적어 담을 수 있어요. 목록의 <b>50/287</b> 배지를 누르면 오늘 읽은 곳까지 쪽수를 저장하고(<b>+10 · +20 · +50쪽</b> 버튼으로 빠르게), <b>[✅ 완독]</b>을 누르면 완독으로 바뀌면서 오늘 날짜가 기록됩니다. 위쪽 <b>전체 · 📖 읽는 중 · ✅ 완독</b>으로 골라 볼 수 있어요.' +
+      '<div class="hr"></div><b>읽고 있는 중 · 쪽수 기록</b><br>책 등록에서 <b>📖 읽고 있는 중</b>을 고르면 <b>총 쪽수</b>와 <b>현재 쪽수</b>를 적어 담을 수 있어요. 목록에서 <b>📖 읽고 있는 중</b> 책 카드를 누르면 진행 기록 창이 바로 열려요. <b>+10 · +20 · +50쪽</b> 버튼은 누르는 즉시 저장되고, <b>[✅ 다 읽었어요]</b>를 누르면 완독으로 바뀌면서 오늘 날짜와 별점을 남길 수 있어요. <b>＋ 책 등록</b> 창 위의 <b>지금 읽고 있는 책 이어서 기록하기</b>에서도 바로 이어서 기록할 수 있어요. 위쪽 <b>전체 · 📖 읽는 중 · ✅ 완독</b>으로 골라 볼 수 있어요.' +
       '<div class="hr"></div><b>횟수 · 평가</b><br>목록의 <b>N회</b>를 누르면 읽은 날짜 이력을 보고 회독을 추가·삭제할 수 있어요. <b>별점</b>을 누르면 점수가 바로 저장됩니다.' +
       '<div class="hr"></div><b>정렬 · 검색</b><br>구분·제목·시리즈·작가·출판사·쪽수·읽은날짜·횟수·평가로 정렬하고, 같은 버튼을 다시 누르면 오름/내림이 바뀝니다. 검색은 전체/제목/시리즈/작가/출판사로 찾을 수 있고 15·30·50개씩 볼 수 있어요.' +
       '<div class="hr"></div><b>통계</b><br>[년도·월별 독서 통계]에서 달마다 몇 권·몇 쪽을 읽었는지 그래프로 볼 수 있어요.' +
