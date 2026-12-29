@@ -518,6 +518,22 @@ body{min-height:100vh;min-height:100dvh}
 .card-foot .card-actions{display:flex;align-items:center;gap:4px;margin-left:auto}
 .cards .empty{grid-column:1/-1}
 .hist-item .hist-date{font-weight:700;color:var(--ink2);font-variant-numeric:tabular-nums}
+/* ===== 쪽수 기록 날짜별 수정·삭제 ===== */
+.rd-log-tip{font-size:13.5px;font-weight:700;color:var(--ink3);margin:0 2px 6px}
+.rd-log-acts{display:inline-flex;gap:6px;flex:0 0 auto}
+.rd-log-btn{min-height:42px;padding:0 10px;border:1px solid var(--line2);border-radius:10px;background:#fff;color:var(--teal-d);font-size:14.5px;font-weight:800;display:inline-flex;align-items:center;justify-content:center;gap:4px;white-space:nowrap}
+.rd-log-btn:active{opacity:.7}
+.rd-log-btn.del{color:var(--rose)}
+.rd-log-btn.save{background:var(--teal);border-color:var(--teal);color:#fff}
+.rd-log-pg{margin-left:auto;font-weight:800;color:var(--teal-d);white-space:nowrap}
+.hist-item.rd-log-edit{flex-wrap:wrap;gap:6px;background:var(--teal-soft);border-color:var(--teal)}
+.hist-item.rd-log-edit .rd-log-acts{margin-left:auto}
+.hist-item.rd-log-del{flex-wrap:wrap;gap:6px;background:var(--teal-soft);border-color:var(--rose)}
+.rd-log-del-txt{flex:1 1 auto;min-width:0;font-size:14.5px;font-weight:700;color:var(--ink2)}
+.rd-log-edit input[type="date"],.rd-log-edit input[type="number"]{min-height:42px;border:1.5px solid var(--line2);border-radius:10px;padding:6px 8px;font-size:15.5px;font-weight:700;background:#fff;color:var(--ink);min-width:0}
+.rd-log-edit input[type="date"]{flex:1 1 138px}
+.rd-log-edit input[type="number"]{flex:0 1 84px;width:84px}
+.rd-log-edit input:focus{outline:none;border-color:var(--teal);box-shadow:0 0 0 3px var(--teal-soft)}
 @media (min-width:900px) and (max-width:1599px){
   .cards{display:grid;grid-template-columns:1fr 1fr;align-items:start;gap:10px}
 }
@@ -3008,14 +3024,67 @@ async function finishBook(id){
   completeBook(b, true);
   showReadingDone(b);
 }
-function rdLogHtml(b){
-  var log = (b.pageLog || []).slice().reverse().slice(0, 8);
-  if(!log.length) return '';
+function sortPageLog(b){
+  var lg = (b.pageLog || []).map(function(x, i){ return { x: x, i: i }; })
+    .filter(function(o){ return o.x && typeof o.x === 'object'; });
+  lg.sort(function(a, c){
+    var da = String(a.x.d || ''), dc = String(c.x.d || '');
+    if(da !== dc) return da < dc ? -1 : 1;
+    return a.i - c.i;
+  });
+  b.pageLog = lg.map(function(o){ return o.x; });
+  return b.pageLog;
+}
+/* 쪽수 기록을 바꾼 뒤 가장 최신 날짜의 기록으로 현재 쪽수를 맞추고 저장한다. */
+function syncPageLog(b){
+  var lg = sortPageLog(b);
+  var last = lg.length ? lg[lg.length - 1] : null;
+  var t = Number(b.totalPages || b.pages) || 0;
+  var n = last ? Math.max(0, Number(last.p) || 0) : 0;
+  if(t && n > t) n = t;
+  b.currentPage = n;
+  if(!b.start_date) b.start_date = b.read_date || todayStr();
+  commitBook(b);
+  return n;
+}
+function rdLogHtml(b, st){
+  st = st || {};
+  var lg = b.pageLog || [];
+  if(!lg.length) return '';
+  var rows = [];
+  for(var i = lg.length - 1; i >= 0; i--){
+    var x = lg[i] || {};
+    var dd = String(x.d || '');
+    var pp = Math.max(0, Number(x.p) || 0);
+    var lbl = esc(fmtDate(dd)) + ' 기록';
+    if(st.edit === i){
+      rows.push('<div class="hist-item rd-log-edit" data-rdrow="' + i + '">' +
+        '<input type="date" data-rddate="' + i + '" value="' + esc(dd) + '" aria-label="읽은 날짜">' +
+        '<input type="number" data-rdpage="' + i + '" min="0" inputmode="numeric" value="' + pp + '" aria-label="쪽수" placeholder="쪽수">' +
+        '<span class="rd-log-acts">' +
+          '<button type="button" class="rd-log-btn save" data-rdsave="' + i + '">저장</button>' +
+          '<button type="button" class="rd-log-btn" data-rdcancel="' + i + '">취소</button>' +
+        '</span></div>');
+    } else if(st.del === i){
+      rows.push('<div class="hist-item rd-log-del" data-rdrow="' + i + '">' +
+        '<span class="rd-log-del-txt">' + esc(fmtDate(dd)) + ' · ' + NUM(pp) + '쪽 기록을 지울까요?</span>' +
+        '<span class="rd-log-acts">' +
+          '<button type="button" class="rd-log-btn del" data-rddelok="' + i + '">삭제</button>' +
+          '<button type="button" class="rd-log-btn" data-rdcancel="' + i + '">취소</button>' +
+        '</span></div>');
+    } else {
+      rows.push('<div class="hist-item" data-rdrow="' + i + '">' +
+        '<span class="hist-date">' + esc(fmtDate(dd)) + '</span>' +
+        '<span class="rd-log-pg">' + NUM(pp) + '쪽</span>' +
+        '<span class="rd-log-acts">' +
+          '<button type="button" class="rd-log-btn" data-rdedit="' + i + '" aria-label="' + lbl + ' 수정">✏️ 수정</button>' +
+          '<button type="button" class="rd-log-btn del" data-rddel="' + i + '" aria-label="' + lbl + ' 삭제">🗑️ 삭제</button>' +
+        '</span></div>');
+    }
+  }
   return '<div class="hr"></div><div class="section-label" style="margin:0 2px 6px">쪽수 기록</div>' +
-    '<div class="hist-list" id="rdHist">' + log.map(function(x){
-      return '<div class="hist-item"><span class="hist-date">' + esc(fmtDate(x.d)) + '</span>' +
-        '<span style="margin-left:auto;font-weight:800;color:var(--teal-d)">' + NUM(x.p) + '쪽</span></div>';
-    }).join('') + '</div>';
+    '<div class="rd-log-tip">기록을 고치려면 ✏️ 수정, 지우려면 🗑️ 삭제를 눌러 주세요.</div>' +
+    '<div class="hist-list" id="rdHist">' + rows.join('') + '</div>';
 }
 function readingPickerHtml(list){
   if(!list || !list.length) return '';
@@ -3079,14 +3148,84 @@ function openReading(id){
     $('#rdBar').style.width = pct + '%';
     $('#rdCap').innerHTML = '<b>' + NUM(n) + '</b> / ' + (t ? NUM(t) : '?') + '쪽 · ' + pct + '%';
   };
+  var histState = { edit: -1, del: -1 };
+  var renderHist = function(){
+    var wrap = $('#rdHistWrap');
+    if(!wrap) return;
+    if(!(b.pageLog || []).length){ histState.edit = -1; histState.del = -1; }
+    wrap.innerHTML = rdLogHtml(b, histState);
+    bindHist();
+  };
+  var bindHist = function(){
+    var wrap = $('#rdHistWrap');
+    if(!wrap) return;
+    $$('[data-rdedit]', wrap).forEach(function(btn){
+      btn.onclick = function(){
+        histState.edit = parseInt(btn.dataset.rdedit, 10);
+        histState.del = -1;
+        renderHist();
+        var inp = $('[data-rddate="' + histState.edit + '"]', $('#rdHistWrap'));
+        if(inp && inp.focus){ try { inp.focus(); } catch(e){} }
+      };
+    });
+    $$('[data-rddel]', wrap).forEach(function(btn){
+      btn.onclick = function(){
+        histState.del = parseInt(btn.dataset.rddel, 10);
+        histState.edit = -1;
+        renderHist();
+      };
+    });
+    $$('[data-rdcancel]', wrap).forEach(function(btn){
+      btn.onclick = function(){
+        histState.edit = -1; histState.del = -1;
+        renderHist();
+      };
+    });
+    $$('[data-rddelok]', wrap).forEach(function(btn){
+      btn.onclick = function(){
+        var i = parseInt(btn.dataset.rddelok, 10);
+        var lg = (b.pageLog || []).slice();
+        if(!(i >= 0 && i < lg.length)) return;
+        var gone = lg[i] || {};
+        lg.splice(i, 1);
+        b.pageLog = lg;
+        histState.edit = -1; histState.del = -1;
+        syncPageLog(b);
+        refreshSheet();
+        toast(fmtDate(gone.d) + ' · ' + NUM(gone.p) + '쪽 기록을 지웠어요');
+      };
+    });
+    $$('[data-rdsave]', wrap).forEach(function(btn){
+      btn.onclick = function(){
+        var i = parseInt(btn.dataset.rdsave, 10);
+        var lg = (b.pageLog || []).slice();
+        if(!(i >= 0 && i < lg.length)) return;
+        var dEl = $('[data-rddate="' + i + '"]', wrap);
+        var pEl = $('[data-rdpage="' + i + '"]', wrap);
+        var d = dEl ? String(dEl.value || '').trim() : '';
+        var p = pEl ? parseInt(pEl.value, 10) : NaN;
+        if(!/^\d{4}-\d{2}-\d{2}$/.test(d)){ toast('날짜를 골라 주세요.'); if(dEl && dEl.focus) dEl.focus(); return; }
+        if(isNaN(p) || p < 0){ toast('쪽수를 0 이상 숫자로 적어 주세요.'); if(pEl && pEl.focus) pEl.focus(); return; }
+        var t = Number(b.totalPages || b.pages) || 0;
+        if(t && p > t) p = t;
+        lg[i] = { d: d, p: p };
+        b.pageLog = lg;
+        histState.edit = -1; histState.del = -1;
+        syncPageLog(b);
+        refreshSheet();
+        toast('쪽수 기록을 고쳤어요 · ' + fmtDate(d) + ' · ' + NUM(p) + '쪽');
+      };
+    });
+  };
   var refreshSheet = function(){
     var t = Number(b.totalPages || b.pages) || 0;
     var n = Number(b.currentPage) || 0;
     $('#rdTotal').value = t || '';
     $('#rdNow').value = n || '';
     drawProg();
-    $('#rdHistWrap').innerHTML = rdLogHtml(b);
+    renderHist();
   };
+  bindHist();
   var applyProgress = function(t, n, opts){
     opts = opts || {};
     t = Math.max(0, t || 0);
@@ -3526,7 +3665,7 @@ function openGuide(){
       '<b>내 프로필</b><br>왼쪽에서 내 이름을 누르면 내 기록으로 바뀝니다. 프로필 이름은 엄마가 정해요. 이름 앞 나무는 완독한 책이 쌓일수록 ' + POT_SVG + ' 화분(0~50권) → 🌱 새싹(51~100권) → 🌲 나무(101~300권) → 🌳 풍성한 나무(301권~)로 자라요.' +
       '<div class="hr"></div><b>분류별 보기</b><br>기본은 <b>한글책</b> 탭이에요. <b>영어책</b>·<b>집듣</b> 탭은 따로 있고, <b>전체</b> 탭은 📖 읽고 있는 중과 완독(📘 한글책 · 📗 영어책 · 🎧 집듣)을 섹션으로 나눠 보여줘요.' +
       '<div class="hr"></div><b>책 등록</b><br>[등록+] → 책 검색(제목·키워드·작가·ISBN·바코드 카메라·바코드 사진) → 정보 확인 → [등록하기]. 표지는 인터넷 서점·Open Library에서 받아 저장됩니다.' +
-      '<div class="hr"></div><b>읽고 있는 중 · 쪽수 기록</b><br>책 등록에서 <b>📖 읽고 있는 중</b>을 고르면 <b>총 쪽수</b>와 <b>현재 쪽수</b>를 적어 담을 수 있어요. 목록에서 <b>📖 읽고 있는 중</b> 책 카드를 누르면 진행 기록 창이 바로 열려요. <b>+10 · +20 · +50쪽</b> 버튼은 누르는 즉시 저장되고, <b>[✅ 다 읽었어요]</b>를 누르면 완독으로 바뀌면서 오늘 날짜와 별점을 남길 수 있어요. <b>＋ 책 등록</b> 창 위의 <b>지금 읽고 있는 책 이어서 기록하기</b>에서도 바로 이어서 기록할 수 있어요. 위쪽 <b>전체 · 📖 읽는 중 · ✅ 완독</b>으로 골라 볼 수 있어요.' +
+      '<div class="hr"></div><b>읽고 있는 중 · 쪽수 기록</b><br>책 등록에서 <b>📖 읽고 있는 중</b>을 고르면 <b>총 쪽수</b>와 <b>현재 쪽수</b>를 적어 담을 수 있어요. 목록에서 <b>📖 읽고 있는 중</b> 책 카드를 누르면 진행 기록 창이 바로 열려요. <b>+10 · +20 · +50쪽</b> 버튼은 누르는 즉시 저장되고, <b>[✅ 다 읽었어요]</b>를 누르면 완독으로 바뀌면서 오늘 날짜와 별점을 남길 수 있어요. <b>＋ 책 등록</b> 창 위의 <b>지금 읽고 있는 책 이어서 기록하기</b>에서도 바로 이어서 기록할 수 있어요. 위쪽 <b>전체 · 📖 읽는 중 · ✅ 완독</b>으로 골라 볼 수 있어요. 쪽수 기록은 날짜마다 <b>✏️ 수정</b>·<b>🗑️ 삭제</b>로 고칠 수 있어요.' +
       '<div class="hr"></div><b>횟수 · 평가</b><br>목록의 <b>N회</b>를 누르면 읽은 날짜 이력을 보고 회독을 추가·삭제할 수 있어요. <b>별점</b>을 누르면 점수가 바로 저장됩니다.' +
       '<div class="hr"></div><b>정렬 · 검색</b><br>구분·제목·시리즈·작가·출판사·쪽수·읽은날짜·횟수·평가로 정렬하고, 같은 버튼을 다시 누르면 오름/내림이 바뀝니다. 검색은 전체/제목/시리즈/작가/출판사로 찾을 수 있고 15·30·50개씩 볼 수 있어요.' +
       '<div class="hr"></div><b>통계</b><br>[년도·월별 독서 통계]에서 달마다 몇 권·몇 쪽을 읽었는지 그래프로 볼 수 있어요.' +
