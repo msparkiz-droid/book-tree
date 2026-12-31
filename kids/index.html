@@ -592,6 +592,16 @@ body{min-height:100vh;min-height:100dvh}
 @media (max-width:600px){
   .tools input{flex:1 1 100%;min-width:0}
 }
+
+/* ── 검색창 한 번에 지우기(×) ── */
+input[type="search"]::-webkit-search-cancel-button,input[type="search"]::-webkit-search-decoration{-webkit-appearance:none !important;appearance:none !important;display:none !important}
+.qclear-wrap{position:relative;display:flex;flex:1 1 auto;min-width:0;align-items:center}
+.qclear-wrap>input{flex:1 1 auto;min-width:0 !important;width:100%;padding-right:42px !important}
+.qclear-wrap>.qclear-x{position:absolute;right:5px;top:50%;transform:translateY(-50%);width:34px;height:34px;min-width:34px;min-height:0;padding:0;margin:0;border:0;border-radius:50%;background:#e3e0d6;color:#26322c;font-family:-apple-system,BlinkMacSystemFont,'Pretendard',sans-serif;font-size:22px;font-weight:800;line-height:1;display:none;align-items:center;justify-content:center;cursor:pointer;z-index:5;box-shadow:0 1px 2px rgba(0,0,0,.10);-webkit-appearance:none;appearance:none;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+.qclear-wrap>.qclear-x.on{display:inline-flex}
+.qclear-wrap>.qclear-x:active{background:#cdc8ba}
+@media (prefers-color-scheme:dark){.qclear-wrap>.qclear-x{background:#3b4640;color:#f2f5f2;box-shadow:0 1px 2px rgba(0,0,0,.4)}.qclear-wrap>.qclear-x:active{background:#4c5852}}
+@media (max-width:600px){.tools .qclear-wrap{flex:1 1 100%}}
 </style>
 </head>
 <body>
@@ -1728,7 +1738,7 @@ function openBookForm(id){
     '</div>' +
     readingPickerHtml(readingNow) +
     '<div class="field"><label>책 검색 (제목·키워드·작가·ISBN·바코드)</label>' +
-      '<div class="search-box"><input id="bsQuery" placeholder="예: 마당을 나온 암탉 / 암탉 / 황선미 / 9788971968710">' +
+      '<div class="search-box"><input id="bsQuery" data-qclear="1" type="search" inputmode="search" autocomplete="off" placeholder="예: 마당을 나온 암탉 / 암탉 / 황선미 / 9788971968710">' +
         '<button id="bsSearch">검색</button></div>' +
       '<div class="barcode-row">' +
         '<button type="button" class="mini" id="bsScan" style="padding:8px 11px;border-style:dashed;background:#f4f7f2;color:var(--teal-d);font-size:15px">📷 카메라로 스캔</button>' +
@@ -3773,6 +3783,87 @@ boot();
 window.__JNBT = { S: S, C: C, treeStage: treeStage, syncNow: syncNow, connectCloud: connectCloud, mergeRemote: mergeRemote, renderAll: renderAll, runSearch: runSearch, saveLocal: saveLocal, commitBook: commitBook, decodeImageFile: decodeImageFile, ensureHtml5Qr: ensureHtml5Qr, ensureQuagga: ensureQuagga, linkParams: linkParams, openScanner: openScanner, stopScanner: stopScanner, closeScanner: closeScanner, scanState: scanState, ensureBarcodeDetector: ensureBarcodeDetector, makeDetector: makeDetector, grabScanRegion: grabScanRegion };
 
 
+})();
+</script>
+<script>
+/* ── 검색창 한 번에 지우기(×): 값이 있으면 보이고, 누르면 비우고 바로 다시 입력 ── */
+(function(){
+  "use strict";
+  if (window.__qclearReady) return;
+  window.__qclearReady = true;
+  function isQ(el){ return el && el.tagName === 'INPUT' && (el.type === 'search' || el.hasAttribute('data-qclear')); }
+  function syncQ(inp){
+    if (!inp || !inp.__qclearBtn) return;
+    var on = !!(inp.value && inp.value.length);
+    if (on) inp.__qclearBtn.classList.add('on'); else inp.__qclearBtn.classList.remove('on');
+  }
+  function attachQ(inp){
+    if (inp.__qclearWrapped || !inp.parentNode) return;
+    inp.__qclearWrapped = true;
+    var wrap = document.createElement('span');
+    wrap.className = 'qclear-wrap';
+    inp.parentNode.insertBefore(wrap, inp);
+    wrap.appendChild(inp);
+    var btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'qclear-x';
+    btn.setAttribute('aria-label', '검색어 지우기');
+    btn.setAttribute('title', '검색어 지우기');
+    btn.textContent = '×';
+    wrap.appendChild(btn);
+    inp.__qclearBtn = btn;
+    btn.addEventListener('mousedown', function(e){ e.preventDefault(); });
+    btn.addEventListener('click', function(e){
+      e.preventDefault(); e.stopPropagation();
+      inp.value = '';
+      try { inp.dispatchEvent(new Event('input', {bubbles: true})); } catch(err) {}
+      try { inp.dispatchEvent(new Event('change', {bubbles: true})); } catch(err) {}
+      syncQ(inp);
+      try { inp.focus(); } catch(err2) {}
+    });
+    inp.addEventListener('input', function(){ syncQ(inp); });
+    inp.addEventListener('change', function(){ syncQ(inp); });
+    inp.addEventListener('search', function(){ syncQ(inp); });
+    syncQ(inp);
+  }
+  function scanQ(root){
+    if (!root || !root.querySelectorAll) return;
+    var list = root.querySelectorAll('input');
+    for (var i = 0; i < list.length; i++) if (isQ(list[i])) attachQ(list[i]);
+  }
+  function syncAllQ(){
+    var list = document.querySelectorAll('input');
+    for (var i = 0; i < list.length; i++){
+      if (!isQ(list[i])) continue;
+      if (!list[i].__qclearWrapped) attachQ(list[i]);
+      syncQ(list[i]);
+    }
+  }
+  function bootQ(){
+    scanQ(document);
+    document.addEventListener('input', function(e){ if (isQ(e.target)) syncQ(e.target); }, true);
+    document.addEventListener('change', function(e){ if (isQ(e.target)) syncQ(e.target); }, true);
+    document.addEventListener('focusin', function(e){ if (isQ(e.target)) syncQ(e.target); }, true);
+    document.addEventListener('click', function(){ syncAllQ(); }, false);
+    if (window.MutationObserver){
+      try {
+        new MutationObserver(function(muts){
+          for (var i = 0; i < muts.length; i++){
+            var nodes = muts[i].addedNodes;
+            for (var j = 0; j < nodes.length; j++){
+              var n = nodes[j];
+              if (n.nodeType !== 1) continue;
+              if (n.tagName === 'INPUT'){ if (isQ(n)) attachQ(n); }
+              else scanQ(n);
+            }
+          }
+        }).observe(document.documentElement, {childList: true, subtree: true});
+      } catch(err){}
+    }
+    setInterval(syncAllQ, 500);
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', bootQ);
+  else bootQ();
 })();
 </script>
 </body>
