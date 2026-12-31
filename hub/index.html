@@ -334,7 +334,8 @@
         loaded[t.key] = true;
         var frame = document.createElement('iframe');
         frame.title = t.label;
-        frame.setAttribute('allow', 'fullscreen');
+        // 카메라(바코드 스캔)·클립보드를 iframe 안에서도 쓸 수 있게 허용한다.
+        frame.setAttribute('allow', 'camera; clipboard-read; clipboard-write; fullscreen');
         frame.src = t.href;
         var loading = panel.querySelector('.frame-loading');
         frame.addEventListener('load', function(){

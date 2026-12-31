@@ -107,11 +107,12 @@ body{padding-bottom:calc(28px + env(safe-area-inset-bottom))}
 .btn-go:active{transform:scale(.97)}
 .scan-row{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:12px;flex-wrap:wrap}
 .scan-btns{display:flex;gap:8px;flex-wrap:wrap;width:100%}
-.btn-scan{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:44px;border:1.5px solid var(--accent);background:var(--accent-bg);color:var(--accent);font-family:var(--f-body);font-size:calc(14px * var(--s));font-weight:700;padding:9px 13px;border-radius:11px;cursor:pointer;flex:1 1 auto;white-space:nowrap}
+.btn-scan{position:relative;overflow:hidden;display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:44px;border:1.5px solid var(--accent);background:var(--accent-bg);color:var(--accent);font-family:var(--f-body);font-size:calc(14px * var(--s));font-weight:700;padding:9px 13px;border-radius:11px;cursor:pointer;flex:1 1 auto;white-space:nowrap}
 .btn-scan.pri{background:linear-gradient(135deg,var(--accent),var(--accent2));color:#fff;border-color:transparent}
 .btn-scan:active{transform:scale(.98)}
 .hint{font-size:calc(12.5px * var(--s));color:var(--ink2);margin:0;line-height:1.45}
-input[type="file"]{position:absolute;width:1px;height:1px;opacity:0;overflow:hidden;clip:rect(0 0 0 0);pointer-events:none}
+/* 파일 입력이 버튼(.btn-scan) 전체를 덮어서 사용자의 실제 탭이 input[type=file]에 직접 닿게 한다 (iOS WKWebView·인앱 브라우저 호환) */
+.btn-scan input[type="file"]{position:absolute;inset:0;width:100%;height:100%;margin:0;padding:0;border:0;opacity:0;cursor:pointer;pointer-events:auto;font-size:16px;z-index:2}
 
 /* 실시간 카메라 스캔 모달 */
 .scan-modal{position:fixed;inset:0;z-index:90;display:flex;align-items:center;justify-content:center;padding:16px}
@@ -298,14 +299,14 @@ details.raw-box summary{cursor:pointer;font-size:calc(13px * var(--s));font-weig
         <label class="btn-scan" for="barcodeShoot">
           <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg>
           사진 찍기
+          <input id="barcodeShoot" type="file" accept="image/*" capture="environment">
         </label>
         <label class="btn-scan" for="barcodeFile">
           <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="M21 15l-5-5L5 21"/></svg>
           앨범에서 올리기
+          <input id="barcodeFile" type="file" accept="image/*">
         </label>
       </div>
-      <input id="barcodeShoot" type="file" accept="image/*" capture="environment">
-      <input id="barcodeFile" type="file" accept="image/*">
       <p class="hint" id="scanHint">책 뒤 바코드를 카메라로 비추거나 사진으로 찍으면 ISBN으로 바로 찾아드려요. 아이폰 사파리에서도 돼요.</p>
     </div>
     <p class="hint" id="searchHint" style="margin-top:10px">알라딘 · 예스24 · Open Library에서 책을 찾고, 책소개·분류로 <b>6가지 심의 기준</b>을 자동으로 살펴드려요.</p>
@@ -345,8 +346,7 @@ details.raw-box summary{cursor:pointer;font-size:calc(13px * var(--s));font-weig
     </div>
     <p class="scan-msg" id="scanMsg">카메라를 준비하는 중…</p>
     <div class="scan-alt">
-      <label class="btn-scan" for="scanPhoto">📸 카메라가 잘 안 되면 사진으로 찍기</label>
-      <input id="scanPhoto" type="file" accept="image/*" capture="environment">
+      <label class="btn-scan" for="scanPhoto">📸 카메라가 잘 안 되면 사진으로 찍기<input id="scanPhoto" type="file" accept="image/*" capture="environment"></label>
     </div>
   </div>
 </div>
@@ -1633,6 +1633,20 @@ details.raw-box summary{cursor:pointer;font-size:calc(13px * var(--s));font-weig
       msg.textContent = '이 브라우저에서는 실시간 카메라를 열 수 없어요. 아래 “사진으로 찍기”를 눌러 주세요.';
       return;
     }
+    /* iframe(미리보기 창)에서 카메라 허용이 막혀 있으면 getUserMedia를 부르기 전에 안내한다 */
+    var inFrame = false;
+    try{ inFrame = (window.self !== window.top); }catch(e){ inFrame = true; }
+    if(inFrame){
+      var camAllowed = true;
+      try{
+        if(document.featurePolicy && typeof document.featurePolicy.allowsFeature === 'function') camAllowed = document.featurePolicy.allowsFeature('camera');
+        else if(document.permissionsPolicy && typeof document.permissionsPolicy.allowsFeature === 'function') camAllowed = document.permissionsPolicy.allowsFeature('camera');
+      }catch(e){}
+      if(!camAllowed){
+        msg.textContent = '이 화면(미리보기 창)에서는 보안상 카메라를 열 수 없어요. 아래 “사진으로 찍기”를 눌러 주세요. 새 창에서 열면 카메라로 바로 찍을 수 있어요.';
+        return;
+      }
+    }
     var packP = ensureBarcodeDetector().catch(function(){ return null; });
     var stream;
     try{
@@ -1641,7 +1655,18 @@ details.raw-box summary{cursor:pointer;font-size:calc(13px * var(--s));font-weig
         audio: false
       });
     }catch(e){
-      msg.textContent = '카메라를 열 수 없어요. 카메라 권한을 허용했는지 확인하시고, 아래 “사진으로 찍기”를 눌러 주세요.';
+      var en = (e && e.name) ? e.name : '';
+      try{ console.warn('getUserMedia failed:', en, e && e.message); }catch(_e){}
+      try{ msg.setAttribute('data-err-name', en); }catch(_e){}
+      if(en === 'NotAllowedError' || en === 'PermissionDeniedError' || en === 'SecurityError'){
+        msg.textContent = '카메라 권한이 허용되지 않았어요. 아이폰 설정 → Safari(또는 이 앱) → 카메라를 켠 뒤 다시 눌러 보시고, 아래 “사진으로 찍기”로도 바로 찍을 수 있어요.';
+      } else if(en === 'NotFoundError' || en === 'DevicesNotFoundError' || en === 'OverconstrainedError'){
+        msg.textContent = '이 기기에서 카메라를 찾지 못했어요. 아래 “사진으로 찍기”를 눌러 주세요.';
+      } else if(en === 'NotReadableError' || en === 'TrackStartError' || en === 'AbortError'){
+        msg.textContent = '카메라를 다른 앱이 쓰고 있거나 열지 못했어요. 다른 앱을 닫고 다시 해 보시거나, 아래 “사진으로 찍기”를 눌러 주세요.';
+      } else {
+        msg.textContent = '카메라를 열지 못했어요. 아래 “사진으로 찍기”를 눌러 주세요.';
+      }
       return;
     }
     if(!liveScan.open){
