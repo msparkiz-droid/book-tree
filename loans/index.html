@@ -117,7 +117,7 @@ h1{font-size:calc(26px * var(--s));font-weight:800;line-height:1.25;margin:5px 0
 .libs{display:flex;flex-wrap:wrap;gap:6px;margin-top:9px}
 .callchip{display:inline-flex;align-items:center;gap:6px;min-height:44px;padding:6px 11px;border-radius:10px;border:1px solid var(--line2);background:var(--paper);font-size:14px;font-weight:600;color:var(--ink);max-width:100%;text-align:left;line-height:1.3}
 .callchip b{color:var(--accent);font-weight:800;font-size:12.5px;flex:0 0 auto}
-.callchip span{overflow-wrap:anywhere}
+.callchip span{overflow-wrap:anywhere;-webkit-user-select:text;user-select:text}
 .callchip:active{transform:scale(.98);background:var(--paper2)}
 .nocall{font-size:13px;color:var(--ink3);padding:4px 0}
 .note{font-size:13.5px;color:var(--ink2);margin:8px 0 0;line-height:1.5;overflow-wrap:anywhere}
@@ -386,21 +386,37 @@ function toast(msg){
 /* ── 복사 ── */
 function copyText(txt){
   if (!txt) return;
-  function done(){ toast('청구기호를 복사했어요 · ' + txt); }
-  function fallback(){
-    try {
-      var ta = document.createElement('textarea');
-      ta.value = txt; ta.setAttribute('readonly', '');
-      ta.style.position = 'fixed'; ta.style.top = '-1000px'; ta.style.opacity = '0';
-      document.body.appendChild(ta); ta.select(); ta.setSelectionRange(0, txt.length);
-      var ok = document.execCommand('copy');
-      ta.remove();
-      if (ok) done(); else toast('복사하지 못했어요 — 길게 눌러 직접 복사해 주세요');
-    } catch(e){ toast('복사하지 못했어요 — 길게 눌러 직접 복사해 주세요'); }
-  }
+  var settled = false;
+  function done(){ if (settled) return; settled = true; toast('청구기호를 복사했어요 · ' + txt); }
+  function fallback(){ if (settled) return; settled = true; fallbackCopy(txt); }
   if (navigator.clipboard && navigator.clipboard.writeText){
-    navigator.clipboard.writeText(txt).then(done, fallback);
-  } else fallback();
+    try {
+      Promise.race([
+        navigator.clipboard.writeText(txt),
+        new Promise(function(_, rej){ setTimeout(function(){ rej(new Error('timeout')); }, 700); })
+      ]).then(done, fallback);
+      return;
+    } catch(e){}
+  }
+  fallback();
+}
+function fallbackCopy(txt){
+  try {
+    var ta = document.createElement('textarea');
+    ta.value = txt; ta.setAttribute('readonly', '');
+    ta.style.position = 'fixed'; ta.style.top = '-1000px'; ta.style.opacity = '0';
+    document.body.appendChild(ta); ta.select(); ta.setSelectionRange(0, txt.length);
+    var ok = document.execCommand('copy');
+    ta.remove();
+    if (ok) toast('청구기호를 복사했어요 · ' + txt); else openCopySheet(txt);
+  } catch(e){ openCopySheet(txt); }
+}
+/* 자동 복사가 안 되는 화면(아이폰 앱 등)에서는 글자를 길게 눌러 선택할 수 있게 보여 준다 */
+function openCopySheet(txt){
+  S.sheet = {kind: 'copy', text: txt};
+  renderSheet();
+  showSheet();
+  toast('청구기호를 길게 눌러 복사하세요');
 }
 
 /* ── 가족 방(Firebase) 읽고 쓰기 ── */
@@ -1135,6 +1151,14 @@ function editSheetHtml(){
     (sh.msg ? '<div class="sheetmsg">' + esc(sh.msg) + '</div>' : '');
 }
 
+function copySheetHtml(){
+  var sh = S.sheet;
+  return '<h3 id="sheet-title">청구기호 복사</h3>' +
+    '<p class="rehint">이 화면에서는 자동 복사가 안 돼요. 아래 글자를 길게 눌러 선택한 뒤 복사해 주세요.</p>' +
+    '<label class="fld"><span>청구기호</span><input id="copytxt" type="text" readonly value="' + esc(sh.text || '') + '"></label>' +
+    '<div class="sheetacts"><button type="button" class="btn" data-close="1">닫기</button></div>';
+}
+
 function renderSheet(){
   var sh = S.sheet;
   var box = $('sheet-content');
@@ -1142,7 +1166,10 @@ function renderSheet(){
   if (sh.kind === 'send') box.innerHTML = sendSheetHtml();
   else if (sh.kind === 'add') box.innerHTML = addSheetHtml();
   else if (sh.kind === 'edit') box.innerHTML = editSheetHtml();
+  else if (sh.kind === 'copy') box.innerHTML = copySheetHtml();
   hookCovers(box);
+  var ct = $('copytxt');
+  if (ct) ct.addEventListener('focus', function(){ try { ct.select(); } catch(e){} });
 }
 
 function itemKey(it){ return String((it && it.source) || 'aladin') + ':' + String((it && it.id) || ''); }
