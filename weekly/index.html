@@ -960,6 +960,50 @@ a.authoritem:active{transform:scale(.99)}
   .head .sub{grid-column:2;grid-row:1/3;align-self:end;max-width:520px;text-align:right}
   body{font-size:calc(16px * var(--s))}
 }
+
+/* ── ＋ 내가 빌릴 책 추가 (시트 · 검색 · 대출 리스트에서 고르기) ── */
+#addbar:empty{display:none}
+.addbookbar{display:flex;margin:12px 0 0}
+.addbookbtn{
+  width:100%;min-height:48px;padding:10px 14px;border-radius:12px;
+  border:1px dashed var(--accent);background:color-mix(in srgb,var(--accent) 7%,var(--card));
+  color:var(--accent);font-size:calc(14.5px * var(--s));font-weight:700;
+  display:flex;align-items:center;justify-content:center;gap:6px;
+}
+.addbookbtn:active{transform:scale(.99)}
+.admodes{margin:2px 0 10px;display:flex;gap:5px}
+.admodes button{flex:1 1 0;white-space:nowrap;font-size:calc(12px * var(--s));padding:6px 4px;min-height:44px}
+.adloanlist{display:flex;flex-direction:column;gap:6px;margin:8px 0 10px;max-height:44vh;overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain}
+.adloanitem{
+  display:flex;gap:9px;align-items:center;width:100%;text-align:left;min-height:52px;
+  padding:7px 9px;border-radius:11px;border:1px solid var(--line);background:var(--paper);flex:0 0 auto;
+}
+.adloanitem[aria-pressed="true"]{border-color:var(--accent);background:color-mix(in srgb,var(--accent) 9%,var(--card))}
+.adloanitem img{width:34px;height:48px;object-fit:cover;border-radius:4px;background:var(--paper2);flex:0 0 auto}
+.adloanitem .nocov{width:34px;height:48px;display:flex;align-items:center;justify-content:center;border-radius:4px;background:var(--paper2);flex:0 0 auto;font-size:18px}
+.adloanitem .t{min-width:0;flex:1 1 auto}
+.adloanitem .t b{display:block;font-size:calc(14px * var(--s));font-weight:700;line-height:1.35;word-break:keep-all;overflow-wrap:anywhere}
+.adloanitem .t small{display:block;font-size:calc(12px * var(--s));color:var(--ink3);line-height:1.4;margin-top:1px}
+.addraft{margin-top:10px;border:1px solid var(--line);border-radius:12px;background:var(--paper);padding:12px}
+.addraft .sh{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap;margin-bottom:4px}
+.addraft .sh b{font-size:calc(14.5px * var(--s));font-weight:700}
+.addraft .sh span{font-size:calc(12px * var(--s));color:var(--ink3)}
+.addraft .adcov{width:58px;height:82px;border-radius:5px;overflow:hidden;background:var(--paper2);margin:6px 0 4px}
+.addraft .adcov img{width:100%;height:100%;object-fit:cover;display:block}
+.adfield{display:block;margin-top:8px}
+.adfield span{display:block;font-size:calc(12.5px * var(--s));color:var(--ink2);font-weight:600;margin-bottom:3px}
+.adfield input{
+  width:100%;min-height:44px;padding:8px 11px;border-radius:10px;
+  border:1px solid var(--line2);background:var(--card);color:var(--ink);
+  font:inherit;font-size:calc(15px * var(--s));
+}
+.adfield input:focus{outline:2px solid var(--accent);outline-offset:1px}
+.ad2{display:flex;gap:8px;flex-wrap:wrap}
+.ad2 .adfield{flex:1 1 140px;min-width:0}
+.admsg{margin-top:8px;font-size:calc(13px * var(--s));color:var(--bad);line-height:1.5}
+.adsave{display:flex;gap:8px;margin-top:12px}
+.adsave .rebtn{flex:1 1 auto;text-align:center}
+.lib .call.part{color:var(--ink2)}
 </style>
 <script>
 /* 저장해 둔 글씨 크기를 첫 화면 전에 적용 (깜빡임 방지) */
@@ -1005,6 +1049,7 @@ a.authoritem:active{transform:scale(.99)}
     <button class="tab" role="tab" data-tab="won">원이 <em>(초6 · JK8~9)</em></button>
     <button class="tab" role="tab" data-tab="road">로드맵</button>
   </nav>
+  <div id="addbar"></div>
   <div id="progress"></div>
   <div id="filters"></div>
   <div id="btsync" class="btsync" hidden></div>
@@ -3287,6 +3332,307 @@ function deleteCustomBook(child, idx){
   toast('『' + b.ti + '』을 목록에서 지웠어요');
 }
 
+/* ───────────── ＋ 내가 빌릴 책 추가 (검색 · 대출 리스트에서 · 직접 입력) ─────────────
+   기본 목록은 그대로 두고, 내가 빌릴 책은 Firebase 공유 키
+   plan_<달>_custom_<아이>_<번호> 에 한 권씩 넣는다(한책 책나무에서 추가한 책과 같은 칸).
+   · 검색: 한책 책나무 검색(hbApiSearch · hbApiDetail)을 그대로 쓴다
+   · 대출 리스트에서: jinammae_loans/pop-2026.json 에서 고른다
+     (미니앱은 api/loans-state → 통합 홈 백엔드가 중계, 웹은 Firebase 를 바로 읽는다)
+   · 직접 입력: 제목·작가·청구기호를 손으로 적는다 */
+const AD_LIBS = [['tamna', '탐라'], ['udang', '우당'], ['kkumbadang', '꿈바당'], ['halla', '한라'], ['gijeok', '기적']];
+const AD = {
+  mode: 'search', child: 'hwan', month: '', week: 1,
+  q: '', qDraft: '', busy: false, err: '', items: [], selKey: '', detBusy: false, seq: 0,
+  loans: null, loanBusy: false, loanErr: '', loanQ: '', loanQ_draft: '', loanSel: '', loanSeq: 0,
+  draft: null, saving: false, msg: ''
+};
+function adEmptyDraft(){
+  return {ti: '', au: '', pub: '', cv: '', sm: '', adv: '', isbn: '', src: 'manual', sid: '', cats: [],
+          note: '', calls: {tamna: '', udang: '', kkumbadang: '', halla: '', gijeok: ''}};
+}
+function adChildName(c){ return c === 'won' ? '원이' : '환이'; }
+function adLoanNorm(s){ return String(s == null ? '' : s).normalize('NFKC').toLowerCase().replace(/[^0-9a-z\uac00-\ud7a3]+/g, ''); }
+function adCurMonth(){ if (!MONTHS[AD.month]) AD.month = MONTH; return AD.month; }
+function adHookImgs(root){ if (root) root.querySelectorAll('img').forEach(im => im.addEventListener('error', () => im.remove())); }
+
+function renderAddBar(){
+  const bar = $('addbar');
+  if (!bar) return;
+  bar.innerHTML = (tab === 'road') ? '' :
+    '<div class="addbookbar"><button type="button" class="addbookbtn" id="addbookbtn" data-act="addbook">＋ 내가 빌릴 책 추가</button></div>';
+}
+
+function openAddSheet(){
+  AD.mode = 'search'; AD.child = (tab === 'won') ? 'won' : (tab === 'hwan' ? 'hwan' : (HB.child === 'won' ? 'won' : 'hwan'));
+  AD.month = MONTH;
+  AD.week = (week !== 'all' && Number(week) >= 1 && Number(week) <= 4) ? Number(week) : 1;
+  AD.q = ''; AD.qDraft = ''; AD.busy = false; AD.err = ''; AD.items = []; AD.selKey = ''; AD.detBusy = false;
+  AD.loanQ = ''; AD.loanQ_draft = ''; AD.loanSel = ''; AD.loanErr = '';
+  AD.draft = null; AD.msg = ''; AD.saving = false;
+  sheetSlot = {add: true};
+  adRender();
+  showSheet();
+}
+
+function adRender(){
+  if (!sheetSlot || !sheetSlot.add) return;
+  sheetContent.innerHTML = adSheetHtml();
+  adHookImgs(sheetContent);
+}
+
+function adOptionsHtml(){
+  const mvals = Object.keys(MONTHS).map(mk => [mk, MONTHS[mk].title]);
+  const seg = (k, vals) => vals.map(([v, t]) => '<button type="button" data-act="adopt" data-k="' + k + '" data-v="' + v + '" aria-pressed="' + (String(AD[k]) === String(v)) + '">' + t + '</button>').join('');
+  return '<div class="hbopt">' +
+    '<div class="hbrow"><span class="lb">넣을 곳</span><span class="seg">' + seg('child', [['hwan', '환이'], ['won', '원이']]) + '</span></div>' +
+    '<div class="hbrow"><span class="lb">대상 월</span><span class="seg">' + seg('month', mvals) + '</span></div>' +
+    '<div class="hbrow"><span class="lb">주차</span><span class="seg">' + seg('week', [[1, '1주차'], [2, '2주차'], [3, '3주차'], [4, '4주차']]) + '</span></div>' +
+  '</div>';
+}
+
+function adDraftHtml(){
+  const d = AD.draft;
+  if (!d) return '';
+  const calls = d.calls || {};
+  const srcNote = d.src === 'loans' ? '📚 도서관 대출 리스트에서 가져온 책' : (d.src === 'manual' ? '✏️ 직접 적은 책' : '🔎 한책 책나무에서 찾은 책');
+  const callFields = AD_LIBS.map(([k, n]) =>
+    '<label class="adfield"><span>' + n + ' 청구기호</span>' +
+    '<input data-adcall="' + k + '" id="adcall-' + k + '" type="text" autocomplete="off" value="' + esc(calls[k] || '') + '" placeholder="' + n + ' 청구기호 (없으면 비워 두세요)"></label>').join('');
+  return '<div class="addraft" id="addraft">' +
+    '<div class="sh"><b>넣을 책</b><span>' + srcNote + '</span></div>' +
+    (d.cv ? '<div class="adcov"><img src="' + esc(hbCover(d.cv)) + '" alt="" loading="lazy"></div>' : '') +
+    '<label class="adfield"><span>책 제목 (꼭)</span><input data-adf="ti" id="adti" type="text" autocomplete="off" value="' + esc(d.ti || '') + '" placeholder="책 제목"></label>' +
+    '<div class="ad2">' +
+      '<label class="adfield"><span>작가</span><input data-adf="au" id="adau" type="text" autocomplete="off" value="' + esc(d.au || '') + '" placeholder="작가 (선택)"></label>' +
+      '<label class="adfield"><span>출판사 (선택)</span><input data-adf="pub" id="adpub" type="text" autocomplete="off" value="' + esc(d.pub || '') + '" placeholder="출판사"></label>' +
+    '</div>' +
+    callFields +
+    '<label class="adfield"><span>메모 (선택)</span><input data-adf="note" id="adnote" type="text" autocomplete="off" value="' + esc(d.note || '') + '" placeholder="예) 환 수업용, 탐라 어린이자료실"></label>' +
+  '</div>';
+}
+
+function adLoanListHtml(){
+  if (AD.loanBusy) return '<div class="hbstatus">도서관 대출 리스트를 불러오는 중…</div>';
+  if (AD.loanErr) return '<div class="hbstatus err">' + esc(AD.loanErr) + '</div>';
+  if (!AD.loans) return '<div class="hbstatus">대출 리스트를 불러오지 못했어요.</div>';
+  const q = adLoanNorm(AD.loanQ);
+  const arr = AD.loans.filter(x => {
+    if (!q) return true;
+    const L = x.libs || {};
+    const hay = adLoanNorm([x.title, x.author].concat(AD_LIBS.map(p => L[p[0]] || '')).join(' '));
+    return hay.indexOf(q) >= 0;
+  });
+  if (!arr.length) return '<div class="hbstatus">「' + esc(AD.loanQ) + '」에 맞는 책이 대출 리스트에 없어요.</div>';
+  const show = arr.slice(0, 40);
+  return '<div class="hbstatus">대출 리스트 ' + arr.length + '권' + (arr.length > show.length ? ' · 앞 ' + show.length + '권만 보여요' : '') + ' — 책을 누르면 아래에 채워져요</div>' +
+    '<div class="adloanlist">' + show.map(x => {
+      const L = x.libs || {};
+      const on = x.id === AD.loanSel;
+      const calls = AD_LIBS.map(p => L[p[0]] ? p[1] + ' ' + L[p[0]] : '').filter(Boolean);
+      return '<button type="button" class="adloanitem" data-act="adloan" data-id="' + esc(x.id) + '" aria-pressed="' + on + '">' +
+        (x.cover ? '<img src="' + esc(hbCover(x.cover)) + '" alt="" loading="lazy">' : '<span class="nocov">📘</span>') +
+        '<span class="t"><b>' + esc(x.title) + '</b><small>' + esc(calls.slice(0, 2).join(' · ') || x.author || '') + '</small></span></button>';
+    }).join('') + '</div>';
+}
+
+function adModeBodyHtml(){
+  if (AD.mode === 'search'){
+    let h = '<form class="hbform" id="adform" role="search">' +
+      '<input id="adq" type="search" inputmode="search" autocomplete="off" placeholder="책 제목 (예: 시간을 파는 상점)" aria-label="빌릴 책 검색" value="' + esc(AD.qDraft || AD.q || '') + '">' +
+      '<button type="submit" class="rebtn">🔍 검색</button></form>';
+    if (AD.busy) h += '<div class="hbstatus">한책 책나무에서 찾는 중… 잠시만 기다려 주세요.</div>';
+    else if (AD.err) h += '<div class="hbstatus err">' + esc(AD.err) + '</div>';
+    if (AD.items.length){
+      h += '<div class="hbcands" role="listbox" aria-label="검색 결과">' + AD.items.map(it => {
+        const k = hbItemKey(it), on = k === AD.selKey;
+        return '<button type="button" class="hbcand" data-act="adcand" data-k="' + esc(k) + '" aria-pressed="' + on + '">' +
+          (it.cover ? '<img src="' + esc(hbCover(it.cover)) + '" alt="" loading="lazy">' : '') +
+          '<span class="t"><b>' + esc(it.title) + '</b><small>' + esc([it.author, it.publisher].filter(Boolean).join(' · ')) + '</small></span>' +
+        '</button>';
+      }).join('') + '</div>';
+      if (AD.detBusy) h += '<div class="hbstatus">책 정보를 불러오는 중…</div>';
+    }
+    return h;
+  }
+  if (AD.mode === 'loans'){
+    let h = '<form class="hbform" id="adloanform" role="search">' +
+      '<input id="adloanq" type="search" inputmode="search" autocomplete="off" placeholder="대출 리스트에서 제목·청구기호로 찾기" aria-label="대출 리스트에서 찾을 책" value="' + esc(AD.loanQ_draft || '') + '">' +
+      '<button type="submit" class="rebtn">🔍 찾기</button></form>' +
+      '<div id="adloanout">' + adLoanListHtml() + '</div>';
+    return h;
+  }
+  return '<p class="rehint">아래에 책 제목·작가·도서관별 청구기호를 직접 적어 넣으세요.</p>';
+}
+
+function adSheetHtml(){
+  const modes = [['search', '🔎 책 검색'], ['loans', '📚 대출 리스트에서'], ['manual', '✏️ 직접 입력']];
+  const mtabs = modes.map(([v, t]) => '<button type="button" class="' + '' + '" data-act="admode" data-v="' + v + '" aria-pressed="' + (AD.mode === v) + '">' + t + '</button>').join('');
+  const busyDet = (AD.mode === 'search' && AD.detBusy);
+  let h = '<div class="addsheet">' +
+    '<h3 id="sheet-title">＋ 내가 빌릴 책 추가</h3>' +
+    '<p class="rehint">찾은 책이나 대출 리스트에서 고른 책, 직접 적은 책을 「지남매 위클리 북」의 아이·월·주차에 넣어요. 넣은 책은 아이폰과 컴퓨터에 함께 보여요.</p>' +
+    '<div class="retabs admodes" role="group" aria-label="책 고르는 방법">' + mtabs + '</div>' +
+    adModeBodyHtml() +
+    (busyDet ? '' : adDraftHtml()) +
+    adOptionsHtml() +
+    '<div class="adsave"><button type="button" class="rebtn" data-act="adsave"' + ((AD.saving || !AD.draft || busyDet) ? ' disabled' : '') + '>' + (AD.saving ? '넣는 중…' : '📅 위클리 북에 넣기') + '</button></div>' +
+    (AD.msg ? '<div class="admsg">' + esc(AD.msg) + '</div>' : '') +
+  '</div>';
+  return h;
+}
+
+function adSetMode(v){
+  if (v === AD.mode) return;
+  AD.mode = v; AD.msg = ''; AD.err = '';
+  if (v === 'manual' && !AD.draft) AD.draft = adEmptyDraft();
+  if (v === 'loans' && !AD.loans && !AD.loanBusy) adLoadLoans();
+  adRender();
+}
+
+async function adSearch(q){
+  AD.q = q; AD.qDraft = q; AD.busy = true; AD.err = ''; AD.items = []; AD.selKey = ''; AD.detBusy = false; AD.msg = '';
+  adRender();
+  const seq = ++AD.seq;
+  try {
+    const items = await hbApiSearch(q);
+    if (seq !== AD.seq) return;
+    AD.busy = false; AD.items = Array.isArray(items) ? items : [];
+    if (!AD.items.length) AD.err = '「' + q + '」 검색 결과가 없어요. 직접 입력에서 책을 적어 넣을 수도 있어요.';
+  } catch (e) {
+    if (seq !== AD.seq) return;
+    AD.busy = false;
+    AD.err = '검색하지 못했어요 — ' + ((e && e.message) || '연결을 확인해 주세요');
+  }
+  if (sheetSlot && sheetSlot.add) adRender();
+}
+
+async function adPickCand(k){
+  const it = AD.items.filter(x => hbItemKey(x) === k)[0];
+  if (!it) return;
+  AD.selKey = k; AD.detBusy = true; AD.msg = '';
+  adRender();
+  const seq = ++AD.seq;
+  let bk = {title: it.title, author: it.author, publisher: it.publisher, cover: it.cover, summary: '', adv4: '', isbn: '', categories: []};
+  try {
+    const d = await hbApiDetail(it, true);
+    if (seq === AD.seq && d && d.book) bk = Object.assign(bk, d.book);
+  } catch (e) { /* 상세를 못 받아도 목록 정보로 넣을 수 있게 */ }
+  if (seq !== AD.seq) return;
+  AD.detBusy = false;
+  AD.draft = {
+    ti: bk.title || it.title || '', au: bk.author || it.author || '', pub: bk.publisher || it.publisher || '',
+    cv: bk.cover || it.cover || '', sm: bk.summary || '', adv: bk.adv4 || '', isbn: bk.isbn || '',
+    src: it.source || 'aladin', sid: String(it.id || ''), cats: bk.categories || [], note: '',
+    calls: {tamna: '', udang: '', kkumbadang: '', halla: '', gijeok: ''}
+  };
+  if (sheetSlot && sheetSlot.add) adRender();
+  const el = $('addraft');
+  if (el && el.scrollIntoView) { try { el.scrollIntoView({block: 'nearest'}); } catch (e) {} }
+}
+
+function adPickLoan(id){
+  const x = (AD.loans || []).filter(y => y.id === id)[0];
+  if (!x) return;
+  AD.loanSel = id; AD.msg = '';
+  const L = x.libs || {};
+  AD.draft = {
+    ti: x.title || '', au: x.author || '', pub: '', cv: x.cover || '', sm: '', adv: '', isbn: '',
+    src: 'loans', sid: String(x.id || ''), cats: [], note: '',
+    calls: {tamna: L.tamna || '', udang: L.udang || '', kkumbadang: L.kkumbadang || '', halla: L.halla || '', gijeok: L.gijeok || ''}
+  };
+  adRender();
+  const el = $('addraft');
+  if (el && el.scrollIntoView) { try { el.scrollIntoView({block: 'nearest'}); } catch (e) {} }
+}
+
+async function adLoadLoans(){
+  AD.loanBusy = true; AD.loanErr = '';
+  const out = $('adloanout');
+  if (out) { out.innerHTML = adLoanListHtml(); adHookImgs(out); }
+  const seq = ++AD.loanSeq;
+  try {
+    let items = null;
+    if (SYNC.backend){
+      const r = await fetch('api/loans-state', {cache: 'no-store'});
+      if (!r.ok) throw new Error('http ' + r.status);
+      const d = await r.json();
+      items = (d && d.data && d.data.items) || null;
+    } else {
+      const r = await fetch('https://book-tree-2b31b-default-rtdb.firebaseio.com/jinammae_loans/pop-2026.json', {cache: 'no-store'});
+      if (!r.ok) throw new Error('http ' + r.status);
+      const d = await r.json();
+      items = (d && d.items) || null;
+    }
+    if (seq !== AD.loanSeq) return;
+    AD.loans = items ? Object.keys(items).map(k => items[k]).filter(x => x && typeof x === 'object' && x.title) : [];
+    AD.loans.forEach(x => { if (!x.id) x.id = ''; });
+    AD.loans.sort((a, b) => String(a.tab || '').localeCompare(String(b.tab || '')) || String(a.id).localeCompare(String(b.id)));
+  } catch (e) {
+    if (seq !== AD.loanSeq) return;
+    AD.loanErr = '도서관 대출 리스트를 불러오지 못했어요 — ' + ((e && e.message) || '연결을 확인해 주세요');
+  }
+  AD.loanBusy = false;
+  if (sheetSlot && sheetSlot.add && AD.mode === 'loans'){
+    const o = $('adloanout');
+    if (o) { o.innerHTML = adLoanListHtml(); adHookImgs(o); }
+  }
+}
+
+function adSave(){
+  if (AD.saving) return;
+  const d = AD.draft;
+  if (!d){ toast('책을 먼저 고르거나 직접 적어 주세요'); return; }
+  const ti = String(d.ti || '').replace(/\s+/g, ' ').trim().slice(0, 120);
+  if (!ti){ AD.msg = '책 제목을 적어 주세요.'; adRender(); return; }
+  const child = (AD.child === 'won') ? 'won' : 'hwan';
+  const mk = adCurMonth();
+  const w = Math.min(4, Math.max(1, Number(AD.week) || 1));
+  const norm = hbNorm(ti);
+  const dup = booksOf(mk, child).some(x => hbNorm(x.ti) === norm);
+  if (dup){ AD.msg = '『' + ti + '』은 이미 ' + MONTHS[mk].title + ' ' + adChildName(child) + ' 목록에 있어요.'; adRender(); return; }
+  const used = customBooks(mk, child).map(b => Number(b.cid) || 0);
+  const cid = String((used.length ? Math.max.apply(null, used) : 0) + 1).padStart(2, '0');
+  const calls = d.calls || {};
+  const callTrim = k => String(calls[k] || '').replace(/\s+/g, ' ').trim();
+  const tamna = callTrim('tamna'), kkum = callTrim('kkumbadang'), halla = callTrim('halla');
+  const extra = [];
+  if (callTrim('udang')) extra.push('우당 ' + callTrim('udang'));
+  if (callTrim('gijeok')) extra.push('기적 ' + callTrim('gijeok'));
+  const memo = String(d.note || '').trim();
+  const srcNote = d.src === 'loans' ? '도서관 대출 리스트에서 추가' : (d.src === 'manual' ? '내가 직접 추가' : '한책 책나무에서 추가');
+  const no = [srcNote].concat(extra).concat(memo ? [memo] : []).join(' · ').slice(0, 200);
+  const obj = {
+    ti: ti,
+    au: String(d.au || '').trim().slice(0, 80),
+    pub: String(d.pub || '').trim().slice(0, 60),
+    cv: String(d.cv || '').trim(),
+    sm: String(d.sm || '').slice(0, 600),
+    adv: String(d.adv || '').slice(0, 400),
+    isbn: String(d.isbn || ''),
+    src: String(d.src || 'manual').slice(0, 12), sid: String(d.sid || ''),
+    ser: '', vol: null,
+    w: w, ar: (d.cats && d.cats.length) ? hbArea(d.cats) : '기타', lv: '내가 빌릴 책',
+    no: no,
+    at: Date.now(),
+    ta: tamna ? ['part', tamna, ''] : ['none', '', ''],
+    kk: kkum ? ['part', kkum, ''] : ['none', '', ''],
+    ha: halla ? ['part', halla, ''] : ['none', '', '']
+  };
+  const key = customKey(mk, child, cid);
+  AD.saving = true; AD.msg = '';
+  lsetMany({[key]: JSON.stringify(obj)});
+  afterCustomChange();
+  AD.saving = false;
+  if (MONTH !== mk || (tab !== 'road' && tab !== child)){
+    MONTH = mk; MO = MONTHS[mk]; lset('plan_month', MONTH);
+    tab = child;
+  }
+  week = 'all'; libf = 'all';
+  closeInfo();
+  render();
+  toast('『' + ti + '』을 ' + MONTHS[mk].title + ' ' + adChildName(child) + ' ' + w + '주차에 넣었어요');
+}
+
 /* ───────────── 그리기 ───────────── */
 function renderTabs(){
   [...tabsEl.querySelectorAll('.tab')].forEach(t => {
@@ -3345,6 +3691,7 @@ function render(){
   if (LIBRUN.on) stopLibRun();   /* 화면을 바꾸면 진행 중인 새로고침은 멈춘다 */
   renderHead();
   renderTabs();
+  renderAddBar();
   renderProgress();
   renderFilters();
   renderBtSync();
@@ -4030,6 +4377,18 @@ sheet.addEventListener('click', e => {
   const el = e.target.closest('[data-act]');
   if (!el || !sheetSlot) return;
   const act = el.dataset.act;
+  if (act === 'admode'){ adSetMode(el.dataset.v); return; }
+  if (act === 'adopt'){
+    let v = el.dataset.v;
+    const k = el.dataset.k;
+    if (k === 'week') v = Number(v);
+    AD[k] = v; AD.msg = '';
+    adRender();
+    return;
+  }
+  if (act === 'adcand'){ adPickCand(el.dataset.k); return; }
+  if (act === 'adloan'){ adPickLoan(el.dataset.id); return; }
+  if (act === 'adsave'){ adSave(); return; }
   if (act === 'author'){
     openAuthorSheet(el.dataset.author);
     return;
@@ -4099,6 +4458,45 @@ document.addEventListener('click', e => {
   if (!b) return;
   toast('가족 기록과 맞추는 중…');
   pullNow(false).then(ok => { if (ok) btFetch(); });
+});
+
+/* ＋ 내가 빌릴 책 추가 — 버튼·시트 입력 */
+const addbarEl = $('addbar');
+if (addbarEl) addbarEl.addEventListener('click', e => {
+  if (e.target.closest('[data-act="addbook"]')) openAddSheet();
+});
+sheetContent.addEventListener('input', e => {
+  const t = e.target;
+  if (!t || !(sheetSlot && sheetSlot.add)) return;
+  if (t.id === 'adq'){ AD.qDraft = t.value; return; }
+  if (t.id === 'adloanq'){
+    AD.loanQ_draft = t.value; AD.loanQ = t.value;
+    const out = $('adloanout');
+    if (out){ out.innerHTML = adLoanListHtml(); adHookImgs(out); }
+    return;
+  }
+  if (t.dataset && t.dataset.adf && AD.draft){ AD.draft[t.dataset.adf] = t.value; return; }
+  if (t.dataset && t.dataset.adcall && AD.draft){
+    if (!AD.draft.calls) AD.draft.calls = {tamna: '', udang: '', kkumbadang: '', halla: '', gijeok: ''};
+    AD.draft.calls[t.dataset.adcall] = t.value;
+  }
+});
+sheetContent.addEventListener('submit', e => {
+  if (!e.target || !(sheetSlot && sheetSlot.add)) return;
+  if (e.target.id === 'adform'){
+    e.preventDefault();
+    const q = ($('adq') && $('adq').value || '').trim();
+    if (!q){ toast('책 제목을 입력해 주세요'); return; }
+    adSearch(q);
+    return;
+  }
+  if (e.target.id === 'adloanform'){
+    e.preventDefault();
+    AD.loanQ = ($('adloanq') && $('adloanq').value || '').trim();
+    AD.loanQ_draft = AD.loanQ;
+    const out = $('adloanout');
+    if (out){ out.innerHTML = adLoanListHtml(); adHookImgs(out); }
+  }
 });
 
 render();
