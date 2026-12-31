@@ -206,23 +206,6 @@
     background: var(--accent);
     color: #fff;
   }
-  .open-new {
-    flex: 0 0 auto;
-    display: inline-flex;
-    align-items: center;
-    gap: 3px;
-    font-size: 12px;
-    font-weight: 700;
-    line-height: 1.2;
-    color: var(--accent);
-    text-decoration: none;
-    background: var(--accent-bg);
-    padding: 4px 10px;
-    min-height: 28px;
-    border-radius: 8px;
-    white-space: nowrap;
-  }
-  .open-new:active { transform: scale(.97); }
   main {
     flex: 1 1 auto;
     min-height: 0;
@@ -295,7 +278,6 @@
         <button type="button" class="tab" role="tab" id="tab-ebook" data-key="ebook" aria-controls="panel-ebook" aria-selected="false">내 전자도서관 이북 검색</button>
         <button type="button" class="tab" role="tab" id="tab-guinness" data-key="guinness" aria-controls="panel-guinness" aria-selected="false">지남매 기네스 지급표</button>
       </div>
-      <a class="open-new" id="openNew" href="../" target="_blank" rel="noopener">새 창으로 열기 ↗</a>
     </div>
   </header>
 
@@ -328,7 +310,6 @@
 
   var currentKey = null;
   var tabs = Array.prototype.slice.call(document.querySelectorAll('.tab'));
-  var openNew = document.getElementById('openNew');
   var loaded = {};
 
   function esc(s){
@@ -363,12 +344,11 @@
         // 너무 오래 걸리면 안내 문구를 바꿔요.
         setTimeout(function(){
           if(loading && !loading.classList.contains('hide')){
-            loading.textContent = '불러오는 중… 인터넷 연결이 느리면 오른쪽 “새 창으로 열기”를 눌러 주세요.';
+            loading.textContent = '불러오는 중… 인터넷 연결을 확인한 뒤 잠시 후 새로고침해 주세요.';
           }
         }, 8000);
       }
     });
-    try { openNew.href = new URL(byKey[key].href, location.href).href; } catch(e){ openNew.href = byKey[key].href; }
     try { history.replaceState(null, '', '#' + key); } catch(e){}
     if(!opts || !opts.noScroll) { try { window.scrollTo(0, 0); } catch(e){} }
   }
