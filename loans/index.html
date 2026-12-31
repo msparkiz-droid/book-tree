@@ -760,19 +760,33 @@ function renderList(){
   hookCovers(list);
 }
 
-/* 화면에 보이거나 가까운 책부터 표지를 불러온다 (한꺼번에 많이 요청하지 않게) */
+/* 화면에 보이거나 아주 가까운 책부터 표지를 동시 2장까지만 불러온다
+   — 표지 요청이 몰려 「위클리 북에 보내기」가 기다리지 않게 */
+var COVER_MAX = 2, coverQueue = [], coverActive = 0;
+function pumpCovers(){
+  while (coverActive < COVER_MAX && coverQueue.length){
+    (function(job){
+      coverActive++;
+      var im = job.im, done = false;
+      function fin(){ if (done) return; done = true; coverActive--; pumpCovers(); }
+      im.addEventListener('load', fin);
+      im.addEventListener('error', function(){ im.remove(); fin(); });
+      im.src = job.src;
+    })(coverQueue.shift());
+  }
+}
 function hookCovers(root){
   if (!root) return;
-  var imgs = root.querySelectorAll('img');
-  Array.prototype.forEach.call(imgs, function(im){
-    im.addEventListener('error', function(){ im.remove(); });
-  });
+  /* 다시 그려져 화면에서 빠진 카드의 대기 작업은 버린다 */
+  coverQueue = coverQueue.filter(function(job){ return job.im && job.im.isConnected; });
   var lazy = root.querySelectorAll('img[data-src]');
   if (!lazy.length) return;
   function load(im){
     if (!im.dataset.src) return;
-    im.src = im.dataset.src;
+    var src = im.dataset.src;
     delete im.dataset.src;
+    coverQueue.push({im: im, src: src});
+    pumpCovers();
   }
   if (!('IntersectionObserver' in window)){
     Array.prototype.forEach.call(lazy, load);
@@ -782,7 +796,7 @@ function hookCovers(root){
     entries.forEach(function(en){
       if (en.isIntersecting){ io.unobserve(en.target); load(en.target); }
     });
-  }, {rootMargin: '500px 0px'});
+  }, {rootMargin: '80px 0px'});
   Array.prototype.forEach.call(lazy, function(im){ io.observe(im); });
 }
 
@@ -908,6 +922,7 @@ function openSendSheet(id){
   S.sheet = {kind:'send', id:id, child:'hwan', month:defaultMonth(), week:1, msg:'', saving:false};
   renderSheet();
   showSheet();
+  prefetchWeekly(S.sheet.month, S.sheet.child);
 }
 
 function libCallsLine(it){
@@ -946,40 +961,73 @@ function sendSheetHtml(){
     (sh.msg ? '<div class="sheetmsg">' + esc(sh.msg) + '</div>' : '');
 }
 
-function fetchWeeklyState(){
-  if (S.backend){
-    return fetch('api/weekly-state', {cache:'no-store'}).then(function(r){
-      if (!r.ok) throw new Error('http ' + r.status);
-      return r.json();
-    }).then(function(d){ return (d && d.state && typeof d.state === 'object') ? d.state : {}; });
-  }
-  return fetch(fbUrl(WEEKLY_PATH), {cache:'no-store'}).then(function(r){
+/* ── 위클리 북에 보내기: 그 달·아이의 직접 추가 칸만 본다 ──
+   웹은 Firebase 에서 plan_<달>_custom_<아이>_ 로 시작하는 키만 범위 질의로 읽고 한 번만 PUT,
+   미니앱은 백엔드 api/send-to-weekly 한 번으로 확인·저장을 함께 끝낸다. */
+var wkCache = {};   /* pre → {at, entries} — 시트를 열 때 미리 받아 두는 직전 1회 캐시(8초) */
+var wkPending = {}; /* pre → 받아 오는 중인 Promise (미리 받기와 보내기가 같은 요청을 나눠 쓴다) */
+
+function weeklyPrefix(month, child){ return 'plan_' + month + '_custom_' + child + '_'; }
+
+function fetchWeeklyPrefix(pre, signal){
+  var q = '?orderBy=%22%24key%22&startAt=%22' + encodeURIComponent(pre) + '%22&endAt=%22' + encodeURIComponent(pre + '~') + '%22';
+  return fetch(fbUrl(WEEKLY_PATH) + q, {cache:'no-store', signal: signal}).then(function(r){
     if (!r.ok) throw new Error('http ' + r.status);
     return r.json();
   }).then(function(d){ return (d && typeof d === 'object') ? d : {}; });
 }
 
-function putWeeklyKey(key, value){
-  if (S.backend){
-    var upd = {}; upd[key] = value;
-    return fetch('api/weekly-state', {
-      method:'POST', headers:{'Content-Type':'application/json'},
-      body: JSON.stringify({updates: upd})
-    }).then(function(r){
-      if (!r.ok) throw new Error('http ' + r.status);
-      return r.json();
-    }).then(function(d){
-      if (d && d.ok === false) throw new Error('저장하지 못했어요');
-      return true;
+function prefetchWeekly(month, child){
+  if (S.backend) return;   /* 미니앱은 서버가 한 번에 확인한다 */
+  var pre = weeklyPrefix(month, child);
+  var c = wkCache[pre];
+  if ((c && Date.now() - c.at < 8000) || wkPending[pre]) return;
+  var p = fetchWeeklyPrefix(pre).then(function(entries){
+    wkCache[pre] = {at: Date.now(), entries: entries};
+    delete wkPending[pre];
+    return entries;
+  }, function(err){ delete wkPending[pre]; throw err; });
+  wkPending[pre] = p;
+  p.catch(function(){});
+}
+
+function weeklyPrefixEntries(pre, signal){
+  var c = wkCache[pre];
+  if (c && Date.now() - c.at < 8000) return Promise.resolve(c.entries);
+  var hadPending = !!wkPending[pre];
+  var p = wkPending[pre] || fetchWeeklyPrefix(pre, signal);
+  return p.then(function(entries){
+    wkCache[pre] = {at: Date.now(), entries: entries};
+    delete wkPending[pre];
+    return entries;
+  }, function(err){
+    delete wkPending[pre];
+    if (!hadPending) throw err;
+    return fetchWeeklyPrefix(pre, signal).then(function(entries){
+      wkCache[pre] = {at: Date.now(), entries: entries};
+      return entries;
     });
-  }
+  });
+}
+
+function putWeeklyKey(key, value, signal){
   return fetch(fbUrl(WEEKLY_PATH + '/' + encodeURIComponent(key)), {
-    method:'PUT', headers:{'Content-Type':'application/json'},
+    method:'PUT', headers:{'Content-Type':'application/json'}, signal: signal,
     body: JSON.stringify(String(value))
   }).then(function(r){
     if (!r.ok) throw new Error('http ' + r.status);
     return true;
   });
+}
+
+function sendTimeout(ms){
+  var out = {signal: undefined, cancel: function(){}};
+  if (typeof AbortController !== 'function') return out;
+  var ctl = new AbortController();
+  var t = setTimeout(function(){ try { ctl.abort(); } catch(e){} }, ms);
+  out.signal = ctl.signal;
+  out.cancel = function(){ clearTimeout(t); };
+  return out;
 }
 
 function buildWeeklyObj(it, week, child){
@@ -1006,6 +1054,46 @@ function buildWeeklyObj(it, week, child){
   };
 }
 
+function sendToWeeklyBackend(it, month, child, week, signal){
+  return fetch('api/send-to-weekly', {
+    method:'POST', headers:{'Content-Type':'application/json'}, cache:'no-store', signal: signal,
+    body: JSON.stringify({item: it, month: month, child: child, week: week})
+  }).then(function(r){
+    if (!r.ok) throw new Error('http ' + r.status);
+    return r.json();
+  }).then(function(d){
+    if (!d || d.ok === false) throw new Error((d && d.error) || '저장하지 못했어요 — 잠시 뒤 다시 눌러 주세요');
+    if (d.dup) return {dup: true};
+    return {dup: false, key: d.key};
+  });
+}
+
+function sendToWeeklyWeb(it, month, child, week, signal){
+  var pre = weeklyPrefix(month, child);
+  return weeklyPrefixEntries(pre, signal).then(function(entries){
+    var max = 0, dup = false;
+    Object.keys(entries || {}).forEach(function(k){
+      if (k.indexOf(pre) !== 0) return;
+      var cid = k.slice(pre.length);
+      if (!/^\d{2}$/.test(cid)) return;
+      max = Math.max(max, Number(cid) || 0);
+      var v = null;
+      try { v = JSON.parse(entries[k]); } catch(e){ v = (entries[k] && typeof entries[k] === 'object') ? entries[k] : null; }
+      if (v && v.ti && normTitle(v.ti) === normTitle(it.title)) dup = true;
+    });
+    if (dup) return {dup: true};
+    var key = pre + String(max + 1).padStart(2, '0');
+    var obj = buildWeeklyObj(it, week, child);
+    return putWeeklyKey(key, JSON.stringify(obj), signal).then(function(){
+      try {
+        var c = wkCache[pre];
+        if (c && c.entries){ c.entries[key] = JSON.stringify(obj); c.at = Date.now(); }
+      } catch(e){}
+      return {dup: false, key: key};
+    });
+  });
+}
+
 function doSend(){
   var sh = S.sheet;
   if (!sh || sh.kind !== 'send' || sh.saving) return;
@@ -1014,30 +1102,33 @@ function doSend(){
   sh.saving = true; sh.msg = '';
   renderSheet();
   var mk = sh.month, child = sh.child, w = sh.week;
-  fetchWeeklyState().then(function(state){
-    var pre = 'plan_' + mk + '_custom_' + child + '_';
-    var max = 0, dup = false;
-    Object.keys(state || {}).forEach(function(k){
-      if (k.indexOf(pre) !== 0) return;
-      var cid = k.slice(pre.length);
-      if (!/^\d{2}$/.test(cid)) return;
-      max = Math.max(max, Number(cid) || 0);
-      var v = null;
-      try { v = JSON.parse(state[k]); } catch(e){ v = null; }
-      if (v && v.ti && normTitle(v.ti) === normTitle(it.title)) dup = true;
-    });
-    if (dup) throw new Error('이미 ' + monthLabel(mk) + ' ' + (child === 'won' ? '원이' : '환이') + ' 목록에 보낸 책이에요.');
-    var cid = String(max + 1).padStart(2, '0');
-    var key = pre + cid;
-    var obj = buildWeeklyObj(it, w, child);
-    return putWeeklyKey(key, JSON.stringify(obj)).then(function(){
-      sh.saving = false;
-      closeSheet();
-      toast('「' + it.title + '」을 ' + monthLabel(mk) + ' ' + (child === 'won' ? '원이' : '환이') + ' ' + w + '주차에 보냈어요');
-    });
-  }).catch(function(err){
+  var tk = sendTimeout(8000);
+  var job = S.backend ? sendToWeeklyBackend(it, mk, child, w, tk.signal)
+                      : sendToWeeklyWeb(it, mk, child, w, tk.signal);
+  /* 8초 안에 끝나지 않으면(미리 받기와 같은 요청을 기다리는 경우까지) 멈추고 안내한다 */
+  var guard = new Promise(function(resolve, reject){
+    var timer = setTimeout(function(){
+      var e = new Error('timeout'); e.name = 'AbortError'; reject(e);
+    }, 8000);
+    job.then(function(r){ clearTimeout(timer); resolve(r); },
+             function(err){ clearTimeout(timer); reject(err); });
+  });
+  guard.then(function(res){
+    tk.cancel();
     sh.saving = false;
-    sh.msg = '보내지 못했어요 — ' + ((err && err.message) || '연결을 확인해 주세요');
+    if (res.dup){
+      sh.msg = '이미 ' + monthLabel(mk) + ' ' + (child === 'won' ? '원이' : '환이') + ' 목록에 보낸 책이에요.';
+      if (S.sheet === sh) renderSheet();
+      return;
+    }
+    closeSheet();
+    toast('「' + it.title + '」을 ' + monthLabel(mk) + ' ' + (child === 'won' ? '원이' : '환이') + ' ' + w + '주차에 보냈어요');
+  }).catch(function(err){
+    tk.cancel();
+    sh.saving = false;
+    var aborted = err && (err.name === 'AbortError' || /aborted/i.test(String(err.message || '')));
+    sh.msg = aborted ? '응답이 늦어요 — 잠시 뒤 다시 눌러 주세요.'
+                     : ('보내지 못했어요 — ' + ((err && err.message) || '연결을 확인해 주세요'));
     if (S.sheet === sh) renderSheet();
   });
 }
@@ -1338,6 +1429,7 @@ $('sheet').addEventListener('click', function(e){
     if (k === 'week') v = Number(v);
     sh[k] = v; sh.msg = '';
     renderSheet();
+    if (k === 'month' || k === 'child') prefetchWeekly(sh.month, sh.child);
     return;
   }
   if (act === 'sendgo'){ doSend(); return; }
