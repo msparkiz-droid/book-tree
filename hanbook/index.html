@@ -26,6 +26,22 @@
   --warn-bg:#fdf4e4;
   --danger:#b52b2b;
   --danger-bg:#fdecec;
+  /* 선정성·주의·위험 강조 색 */
+  --lv-high-bg:#ffe0e0;
+  --lv-high-line:#dc2626;
+  --lv-high-pill:#c81e1e;
+  --lv-high-ink:#7f1d1d;
+  --lv-high-strong:#991b1b;
+  --lv-cau-bg:#ffedd5;
+  --lv-cau-line:#ea580c;
+  --lv-cau-pill:#b91c1c;
+  --lv-cau-ink:#7c2d12;
+  --lv-cau-strong:#9a1c1c;
+  --lv-mild-bg:#fef0c7;
+  --lv-mild-line:#d97706;
+  --lv-mild-pill:#b45309;
+  --lv-mild-ink:#78350f;
+  --lv-mild-strong:#92400e;
   --shadow:0 2px 10px rgba(30,28,24,.06);
   --f-title:"Hahmlet",Georgia,serif;
   --f-body:"Pretendard",-apple-system,BlinkMacSystemFont,sans-serif;
@@ -47,6 +63,21 @@
     --warn-bg:#332614;
     --danger:#f07171;
     --danger-bg:#361c1c;
+    --lv-high-bg:#4a1616;
+    --lv-high-line:#f87171;
+    --lv-high-pill:#dc2626;
+    --lv-high-ink:#ffe4e4;
+    --lv-high-strong:#ffb3b3;
+    --lv-cau-bg:#41200d;
+    --lv-cau-line:#fb923c;
+    --lv-cau-pill:#c2410c;
+    --lv-cau-ink:#ffe8d6;
+    --lv-cau-strong:#ffb38a;
+    --lv-mild-bg:#3b2a0e;
+    --lv-mild-line:#f59e0b;
+    --lv-mild-pill:#b45309;
+    --lv-mild-ink:#ffe9b0;
+    --lv-mild-strong:#fcd34d;
     --shadow:0 2px 12px rgba(0,0,0,.35);
   }
   .btn-go{color:#0f231a}
@@ -74,11 +105,27 @@ body{padding-bottom:calc(28px + env(safe-area-inset-bottom))}
 .search-in:focus{border-color:var(--accent)}
 .btn-go{border:0;background:linear-gradient(135deg,var(--accent),var(--accent2));color:#fff;font-family:var(--f-body);font-size:calc(15px * var(--s));font-weight:700;padding:0 16px;border-radius:12px;cursor:pointer;white-space:nowrap}
 .btn-go:active{transform:scale(.97)}
-.scan-row{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:10px;flex-wrap:wrap}
-.btn-scan{display:inline-flex;align-items:center;gap:7px;border:1.5px dashed var(--accent);background:var(--accent-bg);color:var(--accent);font-family:var(--f-body);font-size:calc(14px * var(--s));font-weight:700;padding:9px 14px;border-radius:11px;cursor:pointer}
+.scan-row{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:12px;flex-wrap:wrap}
+.scan-btns{display:flex;gap:8px;flex-wrap:wrap;width:100%}
+.btn-scan{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:44px;border:1.5px solid var(--accent);background:var(--accent-bg);color:var(--accent);font-family:var(--f-body);font-size:calc(14px * var(--s));font-weight:700;padding:9px 13px;border-radius:11px;cursor:pointer;flex:1 1 auto;white-space:nowrap}
+.btn-scan.pri{background:linear-gradient(135deg,var(--accent),var(--accent2));color:#fff;border-color:transparent}
 .btn-scan:active{transform:scale(.98)}
 .hint{font-size:calc(12.5px * var(--s));color:var(--ink2);margin:0;line-height:1.45}
-input[type="file"]{display:none}
+input[type="file"]{position:absolute;width:1px;height:1px;opacity:0;overflow:hidden;clip:rect(0 0 0 0);pointer-events:none}
+
+/* 실시간 카메라 스캔 모달 */
+.scan-modal{position:fixed;inset:0;z-index:90;display:flex;align-items:center;justify-content:center;padding:16px}
+.scan-modal[hidden]{display:none}
+.scan-bg{position:absolute;inset:0;background:rgba(10,14,10,.72)}
+.scan-panel{position:relative;z-index:1;width:100%;max-width:460px;background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:18px;padding:14px 14px calc(16px + env(safe-area-inset-bottom));box-shadow:0 12px 40px rgba(0,0,0,.4)}
+.scan-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px;font-size:calc(15px * var(--s))}
+.scan-x{width:44px;height:44px;border-radius:99px;border:1px solid var(--line);background:var(--paper2);color:var(--ink2);font-size:16px;cursor:pointer}
+.scan-cam{position:relative;width:100%;aspect-ratio:4/3;background:#000;border-radius:12px;overflow:hidden}
+.scan-cam video{width:100%;height:100%;object-fit:cover;display:block}
+.scan-frame{position:absolute;left:4%;right:4%;top:30%;height:40%;border:2.5px solid #fff;border-radius:10px;box-shadow:0 0 0 9999px rgba(0,0,0,.28)}
+.scan-msg{margin:10px 0 0;font-size:calc(13.5px * var(--s));line-height:1.5;color:var(--ink2);min-height:2.4em}
+.scan-alt{margin-top:10px;display:flex}
+.scan-alt .btn-scan{width:100%}
 
 /* Notice */
 .notice{margin-top:12px;background:var(--paper2);border:1px solid var(--line);border-radius:12px;padding:10px 13px;font-size:calc(12.5px * var(--s));line-height:1.55;color:var(--ink2)}
@@ -88,7 +135,7 @@ input[type="file"]{display:none}
 .status{margin-top:12px;padding:11px 14px;border-radius:12px;font-size:calc(14px * var(--s));line-height:1.5;display:none}
 .status.show{display:block}
 .status.info{background:var(--paper2);border:1px solid var(--line);color:var(--ink)}
-.status.err{background:var(--danger-bg);border:1px solid color-mix(in srgb,var(--danger) 35%,transparent);color:var(--danger)}
+.status.err{background:var(--lv-high-bg);border:1.5px solid var(--lv-high-line);color:var(--lv-high-strong);font-weight:600}
 
 /* Candidate picker */
 .cands{margin-top:14px;display:none}
@@ -106,18 +153,21 @@ input[type="file"]{display:none}
 /* Book Report Card */
 .report{margin-top:16px;background:var(--card);border:1px solid var(--line);border-radius:18px;padding:16px;box-shadow:var(--shadow);display:none}
 .report.show{display:block}
+.report.tone-danger{border:2px solid var(--lv-high-line);box-shadow:0 0 0 3px color-mix(in srgb,var(--lv-high-line) 16%,transparent),var(--shadow)}
+.report.tone-warn{border:2px solid var(--lv-cau-line);box-shadow:0 0 0 3px color-mix(in srgb,var(--lv-cau-line) 16%,transparent),var(--shadow)}
+.report.tone-mild{border:1.5px solid var(--lv-mild-line)}
 .book-top{display:flex;gap:14px;align-items:flex-start}
 .book-cov{width:88px;height:124px;border-radius:9px;object-fit:cover;background:var(--paper2);border:1px solid var(--line);flex-shrink:0;box-shadow:0 3px 8px rgba(0,0,0,.1)}
 .book-info{min-width:0;flex:1}
 .badge-overall{display:inline-flex;align-items:center;gap:5px;font-size:calc(12.5px * var(--s));font-weight:800;padding:4px 10px;border-radius:99px;margin-bottom:7px}
 .badge-overall.safe{background:var(--accent-bg);color:var(--accent)}
-.badge-overall.mild{background:var(--warn-bg);color:var(--warn)}
-.badge-overall.warn{background:var(--warn-bg);color:var(--warn);border:1px solid color-mix(in srgb,var(--warn) 40%,transparent)}
-.badge-overall.danger{background:var(--danger-bg);color:var(--danger);border:1px solid color-mix(in srgb,var(--danger) 40%,transparent)}
+.badge-overall.mild{background:var(--lv-mild-pill);color:#fff}
+.badge-overall.warn{background:var(--lv-cau-pill);color:#fff}
+.badge-overall.danger{background:var(--lv-high-pill);color:#fff;font-size:calc(13.5px * var(--s));padding:5px 12px;letter-spacing:-.01em}
 .book-ti{margin:0;font-family:var(--f-title);font-size:calc(20px * var(--s));line-height:1.3;font-weight:700;word-break:keep-all}
 .book-au{margin:6px 0 0;font-size:calc(13.5px * var(--s));color:var(--ink2);line-height:1.45}
 .book-isbn{margin:6px 0 0;font-family:var(--f-mono);font-size:calc(12px * var(--s));color:var(--ink2)}
-.heur-note{margin:0 0 8px;font-size:calc(12px * var(--s));line-height:1.5;color:var(--warn);background:var(--warn-bg);border-radius:8px;padding:7px 9px;word-break:keep-all}
+.heur-note{margin:0 0 8px;font-size:calc(12px * var(--s));line-height:1.5;color:var(--lv-mild-ink);background:var(--lv-mild-bg);border:1px solid var(--lv-mild-line);border-radius:8px;padding:7px 9px;word-break:keep-all}
 .cats{display:flex;flex-wrap:wrap;gap:5px;margin-top:8px}
 .cat-tag{font-size:calc(11.5px * var(--s));padding:2px 8px;border-radius:6px;background:var(--paper2);color:var(--ink2);border:1px solid var(--line)}
 
@@ -126,6 +176,10 @@ input[type="file"]{display:none}
 .fam-item{background:var(--paper);border:1px solid var(--line);border-radius:12px;padding:9px 8px;text-align:center}
 .fam-who{font-size:calc(12px * var(--s));color:var(--ink2);font-weight:600}
 .fam-val{margin-top:4px;font-size:calc(13px * var(--s));font-weight:800;line-height:1.3;word-break:keep-all}
+.fam-item.g-high{background:var(--lv-high-bg);border-color:var(--lv-high-line)}
+.fam-item.g-high .fam-val{color:var(--lv-high-strong)}
+.fam-item.g-cau{background:var(--lv-cau-bg);border-color:var(--lv-cau-line)}
+.fam-item.g-cau .fam-val{color:var(--lv-cau-strong)}
 
 /* 6 Harm Criteria */
 .crit-sec{margin-top:16px;padding-top:14px;border-top:1px solid var(--line)}
@@ -133,14 +187,22 @@ input[type="file"]{display:none}
 .crit-grid{display:grid;grid-template-columns:1fr;gap:8px}
 @media (min-width:600px){.crit-grid{grid-template-columns:1fr 1fr}}
 .crit-card{border-radius:12px;padding:11px 12px;border:1px solid var(--line);background:var(--paper)}
-.crit-card.mild,.crit-card.warn,.crit-card.caution{background:var(--warn-bg);border-color:color-mix(in srgb,var(--warn) 35%,var(--line))}
-.crit-card.높음{background:var(--danger-bg);border-color:color-mix(in srgb,var(--danger) 40%,var(--line))}
+.crit-card.mild{background:var(--lv-mild-bg);border:1.5px solid var(--lv-mild-line)}
+.crit-card.warn,.crit-card.caution{background:var(--lv-cau-bg);border:1.5px solid var(--lv-cau-line)}
+.crit-card.높음,.crit-card.danger{background:var(--lv-high-bg);border:2px solid var(--lv-high-line);box-shadow:0 0 0 3px color-mix(in srgb,var(--lv-high-line) 15%,transparent)}
 .crit-head{display:flex;align-items:center;justify-content:space-between;gap:8px}
 .crit-name{font-size:calc(13.5px * var(--s));font-weight:700;color:var(--ink2)}
-.crit-pill{font-size:calc(12.5px * var(--s));font-weight:800;padding:2px 9px;border-radius:99px;background:var(--accent-bg);color:var(--accent)}
-.crit-card.mild .crit-pill,.crit-card.warn .crit-pill,.crit-card.caution .crit-pill{background:color-mix(in srgb,var(--warn) 18%,transparent);color:var(--warn)}
-.crit-card.높음 .crit-pill{background:color-mix(in srgb,var(--danger) 18%,transparent);color:var(--danger)}
+.crit-card.mild .crit-name{color:var(--lv-mild-strong)}
+.crit-card.warn .crit-name,.crit-card.caution .crit-name{color:var(--lv-cau-strong)}
+.crit-card.높음 .crit-name,.crit-card.danger .crit-name{color:var(--lv-high-strong)}
+.crit-pill{font-size:calc(12.5px * var(--s));font-weight:800;padding:3px 10px;border-radius:99px;background:var(--accent-bg);color:var(--accent);white-space:nowrap}
+.crit-card.mild .crit-pill{background:var(--lv-mild-pill);color:#fff}
+.crit-card.warn .crit-pill,.crit-card.caution .crit-pill{background:var(--lv-cau-pill);color:#fff}
+.crit-card.높음 .crit-pill,.crit-card.danger .crit-pill{background:var(--lv-high-pill);color:#fff}
 .crit-note{margin:6px 0 0;font-size:calc(13px * var(--s));line-height:1.5;color:var(--ink);word-break:keep-all}
+.crit-card.mild .crit-note{color:var(--lv-mild-ink)}
+.crit-card.warn .crit-note,.crit-card.caution .crit-note{color:var(--lv-cau-ink)}
+.crit-card.높음 .crit-note,.crit-card.danger .crit-note{color:var(--lv-high-ink);font-weight:600}
 
 /* Summary */
 .sum-sec{margin-top:16px;padding-top:14px;border-top:1px solid var(--line)}
@@ -163,6 +225,10 @@ details.raw-box summary{cursor:pointer;font-size:calc(13px * var(--s));font-weig
 .rec-btn img{width:38px;height:54px;object-fit:cover;border-radius:5px;background:var(--paper2);flex-shrink:0;border:1px solid var(--line)}
 .rec-ti{font-size:calc(14px * var(--s));font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .rec-sub{font-size:calc(12px * var(--s));color:var(--ink2);margin-top:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rec-sub.tone-danger{color:var(--lv-high-strong);font-weight:800}
+.rec-sub.tone-warn{color:var(--lv-cau-strong);font-weight:800}
+.rec-item.tone-danger{border:1.5px solid var(--lv-high-line);background:var(--lv-high-bg)}
+.rec-item.tone-warn{border:1.5px solid var(--lv-cau-line);background:var(--lv-cau-bg)}
 .rec-del{border:0;background:transparent;color:var(--ink2);font-size:16px;padding:6px 8px;cursor:pointer;border-radius:8px;flex-shrink:0}
 .foot-note{margin-top:18px;font-size:calc(12px * var(--s));color:var(--ink2);line-height:1.6;text-align:center}
 
@@ -197,8 +263,9 @@ details.raw-box summary{cursor:pointer;font-size:calc(13px * var(--s));font-weig
 .aitem .ati{display:-webkit-box;font-weight:700;font-size:calc(14.5px * var(--s));line-height:1.35;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
 .aitem .asu{display:block;font-size:calc(12.5px * var(--s));color:var(--ink2);margin-top:4px;line-height:1.4}
 .aitem .abadge{display:inline-block;margin-top:5px;font-size:calc(11.5px * var(--s));font-weight:800;padding:2px 8px;border-radius:99px;background:var(--accent-bg);color:var(--accent)}
-.aitem .abadge.mild,.aitem .abadge.warn,.aitem .abadge.caution{background:var(--warn-bg);color:var(--warn)}
-.aitem .abadge.높음,.aitem .abadge.danger{background:var(--danger-bg);color:var(--danger)}
+.aitem .abadge.mild{background:var(--lv-mild-pill);color:#fff}
+.aitem .abadge.warn,.aitem .abadge.caution{background:var(--lv-cau-pill);color:#fff}
+.aitem .abadge.높음,.aitem .abadge.danger{background:var(--lv-high-pill);color:#fff}
 </style>
 </head>
 <body>
@@ -222,13 +289,24 @@ details.raw-box summary{cursor:pointer;font-size:calc(13px * var(--s));font-weig
       <input id="qInput" class="search-in" type="search" placeholder="책 제목 또는 바코드(ISBN) 입력" autocomplete="off">
       <button class="btn-go" type="submit">확인</button>
     </form>
-    <div class="scan-row" id="scanRow" style="display:none">
-      <label class="btn-scan" for="barcodeFile">
-        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg>
-        바코드 사진 찍기 / 올리기
-      </label>
-      <input id="barcodeFile" type="file" accept="image/*" capture="environment">
-      <p class="hint">책 뒤 바코드를 찍으면 ISBN으로 바로 찾아드려요.</p>
+    <div class="scan-row" id="scanRow">
+      <div class="scan-btns">
+        <button type="button" class="btn-scan pri" id="btnLiveScan">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg>
+          카메라로 바로 스캔
+        </button>
+        <label class="btn-scan" for="barcodeShoot">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg>
+          사진 찍기
+        </label>
+        <label class="btn-scan" for="barcodeFile">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="M21 15l-5-5L5 21"/></svg>
+          앨범에서 올리기
+        </label>
+      </div>
+      <input id="barcodeShoot" type="file" accept="image/*" capture="environment">
+      <input id="barcodeFile" type="file" accept="image/*">
+      <p class="hint" id="scanHint">책 뒤 바코드를 카메라로 비추거나 사진으로 찍으면 ISBN으로 바로 찾아드려요. 아이폰 사파리에서도 돼요.</p>
     </div>
     <p class="hint" id="searchHint" style="margin-top:10px">알라딘 · 예스24 · Open Library에서 책을 찾고, 책소개·분류로 <b>6가지 심의 기준</b>을 자동으로 살펴드려요.</p>
   </section>
@@ -252,6 +330,25 @@ details.raw-box summary{cursor:pointer;font-size:calc(13px * var(--s));font-weig
   </section>
 
   <p class="foot-note">한책 책나무 · 지남매 통합 홈의 6개 앱 중 하나예요.</p>
+</div>
+
+<div class="scan-modal" id="scanModal" hidden>
+  <div class="scan-bg" data-scan-close="1"></div>
+  <div class="scan-panel" role="dialog" aria-modal="true" aria-label="바코드 스캔">
+    <div class="scan-head">
+      <b>바코드 스캔</b>
+      <button type="button" class="scan-x" data-scan-close="1" aria-label="닫기">✕</button>
+    </div>
+    <div class="scan-cam" id="scanCam">
+      <video id="scanVideo" playsinline muted autoplay></video>
+      <div class="scan-frame" aria-hidden="true"></div>
+    </div>
+    <p class="scan-msg" id="scanMsg">카메라를 준비하는 중…</p>
+    <div class="scan-alt">
+      <label class="btn-scan" for="scanPhoto">📸 카메라가 잘 안 되면 사진으로 찍기</label>
+      <input id="scanPhoto" type="file" accept="image/*" capture="environment">
+    </div>
+  </div>
 </div>
 
 <div class="asheet" id="authorSheet" hidden>
@@ -957,11 +1054,19 @@ details.raw-box summary{cursor:pointer;font-size:calc(13px * var(--s));font-weig
     });
   }
 
+  function guideTone(v){
+    var s = String(v || '');
+    if(/비권장|성인/.test(s)) return ' g-high';
+    if(/무거움|확인/.test(s)) return ' g-cau';
+    return '';
+  }
+
   function renderBook(b){
-    if(!b){ reportCard.classList.remove('show'); reportCard.innerHTML = ''; return; }
+    if(!b){ reportCard.className = 'report'; reportCard.innerHTML = ''; return; }
     var adv = b.advisory || {};
     var fam = adv.family_guide || {};
     var crits = adv.criteria || [];
+    var tone = adv.overall_tone || 'safe';
     var catsHtml = (b.categories || []).slice(0, 4).map(function(c){ return '<span class="cat-tag">' + esc(c) + '</span>'; }).join('');
     var aladinLink = b.url || ('https://www.aladin.co.kr/search/wsearchresult.aspx?SearchTarget=Book&SearchWord=' + encodeURIComponent(b.title || ''));
     var yes24Link = 'https://www.yes24.com/Product/Search?domain=BOOK&query=' + encodeURIComponent(b.title || '');
@@ -984,9 +1089,9 @@ details.raw-box summary{cursor:pointer;font-size:calc(13px * var(--s));font-weig
       '</div>' +
 
       '<div class="fam-box">' +
-        '<div class="fam-item"><div class="fam-who">초6·중1 원이</div><div class="fam-val">' + esc(fam.won || '확인 필요') + '</div></div>' +
-        '<div class="fam-item"><div class="fam-who">중2·중3 환이</div><div class="fam-val">' + esc(fam.hwan || '확인 필요') + '</div></div>' +
-        '<div class="fam-item"><div class="fam-who">엄마 (성인)</div><div class="fam-val">' + esc(fam.mom || '무난') + '</div></div>' +
+        '<div class="fam-item' + guideTone(fam.won) + '"><div class="fam-who">초6·중1 원이</div><div class="fam-val">' + esc(fam.won || '확인 필요') + '</div></div>' +
+        '<div class="fam-item' + guideTone(fam.hwan) + '"><div class="fam-who">중2·중3 환이</div><div class="fam-val">' + esc(fam.hwan || '확인 필요') + '</div></div>' +
+        '<div class="fam-item' + (/비권장/.test(String(fam.mom || '')) ? ' g-high' : '') + '"><div class="fam-who">엄마 (성인)</div><div class="fam-val">' + esc(fam.mom || '무난') + '</div></div>' +
       '</div>' +
 
       '<div class="crit-sec">' +
@@ -1014,7 +1119,7 @@ details.raw-box summary{cursor:pointer;font-size:calc(13px * var(--s));font-weig
         '<a class="act-link" href="' + esc(nlLink) + '" target="_blank" rel="noopener">국립중앙도서관 검색 ↗</a>' +
       '</div>';
 
-    reportCard.classList.add('show');
+    reportCard.className = 'report show tone-' + tone;
     try { localStorage.setItem(LastKey, b.key || ''); } catch(e){}
   }
 
@@ -1023,12 +1128,14 @@ details.raw-box summary{cursor:pointer;font-size:calc(13px * var(--s));font-weig
     if(!currentRecent.length){ recentSec.style.display = 'none'; return; }
     recentSec.style.display = 'block';
     recentList.innerHTML = currentRecent.map(function(b, idx){
-      return '<div class="rec-item">' +
+      var rt = (b.advisory && b.advisory.overall_tone) || '';
+      var rtCls = (rt && rt !== 'safe') ? ' tone-' + rt : '';
+      return '<div class="rec-item' + rtCls + '">' +
         '<div class="rec-btn" role="button" tabindex="0" data-idx="' + idx + '" aria-label="' + esc(b.title) + ' 다시 보기">' +
           (b.cover ? '<img src="' + esc(coverSrc(b.cover)) + '" alt="" loading="lazy" referrerpolicy="no-referrer">' : '') +
           '<div style="min-width:0;flex:1">' +
             '<div class="rec-ti">' + esc(b.title) + '</div>' +
-            '<div class="rec-sub">' + esc((b.advisory && b.advisory.overall) ? b.advisory.overall : '') + '</div>' +
+            '<div class="rec-sub' + rtCls + '">' + esc((b.advisory && b.advisory.overall) ? b.advisory.overall : '') + '</div>' +
             authorLinkHtml(b.author) +
           '</div>' +
         '</div>' +
@@ -1100,37 +1207,473 @@ details.raw-box summary{cursor:pointer;font-size:calc(13px * var(--s));font-weig
     doSearch(qInput.value);
   });
 
-  /* ---------- 바코드 사진 (BarcodeDetector가 되는 브라우저에서만) ---------- */
-  if('BarcodeDetector' in window){
-    var scanRow = document.getElementById('scanRow');
-    scanRow.style.display = 'flex';
-    document.getElementById('searchHint').style.display = 'none';
-    var fileEl = document.getElementById('barcodeFile');
-    fileEl.addEventListener('change', function(){
-      var file = this.files && this.files[0];
-      if(!file) return;
-      var self = this;
-      setStatus('바코드 사진을 읽고 있어요...', 'info');
-      (async function(){
-        try {
-          var bitmap = await createImageBitmap(file);
-          var detector = new window.BarcodeDetector({ formats: ['ean_13', 'ean_8', 'upc_a', 'upc_e', 'code_128'] });
-          var codes = await detector.detect(bitmap);
-          var isbn = '';
-          for(var i = 0; i < codes.length; i++){
-            var raw = String(codes[i].rawValue || '').replace(/[^0-9Xx]/g, '');
-            if(/^(97[89]\d{10}|\d{9}[0-9Xx])$/.test(raw)){ isbn = raw; break; }
-          }
-          if(!isbn){ setStatus('바코드를 인식하지 못했어요. ISBN 숫자를 직접 입력해 주세요.', 'err'); return; }
-          qInput.value = isbn;
-          setStatus('바코드(' + isbn + ')를 읽었어요! 책 정보를 찾고 있어요...', 'info');
-          doSearch(isbn);
-        } catch(e){
-          setStatus('바코드 사진을 처리하지 못했어요. ISBN 숫자를 직접 입력해 주세요.', 'err');
-        } finally { self.value = ''; }
-      })();
+  /* ---------- 바코드 인식: ① 실시간 카메라(ZXing WASM) ② 사진 찍기 / 앨범에서 올리기 ----------
+     아이폰 사파리에는 BarcodeDetector가 없다. WASM으로 도는 barcode-detector@2 폴리필을 불러와
+     네이티브와 같은 방식(det.detect)으로 쓴다 (책벌레 페이지에서 검증된 방식). */
+  var BARCODE_FORMATS = ['ean_13', 'ean_8', 'code_128', 'upc_a', 'upc_e'];
+  var BD_POLY_URLS = [
+    'https://cdn.jsdelivr.net/npm/barcode-detector@2/dist/iife/pure.min.js',
+    'https://fastly.jsdelivr.net/npm/barcode-detector@2/dist/iife/pure.min.js',
+    'https://unpkg.com/barcode-detector@2/dist/iife/pure.js'
+  ];
+  var QUAGGA_URLS = [
+    'https://cdn.jsdelivr.net/npm/@ericblade/quagga2@1.8.4/dist/quagga.min.js',
+    'https://unpkg.com/@ericblade/quagga2@1.8.4/dist/quagga.min.js'
+  ];
+  var SCAN_READERS = ['ean_reader', 'ean_8_reader', 'upc_reader'];
+
+  function loadScript(src){
+    return new Promise(function(resolve, reject){
+      var existing = document.querySelector('script[data-src="' + src + '"]');
+      if(existing){
+        if(existing.getAttribute('data-loaded') === '1') return resolve();
+        existing.addEventListener('load', function(){ resolve(); });
+        existing.addEventListener('error', function(){ reject(new Error('load failed: ' + src)); });
+        return;
+      }
+      var s = document.createElement('script');
+      s.src = src;
+      s.setAttribute('data-src', src);
+      s.onload = function(){ s.setAttribute('data-loaded', '1'); resolve(); };
+      s.onerror = function(){ reject(new Error('load failed: ' + src)); };
+      document.head.appendChild(s);
     });
   }
+  function normalizeIsbn(raw){
+    var t = String(raw || '').replace(/[^0-9Xx]/g, '');
+    if(t.length === 13 && /^97[89]/.test(t)) return t;
+    if(t.length === 13) return t;
+    if(t.length === 10) return t.toUpperCase();
+    return '';
+  }
+  function isbn13ChecksumOk(code){
+    var t = String(code || '');
+    if(!/^97[89][0-9]{10}$/.test(t)) return false;
+    var sum = 0;
+    for(var i = 0; i < 12; i++) sum += Number(t.charAt(i)) * ((i % 2) ? 3 : 1);
+    return ((10 - (sum % 10)) % 10) === Number(t.charAt(12));
+  }
+  function ean13ChecksumOk(code){
+    var t = String(code || '');
+    if(!/^[0-9]{13}$/.test(t)) return false;
+    var sum = 0;
+    for(var i = 0; i < 12; i++) sum += Number(t.charAt(i)) * ((i % 2) ? 3 : 1);
+    return ((10 - (sum % 10)) % 10) === Number(t.charAt(12));
+  }
+  function isbnFromCodes(codes){
+    var fallback = '';
+    for(var i = 0; i < (codes || []).length; i++){
+      var isbn = normalizeIsbn(codes[i] && codes[i].rawValue);
+      if(!isbn || isbn.length !== 13) continue;
+      if(ean13ChecksumOk(isbn)) return isbn;
+      if(!fallback) fallback = isbn;
+    }
+    return fallback;
+  }
+  function barcodeDetectorCtor(){
+    try{
+      if(typeof window.BarcodeDetector === 'function') return { ctor: window.BarcodeDetector, kind: window.__bdWasmPoly ? 'wasm' : 'native' };
+      var api = window.BarcodeDetectionAPI;
+      if(api && typeof api.BarcodeDetector === 'function') return { ctor: api.BarcodeDetector, kind: 'wasm' };
+    }catch(e){}
+    return null;
+  }
+  function applyWasmHost(scriptUrl){
+    try{
+      var api = window.BarcodeDetectionAPI;
+      if(!api || typeof api.setZXingModuleOverrides !== 'function') return;
+      if(scriptUrl.indexOf('unpkg.com') >= 0){
+        api.setZXingModuleOverrides({
+          locateFile: function(path){
+            var m = /_(.+?)\.wasm$/.exec(path);
+            return 'https://unpkg.com/zxing-wasm@1.3.4/dist/' + (m ? m[1] : 'reader') + '/' + path;
+          }
+        });
+      }
+    }catch(e){}
+  }
+  var bdLoading = null;
+  function ensureBarcodeDetector(){
+    var found = barcodeDetectorCtor();
+    if(found) return Promise.resolve(found);
+    if(bdLoading) return bdLoading;
+    bdLoading = (async function(){
+      for(var i = 0; i < BD_POLY_URLS.length; i++){
+        var url = BD_POLY_URLS[i];
+        try{
+          await loadScript(url);
+          var f = barcodeDetectorCtor();
+          if(f){
+            if(f.kind === 'wasm'){
+              try{ window.BarcodeDetector = f.ctor; }catch(e){}
+              try{ window.__bdWasmPoly = true; }catch(e){}
+              applyWasmHost(url);
+            }
+            return f;
+          }
+        }catch(e){}
+      }
+      bdLoading = null;
+      throw new Error('BarcodeDetector를 준비하지 못했어요.');
+    })();
+    return bdLoading;
+  }
+  async function makeDetector(pack){
+    var ctor = pack.ctor;
+    try{ return new ctor({ formats: BARCODE_FORMATS.slice() }); }catch(e){}
+    try{
+      var sup = [];
+      try{ sup = await ctor.getSupportedFormats() || []; }catch(e){}
+      var use = BARCODE_FORMATS.filter(function(f){ return sup.indexOf(f) >= 0; });
+      if(!use.length && sup.indexOf('linear_codes') >= 0) use = ['linear_codes'];
+      if(use.length){ try{ return new ctor({ formats: use }); }catch(e){} }
+    }catch(e){}
+    return new ctor();
+  }
+  function ensureQuagga(){
+    if(window.Quagga) return Promise.resolve(window.Quagga);
+    return (async function(){
+      for(var i = 0; i < QUAGGA_URLS.length; i++){
+        try{
+          await loadScript(QUAGGA_URLS[i]);
+          if(window.Quagga) return window.Quagga;
+        }catch(e){}
+      }
+      throw new Error('바코드 스캐너를 불러오지 못했어요.');
+    })();
+  }
+
+  /* 캔버스 도움 함수 — 회전·확대·중앙 크롭·대비 보정 */
+  function rotateCanvas(src, deg){
+    var c = document.createElement('canvas');
+    var swap = (deg % 180) !== 0;
+    c.width = swap ? src.height : src.width;
+    c.height = swap ? src.width : src.height;
+    var ctx = c.getContext('2d');
+    ctx.translate(c.width / 2, c.height / 2);
+    ctx.rotate(deg * Math.PI / 180);
+    ctx.drawImage(src, -src.width / 2, -src.height / 2);
+    return c;
+  }
+  function scaleCanvas(src, maxSide){
+    var m = Math.max(src.width, src.height);
+    if(m <= maxSide) return src;
+    var k = maxSide / m;
+    var c = document.createElement('canvas');
+    c.width = Math.max(1, Math.round(src.width * k));
+    c.height = Math.max(1, Math.round(src.height * k));
+    var ctx = c.getContext('2d');
+    try{ ctx.imageSmoothingEnabled = true; ctx.imageSmoothingQuality = 'high'; }catch(e){}
+    ctx.drawImage(src, 0, 0, c.width, c.height);
+    return c;
+  }
+  function centerCropCanvas(src, ratio){
+    var w = Math.round(src.width * ratio), h = Math.round(src.height * ratio);
+    var x = Math.round((src.width - w) / 2), y = Math.round((src.height - h) / 2);
+    var c = document.createElement('canvas');
+    c.width = Math.max(1, w);
+    c.height = Math.max(1, h);
+    c.getContext('2d').drawImage(src, x, y, w, h, 0, 0, c.width, c.height);
+    return c;
+  }
+  function enhanceCanvas(src){
+    var c = document.createElement('canvas');
+    c.width = src.width; c.height = src.height;
+    var ctx = c.getContext('2d');
+    var filtered = false;
+    try{
+      if(typeof ctx.filter === 'string'){
+        ctx.filter = 'grayscale(1) contrast(1.7) brightness(1.05)';
+        filtered = true;
+      }
+    }catch(e){}
+    ctx.drawImage(src, 0, 0);
+    if(filtered){ try{ ctx.filter = 'none'; }catch(e){} return c; }
+    try{
+      var img = ctx.getImageData(0, 0, c.width, c.height);
+      var d = img.data, lo = 255, hi = 0;
+      for(var i = 0; i < d.length; i += 4){
+        var g = (d[i] * 0.299 + d[i+1] * 0.587 + d[i+2] * 0.114) | 0;
+        d[i] = d[i+1] = d[i+2] = g;
+        if(g < lo) lo = g;
+        if(g > hi) hi = g;
+      }
+      var span = Math.max(1, hi - lo);
+      for(var j = 0; j < d.length; j += 4){
+        var v2 = ((d[j] - lo) * 255 / span);
+        v2 = v2 < 0 ? 0 : (v2 > 255 ? 255 : v2);
+        d[j] = d[j+1] = d[j+2] = v2;
+      }
+      ctx.putImageData(img, 0, 0);
+    }catch(e){}
+    return c;
+  }
+  function fileToCanvas(file, maxSide){
+    return new Promise(function(resolve, reject){
+      var url = '';
+      try{ url = URL.createObjectURL(file); }catch(e){ return reject(e); }
+      var img = new Image();
+      var done = false;
+      function finish(fn, val){
+        if(done) return;
+        done = true;
+        try{ URL.revokeObjectURL(url); }catch(e){}
+        fn(val);
+      }
+      img.onload = function(){
+        try{
+          var w = img.naturalWidth || img.width || 0;
+          var h = img.naturalHeight || img.height || 0;
+          if(!w || !h) return finish(reject, new Error('사진 크기를 읽지 못했습니다.'));
+          var scale = Math.min(1, (maxSide || 1800) / Math.max(w, h));
+          var c = document.createElement('canvas');
+          c.width = Math.max(1, Math.round(w * scale));
+          c.height = Math.max(1, Math.round(h * scale));
+          var ctx = c.getContext('2d');
+          try{ ctx.imageSmoothingEnabled = true; ctx.imageSmoothingQuality = 'high'; }catch(e){}
+          ctx.drawImage(img, 0, 0, c.width, c.height);
+          finish(resolve, c);
+        }catch(e){ finish(reject, e); }
+      };
+      img.onerror = function(){ finish(reject, new Error('사진을 열지 못했습니다.')); };
+      img.src = url;
+    });
+  }
+  function quaggaDecodeCanvas(canvas){
+    return new Promise(function(resolve){
+      var src = '';
+      try{ src = canvas.toDataURL('image/png'); }catch(e){ return resolve(''); }
+      ensureQuagga().then(function(Q){
+        try{
+          Q.decodeSingle({
+            src: src,
+            numOfWorkers: 0,
+            locate: true,
+            inputStream: { size: 1280 },
+            decoder: { readers: SCAN_READERS.slice() }
+          }, function(result){
+            var out = '';
+            try{
+              if(result && result.codeResult && result.codeResult.code) out = normalizeIsbn(result.codeResult.code);
+            }catch(e){}
+            resolve(out || '');
+          });
+        }catch(e){ resolve(''); }
+      }).catch(function(){ resolve(''); });
+    });
+  }
+  async function decodeImageFile(file){
+    var canvas = null;
+    try{ canvas = await fileToCanvas(file, 1800); }catch(e){}
+    if(!canvas) return '';
+    /* 1) BarcodeDetector (아이폰은 WASM 폴리필) — 회전/확대/대비 보정까지 시도 */
+    var pack = null;
+    try{ pack = await ensureBarcodeDetector(); }catch(e){}
+    if(pack){
+      var det = null;
+      try{ det = await makeDetector(pack); }catch(e){}
+      if(det){
+        var angles = [0, 90, 270, 180];
+        for(var a = 0; a < angles.length; a++){
+          var base = angles[a] ? rotateCanvas(canvas, angles[a]) : canvas;
+          var tries = [
+            enhanceCanvas(centerCropCanvas(base, 0.72)),
+            enhanceCanvas(base),
+            base,
+            enhanceCanvas(centerCropCanvas(base, 0.5)),
+            centerCropCanvas(base, 0.5)
+          ];
+          for(var t = 0; t < tries.length; t++){
+            try{
+              var codes = await det.detect(scaleCanvas(tries[t], 1800));
+              var got = isbnFromCodes(codes);
+              if(got) return got;
+            }catch(e){}
+          }
+        }
+      }
+    }
+    /* 2) 폴리필을 못 쓰는 환경: Quagga2로 1D 디코딩 (세로로 찍은 사진까지 시도) */
+    var angles2 = [0, 90, 270, 180];
+    for(var b = 0; b < angles2.length; b++){
+      try{
+        var img = angles2[b] ? rotateCanvas(canvas, angles2[b]) : canvas;
+        var found = await quaggaDecodeCanvas(img);
+        if(found) return found;
+      }catch(e){}
+    }
+    return '';
+  }
+
+  /* ② 사진 찍기 / 앨범에서 올리기 */
+  var barcodeBusy = false;
+  async function handleBarcodePhoto(input, fromModal){
+    var file = input.files && input.files[0];
+    if(!file) return;
+    if(barcodeBusy){ input.value = ''; return; }
+    barcodeBusy = true;
+    setStatus('바코드 사진을 읽고 있어요...', 'info');
+    var isbn = '';
+    try{ isbn = await decodeImageFile(file); }catch(e){ isbn = ''; }
+    input.value = '';
+    barcodeBusy = false;
+    if(isbn){
+      if(fromModal) closeScanModal();
+      qInput.value = isbn;
+      setStatus('바코드(' + isbn + ')를 읽었어요! 책 정보를 찾고 있어요...', 'info');
+      doSearch(isbn);
+    } else {
+      var failMsg = '바코드를 찾지 못했어요. 바코드가 화면 가운데에 크게 보이도록 다시 찍거나 ISBN 13자리를 직접 입력해 주세요.';
+      if(fromModal){ document.getElementById('scanMsg').textContent = failMsg; }
+      else setStatus(failMsg, 'err');
+    }
+  }
+  ['barcodeShoot', 'barcodeFile'].forEach(function(id){
+    var el = document.getElementById(id);
+    if(el) el.addEventListener('change', function(){ handleBarcodePhoto(this, false); });
+  });
+  var scanPhotoEl = document.getElementById('scanPhoto');
+  if(scanPhotoEl) scanPhotoEl.addEventListener('change', function(){ handleBarcodePhoto(this, true); });
+
+  /* ① 실시간 카메라 스캔 모달 */
+  var liveScan = { stream: null, detector: null, timer: 0, done: false, tick: 0, lastCode: '', lastAt: 0, zoomCanvas: null, open: false };
+  function setVideoAttrs(v){
+    if(!v) return;
+    v.setAttribute('playsinline', 'true');
+    v.setAttribute('webkit-playsinline', 'true');
+    v.setAttribute('muted', 'true');
+    v.setAttribute('autoplay', 'true');
+    try{ v.muted = true; }catch(e){}
+  }
+  /* 화면의 스캔 사각형 안쪽만 영상 원본 해상도로 잘라 낸다 — 바코드가 작아 보일 때 크게 읽힌다 */
+  function grabScanRegion(v){
+    var vw = v.videoWidth || 0, vh = v.videoHeight || 0;
+    if(!vw || !vh) return null;
+    var cam = document.getElementById('scanCam');
+    if(!cam) return null;
+    var wr = cam.getBoundingClientRect();
+    if(!wr.width || !wr.height) return null;
+    var s = Math.max(wr.width / vw, wr.height / vh);
+    var ox = (wr.width - vw * s) / 2, oy = (wr.height - vh * s) / 2;
+    var fx = wr.width * 0.04, fy = wr.height * 0.30;
+    var fw = wr.width * 0.92, fh = wr.height * 0.40;
+    var sx = Math.max(0, (fx - ox) / s), sy = Math.max(0, (fy - oy) / s);
+    var sw = Math.min(vw - sx, fw / s), sh = Math.min(vh - sy, fh / s);
+    if(sw < 40 || sh < 30) return null;
+    var c = liveScan.zoomCanvas || (liveScan.zoomCanvas = document.createElement('canvas'));
+    c.width = Math.round(sw);
+    c.height = Math.round(sh);
+    c.getContext('2d').drawImage(v, sx, sy, sw, sh, 0, 0, c.width, c.height);
+    return c;
+  }
+  function pickScanHit(codes){
+    for(var i = 0; i < (codes || []).length; i++){
+      var raw = codes[i] && codes[i].rawValue;
+      var isbn = normalizeIsbn(raw);
+      if(!isbn || isbn.length !== 13) continue;
+      if(isbn13ChecksumOk(isbn)) return isbn;
+      var now = Date.now();
+      var twice = (isbn === liveScan.lastCode) && (now - liveScan.lastAt < 2500);
+      liveScan.lastCode = isbn; liveScan.lastAt = now;
+      if(twice) return isbn;
+    }
+    return '';
+  }
+  async function scanLoop(){
+    if(!liveScan.open || liveScan.done || !liveScan.detector || !liveScan.stream) return;
+    var v = document.getElementById('scanVideo');
+    var hit = '';
+    try{
+      if(v && v.readyState >= 2 && v.videoWidth){
+        try{ hit = pickScanHit(await liveScan.detector.detect(v)); }catch(e){}
+        if(!hit && (liveScan.tick % 2 === 0)){
+          try{
+            var region = grabScanRegion(v);
+            if(region) hit = pickScanHit(await liveScan.detector.detect(region));
+          }catch(e){}
+        }
+      }
+    }catch(e){}
+    liveScan.tick++;
+    if(hit){ liveScan.done = true; onScanHit(hit); return; }
+    if(!liveScan.open) return;
+    liveScan.timer = setTimeout(scanLoop, 240);
+  }
+  function stopLiveScan(){
+    liveScan.open = false;
+    clearTimeout(liveScan.timer); liveScan.timer = 0;
+    if(liveScan.stream){
+      try{ liveScan.stream.getTracks().forEach(function(t){ t.stop(); }); }catch(e){}
+      liveScan.stream = null;
+    }
+    var v = document.getElementById('scanVideo');
+    if(v){ try{ v.srcObject = null; }catch(e){} }
+    liveScan.detector = null; liveScan.done = false; liveScan.tick = 0; liveScan.lastCode = ''; liveScan.lastAt = 0;
+  }
+  function closeScanModal(){
+    stopLiveScan();
+    var m = document.getElementById('scanModal');
+    if(m) m.hidden = true;
+  }
+  function onScanHit(isbn){
+    closeScanModal();
+    qInput.value = isbn;
+    setStatus('바코드(' + isbn + ')를 읽었어요! 책 정보를 찾고 있어요...', 'info');
+    doSearch(isbn);
+  }
+  async function openLiveScan(){
+    var modal = document.getElementById('scanModal');
+    var msg = document.getElementById('scanMsg');
+    if(!modal || !msg) return;
+    modal.hidden = false;
+    msg.textContent = '카메라를 준비하는 중…';
+    stopLiveScan();
+    liveScan.open = true;
+    if(!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia){
+      msg.textContent = '이 브라우저에서는 실시간 카메라를 열 수 없어요. 아래 “사진으로 찍기”를 눌러 주세요.';
+      return;
+    }
+    var packP = ensureBarcodeDetector().catch(function(){ return null; });
+    var stream;
+    try{
+      stream = await navigator.mediaDevices.getUserMedia({
+        video: { facingMode: { ideal: 'environment' }, width: { ideal: 1920 }, height: { ideal: 1080 } },
+        audio: false
+      });
+    }catch(e){
+      msg.textContent = '카메라를 열 수 없어요. 카메라 권한을 허용했는지 확인하시고, 아래 “사진으로 찍기”를 눌러 주세요.';
+      return;
+    }
+    if(!liveScan.open){
+      try{ stream.getTracks().forEach(function(t){ t.stop(); }); }catch(e){}
+      return;
+    }
+    liveScan.stream = stream;
+    var v = document.getElementById('scanVideo');
+    setVideoAttrs(v);
+    try{ v.srcObject = stream; }catch(e){}
+    try{ var pp = v.play(); if(pp && pp.catch) pp.catch(function(){}); }catch(e){}
+    msg.textContent = '바코드를 사각형 안에 맞춰 주세요. 인식되면 자동으로 책 정보를 찾아요.';
+    var pack = await packP;
+    if(!liveScan.open) return;
+    if(!pack){
+      msg.textContent = '바코드 인식기를 불러오지 못했어요. 아래 “사진으로 찍기”를 눌러 주세요.';
+      return;
+    }
+    try{ liveScan.detector = await makeDetector(pack); }
+    catch(e){ msg.textContent = '바코드 인식기를 준비하지 못했어요. 아래 “사진으로 찍기”를 눌러 주세요.'; return; }
+    liveScan.done = false; liveScan.tick = 0; liveScan.lastCode = ''; liveScan.lastAt = 0;
+    liveScan.timer = setTimeout(scanLoop, 300);
+  }
+  var btnLive = document.getElementById('btnLiveScan');
+  if(btnLive) btnLive.addEventListener('click', openLiveScan);
+  var scanModalEl = document.getElementById('scanModal');
+  if(scanModalEl) scanModalEl.addEventListener('click', function(e){
+    if(e.target.closest && e.target.closest('[data-scan-close]')) closeScanModal();
+  });
+  document.addEventListener('keydown', function(e){
+    if(e.key === 'Escape' && scanModalEl && !scanModalEl.hidden) closeScanModal();
+  });
 
   /* ---------- ✍️ 작가의 다른 책 찾기 (알라딘 작가 페이지 → Open Library) ---------- */
   function authorMatch(query, authorField){
