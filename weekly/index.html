@@ -652,6 +652,53 @@ button.covbox:active{transform:scale(.98)}
   margin:6px 0 3px;letter-spacing:-.01em;word-break:keep-all;
 }
 .sk-au{font-size:calc(14px * var(--s));color:var(--ink3);margin:0}
+/* ── 작가 이름 (누르면 그 작가의 다른 책) ── */
+.au-link{
+  display:inline-flex;align-items:center;gap:3px;max-width:100%;
+  min-height:32px;padding:2px 8px;margin:-3px -4px -3px -8px;
+  border:0;border-radius:8px;background:transparent;color:var(--accent);
+  font:inherit;font-weight:700;line-height:1.35;text-align:left;
+  text-decoration:underline;text-decoration-thickness:1.5px;
+  text-decoration-color:color-mix(in srgb,var(--accent) 45%,transparent);
+  text-underline-offset:3px;cursor:pointer;
+}
+.au-link:active{background:color-mix(in srgb,var(--accent) 12%,transparent)}
+.au-rest{color:var(--ink3)}
+.au-head{display:flex;align-items:flex-start;padding-right:44px}
+.au-back{
+  display:inline-flex;align-items:center;min-height:30px;padding:2px 10px;border-radius:99px;
+  border:1px solid var(--line2);background:var(--paper2);color:var(--ink2);font-size:calc(12.5px * var(--s));font-weight:700;
+}
+.authorsec-h{
+  font-family:var(--f-display);font-weight:600;font-size:calc(15px * var(--s));
+  margin:20px 0 8px;display:flex;align-items:center;gap:7px;color:var(--ink);
+}
+.authorsec-h:before{content:'';width:3px;height:14px;border-radius:2px;background:var(--gold)}
+.authorlist{display:flex;flex-direction:column;gap:8px}
+.authoritem{
+  display:flex;gap:11px;align-items:center;padding:9px 10px;min-height:44px;
+  border:1px solid var(--line);border-radius:12px;background:var(--paper);
+  color:var(--ink);text-decoration:none;
+}
+a.authoritem:active{transform:scale(.99)}
+.authoritem .acov{
+  flex:0 0 auto;width:calc(46px * var(--s));height:calc(66px * var(--s));border-radius:5px;overflow:hidden;
+  background:linear-gradient(155deg,var(--paper2),var(--line2));border:1px solid var(--line);
+  display:flex;align-items:center;justify-content:center;font-size:calc(20px * var(--s));
+}
+.authoritem .acov img{width:100%;height:100%;object-fit:cover;display:block}
+.authoritem .acov.spr{background-color:#fff;background-repeat:no-repeat}
+.authoritem .am{min-width:0;flex:1 1 auto}
+.authoritem .ati{font-size:calc(15px * var(--s));font-weight:700;line-height:1.4;color:var(--ink);word-break:keep-all}
+.authoritem .asu{font-size:calc(13px * var(--s));color:var(--ink3);margin-top:3px;line-height:1.45}
+.authoritem .abadges{display:flex;flex-wrap:wrap;gap:4px;margin-top:5px}
+.au-foot{display:flex;flex-wrap:wrap;gap:8px;margin-top:18px}
+.au-foot a{
+  display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:8px 14px;
+  border-radius:11px;border:1px solid var(--line2);background:var(--paper2);color:var(--ink);
+  font-size:calc(13.5px * var(--s));font-weight:700;text-decoration:none;
+}
+.au-note{margin:10px 0 0;font-size:calc(12.5px * var(--s));color:var(--ink3);line-height:1.5}
 .sk-sec{margin-top:20px}
 .sk-h{
   font-family:var(--f-display);font-weight:600;font-size:calc(15px * var(--s));margin:0 0 8px;
@@ -1397,8 +1444,118 @@ button.covbox:active{transform:scale(.98)}
     });
   }
 
+  /* ---------- 작가의 다른 책 (알라딘 작가 페이지 → Open Library) ---------- */
+  function fetchJsonUrl(url, ms){
+    var ctrl = new AbortController();
+    var t = setTimeout(function(){ ctrl.abort(); }, ms || 9000);
+    return fetch(url, { signal: ctrl.signal, cache: 'no-store' }).then(function(r){
+      if(!r.ok) throw new Error('HTTP ' + r.status);
+      return r.json();
+    }).finally(function(){ clearTimeout(t); });
+  }
+  function authorCleanName(raw){
+    var s = cleanWs(raw);
+    s = s.replace(/\s*\([^)]*\)\s*/g, ' ').trim();
+    s = s.replace(/\s*(?:원제|원서명)\s*[:：].*$/, '').trim();
+    var dm = s.match(/^([^\d]{2,30}?)\s+\S+\s+\d{4}[-.년]\s*\d{0,2}/);
+    if(dm) s = dm[1].trim();
+    var parts = s.split(/[,/|·]/).map(function(x){ return x.trim(); }).filter(Boolean);
+    s = parts.length ? parts[0] : s;
+    s = s.replace(/\s*(?:지은이|지음|엮은이|옮긴이|원작|원저|감수|해설|편저|글|그림|저|역|편)\s*$/, '').trim();
+    return cleanWs(s);
+  }
+  function authorNorm(s){ return String(s == null ? '' : s).toLowerCase().replace(/[^0-9a-z\uac00-\ud7a3 ]/g, ' ').replace(/\s+/g, ' ').trim(); }
+  function authorMatch(query, authorField){
+    var q = authorNorm(authorCleanName(query) || query);
+    if(!q) return false;
+    var raw = cleanWs(authorField || '');
+    var first = raw.split(/[,/|]/)[0];
+    var a = authorNorm(first.replace(/\([^)]*\)/g, ' '));
+    if(!a) return false;
+    if(q === a) return true;
+    var qt = q.split(' ').filter(Boolean), at = {};
+    a.split(' ').forEach(function(t){ at[t] = 1; });
+    return (qt.length && qt.every(function(t){ return at[t]; })) || (qt.length >= 2 && a.indexOf(q) >= 0);
+  }
+  function titleKey(t){
+    return cleanWs(String(t || '').toLowerCase()).replace(/\([^)]*\)/g, ' ').replace(/[^0-9a-z\uac00-\ud7a3 ]/g, ' ').replace(/\s+/g, ' ').trim();
+  }
+  function searchAladinAuthor(name){
+    var base = 'https://www.aladin.co.kr/search/wsearchresult.aspx';
+    return readerFetch(base + '?SearchTarget=Book&SearchWord=' + encodeURIComponent(name) + '&page=1', 'html', 30000).then(function(html){
+      var doc = new DOMParser().parseFromString(html, 'text/html');
+      var aid = null, qn = authorNorm(name);
+      doc.querySelectorAll('a[href*="AuthorSearch"]').forEach(function(a){
+        if(aid) return;
+        var nm = authorCleanName(a.textContent);
+        var m = String(a.getAttribute('href') || '').match(/AuthorSearch=([^&@]+)@(\d+)/);
+        if(m && authorNorm(nm) === qn) aid = {name: nm, id: m[2]};
+      });
+      if(!aid){
+        var latin = !/[\uac00-\ud7a3]/.test(name);
+        return parseBoxes(doc).filter(function(it){ return latin || authorMatch(name, it.author); });
+      }
+      function pageUrl(p){
+        return base + '?AuthorSearch=' + encodeURIComponent(aid.name + '@' + aid.id) + '&BranchType=1&page=' + p;
+      }
+      return readerFetch(pageUrl(1), 'html', 30000).then(function(h1){
+        var rows = parseBoxes(new DOMParser().parseFromString(h1, 'text/html'));
+        if(rows.length < 20) return rows;
+        return readerFetch(pageUrl(2), 'html', 30000).then(function(h2){
+          return rows.concat(parseBoxes(new DOMParser().parseFromString(h2, 'text/html')));
+        }).catch(function(){ return rows; });
+      });
+    });
+  }
+  function searchOpenLibAuthor(name){
+    var fields = 'key,title,author_name,first_publish_year,cover_i,publisher,isbn,language';
+    var url = 'https://openlibrary.org/search.json?author=' + encodeURIComponent(name) + '&limit=20&fields=' + encodeURIComponent(fields);
+    return fetchJsonUrl(url, 9000).then(function(r){
+      var qn = authorNorm(name);
+      return (r.docs || []).map(function(d){
+        var names = d.author_name || [];
+        if(names.length && !names.some(function(x){ return authorNorm(x).indexOf(qn) >= 0; })) return null;
+        var langs = d.language || [];
+        if(langs.length && langs.indexOf('eng') < 0) return null;
+        return {
+          source: 'openlibrary', id: d.key || '', title: d.title || '',
+          author: names.slice(0, 3).join(', '),
+          publisher: (d.publisher || [])[0] || '', pub_date: d.first_publish_year ? String(d.first_publish_year) : '',
+          cover: d.cover_i ? ('https://covers.openlibrary.org/b/id/' + d.cover_i + '-M.jpg') : '',
+          url: d.key ? ('https://openlibrary.org' + d.key) : ''
+        };
+      }).filter(function(x){ return x && x.title; });
+    });
+  }
+  function resolveAuthorBooks(name){
+    name = cleanWs(name);
+    var latin = !/[\uac00-\ud7a3]/.test(name);
+    var al = searchAladinAuthor(name).catch(function(){ return []; });
+    var ol = latin ? searchOpenLibAuthor(name).catch(function(){ return []; }) : Promise.resolve([]);
+    return Promise.all([al, ol]).then(function(res){
+      var aladin = res[0] || [], olib = res[1] || [];
+      var items = [], seen = {};
+      function add(it){
+        var k = titleKey(it.title);
+        if(!k || seen[k]) return;
+        seen[k] = 1; items.push(it);
+      }
+      if(latin){ aladin.slice(0, 15).forEach(add); olib.forEach(add); }
+      else aladin.forEach(add);
+      items = items.slice(0, 30);
+      items.sort(function(a, b){
+        var as = /세트|전\s*\d+\s*권|박스/.test(a.title) ? 1 : 0;
+        var bs = /세트|전\s*\d+\s*권|박스/.test(b.title) ? 1 : 0;
+        return as - bs;
+      });
+      var message = items.length ? '' : '이 작가의 다른 책을 찾지 못했어요. 작가 이름을 조금 다르게 적어 보세요.';
+      return { ok: true, query: name, author: name, count: items.length, items: items, message: message };
+    });
+  }
+
   window.HBWeb = {
     search: function(q){ return searchAladin(q); },
+    author: function(q){ return resolveAuthorBooks(q); },
     detail: function(item, opts){
       opts = opts || {};
       if(!item || !item.id) return Promise.reject(new Error('도서 ID가 없어요'));
@@ -2353,6 +2510,158 @@ function libBlock(name, entry, extraTag){
     '</div>' + (sub ? '<div class="libsub">' + esc(sub) + '</div>' : '') + '</div>';
 }
 
+/* ───────────── 작가 이름 → 그 작가의 다른 책 ─────────────
+   작가 이름을 누르면 시트로 그 작가의 다른 책을 찾아 보여 준다.
+   1) 위클리 북(모든 달·아이)에 이미 넣어 둔 같은 작가의 책을 먼저,
+   2) 미니앱은 백엔드 api/author, 컴퓨터 웹은 HBWeb.author 로 더 찾은 책을 보여 준다. */
+const AUTH = { q:'', name:'', loading:false, error:'', items:[], local:[], from:null, seq:0 };
+function authorParts(raw){
+  let s = String(raw == null ? '' : raw).replace(/\s*\([^)]*\)\s*/g, ' ');
+  s = s.replace(/\s*(?:원제|원서명)\s*[:：].*$/, ' ');
+  const dm = s.match(/^([^\d]{2,30}?)\s+\S+\s+\d{4}[-.년]\s*\d{0,2}/);
+  if (dm) s = dm[1];
+  s = s.replace(/\s*(?:지은이|지음|엮은이|옮긴이|원작|원저|감수|해설|편저)\s*/g, ' ');
+  return s.split(/[,/|·&]/).map(x => x.replace(/\s*(?:글|그림|저|역|편)\s*$/, '').trim()).filter(Boolean);
+}
+function authorNorm(s){ return String(s == null ? '' : s).toLowerCase().replace(/[^0-9a-z가-힣 ]/g, ' ').replace(/\s+/g, ' ').trim(); }
+function authorPrimary(raw){ const p = authorParts(raw); return p.length ? p[0] : String(raw == null ? '' : raw).trim(); }
+function auLinkHtml(raw){
+  const p = authorParts(raw);
+  if (!p.length) return '';
+  const first = p[0], rest = p.slice(1);
+  return '<button type="button" class="au-link" data-act="author" data-author="' + esc(first) + '" aria-label="' + esc(first + ' 작가의 다른 책 보기') + '">✍️ ' + esc(first) + '</button>' +
+    (rest.length ? '<span class="au-rest"> · ' + esc(rest.join(' · ')) + '</span>' : '');
+}
+function coverAt(mk, child, idx){
+  const arr = booksOf(mk, child);
+  const b = arr[idx];
+  if (!b) return {spr:false, src:''};
+  if (b.custom) return {spr:false, src: bookCoverUrl(b)};
+  if (b.spr){ const s = sprOf(b.spr); return {spr:true, style: "background-image:url('" + s.img + "');background-position:" + s.cp + ";background-size:" + s.size + ";"}; }
+  const code = COVER[child] && COVER[child][idx];
+  return {spr:false, src: code ? 'covers/' + code + '.jpg' : ''};
+}
+function authorLocalList(name){
+  const qn = authorNorm(name);
+  const out = [], seen = {};
+  Object.keys(MONTHS).forEach(mk => {
+    ['hwan', 'won'].forEach(c => {
+      booksOf(mk, c).forEach((b, i) => {
+        if (!b || !b.ti) return;
+        if (!authorParts(b.au).some(p => authorNorm(p) === qn)) return;
+        const k = mk + '|' + c + '|' + hbNorm(b.ti);
+        if (seen[k]) return;
+        seen[k] = 1;
+        out.push({mk: mk, c: c, i: i, b: b});
+      });
+    });
+  });
+  return out;
+}
+function authorItemLocalHtml(x){
+  const b = x.b;
+  const c = coverAt(x.mk, x.c, x.i);
+  const m = MONTHS[x.mk] || {};
+  const where = (m.title || x.mk) + ' · ' + (x.c === 'hwan' ? '환이' : '원이') +
+    (b.sec === 'taste' ? ' · 💖 취향' : ' · ' + b.w + '주차');
+  const lvWide = /[가-힣]/.test(b.lv || '') ? ' wide' : '';
+  return '<div class="authoritem">' +
+    '<div class="acov' + (c.spr ? ' spr' : '') + '" style="' + (c.spr ? c.style : '') + '">' + (c.src ? '<img src="' + c.src + '" alt="" loading="lazy">' : '📘') + '</div>' +
+    '<div class="am"><div class="ati">' + esc(b.ti) + '</div>' +
+      '<div class="asu">' + esc(where) + '</div>' +
+      '<div class="abadges"><span class="b ar">' + esc(b.ar || '') + '</span><span class="b lv' + lvWide + '">' + esc(b.lv || '') + '</span></div>' +
+    '</div>' +
+  '</div>';
+}
+function authorItemExtHtml(it){
+  const cv = it.cover ? bookCoverUrl({cv: it.cover}) : '';
+  const sub = [it.publisher, it.pub_date].filter(Boolean).join(' · ');
+  const badges = [];
+  if (it.overall) badges.push('<span class="b">' + esc(it.overall) + '</span>');
+  if (it.source === 'openlibrary') badges.push('<span class="b">Open Library</span>');
+  const inner = '<div class="acov">' + (cv ? '<img src="' + esc(cv) + '" alt="" loading="lazy">' : '📘') + '</div>' +
+    '<div class="am"><div class="ati">' + esc(it.title || '') + '</div>' +
+      '<div class="asu">' + esc(sub) + '</div>' +
+      (badges.length ? '<div class="abadges">' + badges.join('') + '</div>' : '') +
+    '</div>';
+  return it.url
+    ? '<a class="authoritem" href="' + esc(it.url) + '" target="_blank" rel="noopener">' + inner + '</a>'
+    : '<div class="authoritem">' + inner + '</div>';
+}
+function authorSheetHtml(){
+  const A = AUTH;
+  const name = A.name || A.q || '';
+  const n = A.items.length;
+  let h = '<div class="authorsheet">' +
+    '<div class="au-head"><div class="sk-meta">' +
+      '<div class="badges">' +
+        (A.from ? '<button type="button" class="au-back" data-act="author-back">‹ 책으로</button>' : '') +
+        '<span class="b wk">✍️ 작가</span>' +
+      '</div>' +
+      '<h2 class="sk-title" id="sheet-title">✍️ ' + esc(name) + ' 작가의 다른 책</h2>' +
+      '<p class="sk-au">' +
+        (A.loading ? '찾고 있어요…' : (n ? '더 찾은 책 ' + n + '권' : '더 찾은 책 없음')) +
+        (A.local.length ? ' · 위클리 북에 있는 책 ' + A.local.length + '권' : '') +
+      '</p>' +
+    '</div></div>';
+  if (A.local.length){
+    h += '<h3 class="authorsec-h">📚 위클리 북에 있는 ' + esc(name) + ' 작가 책</h3><div class="authorlist">' +
+      A.local.map(authorItemLocalHtml).join('') + '</div>';
+  }
+  h += '<h3 class="authorsec-h">🔎 더 찾아본 ' + esc(name) + ' 작가의 책</h3>';
+  if (A.loading) h += '<p class="hbstatus">작가의 다른 책을 찾는 중… 잠시만 기다려 주세요.</p>';
+  else if (A.error) h += '<div class="hbstatus err">' + esc(A.error) + '</div>';
+  else if (!n) h += '<p class="hbstatus">이 작가의 다른 책을 찾지 못했어요.</p>';
+  else h += '<div class="authorlist">' + A.items.map(authorItemExtHtml).join('') + '</div>';
+  const links = ['<a href="https://www.aladin.co.kr/search/wsearchresult.aspx?SearchTarget=Book&SearchWord=' +
+    encodeURIComponent(name) + '" target="_blank" rel="noopener">알라딘에서 「' + esc(name) + '」 검색 ↗</a>'];
+  if (!SYNC.backend) links.push('<a href="../hanbook/index.html?author=' + encodeURIComponent(name) +
+    '" target="_blank" rel="noopener">한책 책나무에서 심의 보기 ↗</a>');
+  h += '<div class="au-foot">' + links.join('') + '</div>' +
+    '<p class="au-note">책을 누르면 알라딘·Open Library 페이지가 새 창에서 열려요.' +
+    (A.local.length ? ' 위클리 북에 이미 있는 책은 위에 먼저 모아 두었어요.' : '') + '</p>';
+  h += '</div>';
+  return h;
+}
+async function auApiAuthor(name){
+  if (!SYNC.ready && SYNC_BOOT){ try { await SYNC_BOOT; } catch (e) {} }
+  if (SYNC.backend){
+    const r = await fetch('api/author?author=' + encodeURIComponent(name), {cache: 'no-store'});
+    if (!r.ok) throw new Error('http ' + r.status);
+    const d = await r.json();
+    if (!d || !d.ok) throw new Error((d && d.error) || '작가의 다른 책을 찾지 못했어요');
+    return d;
+  }
+  if (window.HBWeb && window.HBWeb.author) return window.HBWeb.author(name);
+  throw new Error('작가 검색을 할 수 없는 곳이에요');
+}
+async function openAuthorSheet(rawAuthor){
+  const name = authorPrimary(rawAuthor);
+  if (!name) return;
+  const from = (sheetSlot && sheetSlot.child != null) ? {child: sheetSlot.child, idx: sheetSlot.idx, mode: sheetSlot.mode || null} : null;
+  AUTH.name = name; AUTH.q = name; AUTH.loading = true; AUTH.error = ''; AUTH.items = [];
+  AUTH.local = authorLocalList(name); AUTH.from = from;
+  const seq = ++AUTH.seq;
+  sheetSlot = {author: true};
+  sheetContent.innerHTML = authorSheetHtml();
+  showSheet();
+  try {
+    const d = await auApiAuthor(name);
+    if (seq !== AUTH.seq) return;
+    AUTH.loading = false;
+    AUTH.items = (d && d.items) || [];
+    if (!AUTH.items.length) AUTH.error = (d && d.message) || '이 작가의 다른 책을 찾지 못했어요.';
+  } catch (e){
+    if (seq !== AUTH.seq) return;
+    AUTH.loading = false;
+    AUTH.error = '작가의 다른 책을 불러오지 못했어요 — ' + ((e && e.message) || '연결을 확인해 주세요');
+  }
+  if (sheetSlot && sheetSlot.author){
+    sheetContent.innerHTML = authorSheetHtml();
+    sheetContent.querySelectorAll('img').forEach(im => im.addEventListener('error', () => im.remove()));
+  }
+}
+
 function card(child, idx){
   const e = effBook(child, idx);
   const b = e.b;
@@ -2383,7 +2692,7 @@ function card(child, idx){
           '<h3 class="ti" data-act="open" role="button" tabindex="0">' + esc(b.ti) + (e.alt ? '' : medalHtml(child, idx)) + '</h3>' +
           '<button class="tcpy" data-act="copytitle" data-title="' + esc(b.ti) + '" aria-label="' + esc(b.ti + ' 제목 복사') + '">' + ICON_COPY + '</button>' +
         '</div>' +
-        '<p class="au">' + esc(b.au) + '</p>' +
+        '<p class="au">' + auLinkHtml(b.au) + '</p>' +
         '<button class="peek" data-act="open">줄거리 · 내용 보기 ›</button>' +
       '</div>' +
     '</div>' +
@@ -2727,7 +3036,8 @@ function hbDetailHtml(){
       '<div class="cov">' + (b.cover ? '<img src="' + esc(hbCover(b.cover)) + '" alt="' + esc(b.title || '') + ' 표지">' : '') + '</div>' +
       '<div class="meta">' +
         '<p class="ti">' + esc(b.title || '') + '</p>' +
-        '<p class="au">' + esc([b.author, b.publisher].filter(Boolean).join(' · ')) + (b.pub_date ? ' · ' + esc(b.pub_date) : '') + '</p>' +
+        '<p class="au">' + (b.author ? auLinkHtml(b.author) : '') +
+          ((b.publisher || b.pub_date) ? (b.author ? '<span class="au-rest"> · </span>' : '') + '<span class="au-rest">' + esc([b.publisher, b.pub_date].filter(Boolean).join(' · ')) + '</span>' : '') + '</p>' +
       '</div>' +
     '</div>' +
     '<h4>줄거리</h4><p class="sm">' + esc(b.summary || '줄거리 정보가 없어요.') + '</p>' +
@@ -3072,6 +3382,11 @@ view.addEventListener('click', async e => {
   const el = e.target.closest('[data-act]');
   if (!el) return;
   const act = el.dataset.act;
+
+  if (act === 'author'){
+    await openAuthorSheet(el.dataset.author);
+    return;
+  }
 
   if (act === 'roadtab'){
     ROADNOTE_TAB = el.dataset.v;
@@ -3550,7 +3865,7 @@ function altCard(child, idx, alt, i, cur){
           '<p class="altti">' + esc(alt.ti) + '</p>' +
           '<button class="tcpy" data-act="copytitle" data-title="' + esc(alt.ti) + '" aria-label="' + esc(alt.ti + ' 제목 복사') + '">' + ICON_COPY + '</button>' +
         '</div>' +
-        '<p class="altau">' + esc(alt.au) + '</p>' +
+        '<p class="altau">' + auLinkHtml(alt.au) + '</p>' +
         '<p class="altp">' + esc(alt.desc || '') + '</p>' +
         '<button class="altpeek" data-act="peek-alt" aria-expanded="false">줄거리 · 선정성 보기 ▾</button>' +
         '<div class="altmore" hidden>' +
@@ -3584,7 +3899,7 @@ function origCard(child, idx, cur){
           '<p class="altti">' + esc(b.ti) + '</p>' +
           '<button class="tcpy" data-act="copytitle" data-title="' + esc(b.ti) + '" aria-label="' + esc(b.ti + ' 제목 복사') + '">' + ICON_COPY + '</button>' +
         '</div>' +
-        '<p class="altau">' + esc(b.au) + '</p>' +
+        '<p class="altau">' + auLinkHtml(b.au) + '</p>' +
         '<div class="altlib">' +
           altLibLine('탐라', b.ta) + altLibLine('꿈바당', b.kk) +
           (b.ha && b.ha[0] !== 'none' ? altLibLine('한라·휴관', b.ha) : '') +
@@ -3601,7 +3916,7 @@ function origCard(child, idx, cur){
 function openInfo(child, idx, mode){
   const base = booksOf(MONTH, child)[idx];
   if (!base) return;
-  sheetSlot = {child: child, idx: idx};
+  sheetSlot = {child: child, idx: idx, mode: mode || null};
   const e = effBook(child, idx);
   const b = e.b;
   const alt = e.alt;
@@ -3655,7 +3970,7 @@ function openInfo(child, idx, mode){
             '<h2 class="sk-title" id="sheet-title">' + esc(b.ti) + '</h2>' +
             '<button class="tcpy" data-act="copytitle" data-title="' + esc(b.ti) + '" aria-label="' + esc(b.ti + ' 제목 복사') + '">' + ICON_COPY + '</button>' +
           '</div>' +
-          '<p class="sk-au">' + esc(b.au) + '</p>' +
+          '<p class="sk-au">' + auLinkHtml(b.au) + '</p>' +
         '</div>' +
       '</div>' +
       '<div class="sk-sec"><h3 class="sk-h">줄거리</h3><p class="sk-p">' + esc(alt.p) + '</p></div>' +
@@ -3679,7 +3994,7 @@ function openInfo(child, idx, mode){
             '<h2 class="sk-title" id="sheet-title">' + esc(b.ti) + '</h2>' +
             '<button class="tcpy" data-act="copytitle" data-title="' + esc(b.ti) + '" aria-label="' + esc(b.ti + ' 제목 복사') + '">' + ICON_COPY + '</button>' +
           '</div>' +
-          '<p class="sk-au">' + esc(b.au) + '</p>' +
+          '<p class="sk-au">' + auLinkHtml(b.au) + '</p>' +
           (awardOf(child, idx) ? '<p class="sk-award"><span>🏅</span> ' + esc(awardOf(child, idx)) + '</p>' : '') +
         '</div>' +
       '</div>' +
@@ -3699,6 +4014,7 @@ function openInfo(child, idx, mode){
 function closeInfo(){
   if (sheet.hidden) return;
   sheet.hidden = true;
+  sheetSlot = null;
   sheetContent.innerHTML = '';
   document.body.style.position = '';
   document.body.style.top = '';
@@ -3714,6 +4030,15 @@ sheet.addEventListener('click', e => {
   const el = e.target.closest('[data-act]');
   if (!el || !sheetSlot) return;
   const act = el.dataset.act;
+  if (act === 'author'){
+    openAuthorSheet(el.dataset.author);
+    return;
+  }
+  if (act === 'author-back'){
+    const f = AUTH.from;
+    if (f) openInfo(f.child, f.idx, f.mode);
+    return;
+  }
   if (act === 'copytitle'){
     copyTitle(el);
     return;
