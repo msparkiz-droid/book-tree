@@ -1,0 +1,1442 @@
+<!DOCTYPE html>
+<html lang="ko" data-wide>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, user-scalable=yes, viewport-fit=cover">
+<meta name="theme-color" content="#f6f4ef">
+<link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png?v=1">
+<link rel="icon" type="image/png" href="favicon.png?v=1">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="도서관 대출 리스트">
+<title>도서관 대출 리스트</title>
+<style>
+:root{
+  --paper:#f6f4ef; --paper2:#edeae2; --card:#ffffff;
+  --ink:#1c2621; --ink2:#4f5b55; --ink3:#646c66;
+  --line:#e4dfd4; --line2:#d3ccbe;
+  --accent:#2d6a4f; --accent2:#40916c; --gold:#6b5524; --bad:#b23b32;
+  --shadow:0 1px 2px rgba(28,38,33,.05), 0 6px 18px -12px rgba(28,38,33,.35);
+  --f-body:'Pretendard',-apple-system,BlinkMacSystemFont,system-ui,sans-serif;
+  --f-num:'JetBrains Mono',ui-monospace,SFMono-Regular,Menlo,monospace;
+  --s:1;
+}
+@media (prefers-color-scheme: dark){
+  :root{
+    --paper:#121613; --paper2:#181d1a; --card:#1c221e;
+    --ink:#eef1ee; --ink2:#c3ccc7; --ink3:#9aa5a0;
+    --line:#2f3832; --line2:#3d4741;
+    --accent:#74c29b; --accent2:#8ec9aa; --gold:#e0b767; --bad:#ef8a7e;
+    --shadow:0 1px 2px rgba(0,0,0,.4), 0 8px 20px -14px rgba(0,0,0,.8);
+  }
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;padding:0}
+body{
+  background:
+    radial-gradient(900px 460px at 88% -8%, rgba(64,145,108,.09), transparent 62%),
+    radial-gradient(700px 400px at -10% 30%, rgba(45,106,79,.06), transparent 60%),
+    var(--paper);
+  color:var(--ink);
+  font-family:var(--f-body);
+  font-size:calc(16px * var(--s));
+  line-height:1.55;
+  -webkit-font-smoothing:antialiased;
+  word-break:keep-all;
+}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;padding:0}
+input{font:inherit;color:inherit}
+[hidden]{display:none !important}
+.wrap{max-width:760px;margin:0 auto;padding:18px 14px calc(104px + env(safe-area-inset-bottom))}
+
+/* ── header ── */
+.head{padding:4px 2px 12px}
+.kicker{font-size:12.5px;letter-spacing:.03em;color:var(--gold);font-weight:600}
+h1{font-size:calc(26px * var(--s));font-weight:800;line-height:1.25;margin:5px 0 6px;letter-spacing:-.025em}
+.sub{font-size:13px;color:var(--ink3);margin:0;line-height:1.5}
+
+/* ── 탭 전환 ── */
+.mseg{display:flex;gap:5px;margin:12px 0 0;padding:4px;background:var(--paper2);border:1px solid var(--line);border-radius:14px}
+.mseg button{flex:1 1 0;min-width:0;display:flex;flex-direction:column;align-items:center;gap:1px;padding:9px 4px;border:1px solid transparent;border-radius:11px;color:var(--ink3);min-height:52px}
+.mseg button b{font-size:15px;font-weight:700;line-height:1.3;white-space:nowrap}
+.mseg button span{font-size:11.5px;line-height:1.3;color:var(--ink3);white-space:nowrap}
+.mseg button[aria-selected="true"]{background:var(--card);color:var(--ink);border-color:var(--line2);box-shadow:var(--shadow)}
+.mseg button[aria-selected="true"] span{color:var(--accent);font-weight:700}
+.mseg button:active{opacity:.75}
+
+/* ── 실시간 연결 줄 ── */
+.syncline{display:flex;align-items:center;gap:7px;flex-wrap:wrap;margin-top:10px;padding:8px 10px;border-radius:11px;border:1px solid var(--line);background:var(--card);font-size:12.5px;color:var(--ink2);line-height:1.45}
+.syncline b{color:var(--ink);font-weight:700}
+.syncline .dot{width:9px;height:9px;border-radius:50%;background:var(--accent);flex:0 0 auto}
+.syncline.warn .dot{background:var(--gold)}
+.syncline .go{margin-left:auto;min-height:36px;padding:4px 11px;border-radius:9px;border:1px solid var(--line2);background:var(--paper);font-size:13px;font-weight:600;color:var(--ink)}
+
+/* ── 검색·필터 ── */
+.tools{margin-top:12px}
+.searchrow{display:flex;gap:7px}
+.searchrow input{flex:1 1 auto;min-width:0;min-height:46px;padding:8px 12px;border-radius:12px;border:1px solid var(--line2);background:var(--card);font-size:16px}
+.searchrow input:focus{outline:2px solid var(--accent);outline-offset:1px}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:46px;padding:8px 14px;border-radius:12px;border:1px solid var(--accent);background:var(--accent);color:#fff;font-size:14.5px;font-weight:700;white-space:nowrap}
+.btn:active{transform:scale(.98)}
+.btn.ghost{background:var(--card);color:var(--accent)}
+@media (prefers-color-scheme: dark){ .btn{color:#0f1a14} }
+.chips{display:flex;gap:6px;flex-wrap:wrap;margin-top:9px}
+.chip{min-height:44px;padding:6px 13px;border-radius:99px;border:1px solid var(--line2);background:var(--card);font-size:14px;font-weight:600;color:var(--ink2)}
+.chip[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:#fff}
+@media (prefers-color-scheme: dark){ .chip[aria-pressed="true"]{color:#0f1a14} }
+.tools2{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-top:10px}
+.switch{display:inline-flex;align-items:center;gap:8px;min-height:44px;font-size:14.5px;font-weight:600;color:var(--ink2);cursor:pointer}
+.switch input{position:absolute;opacity:0;width:1px;height:1px}
+.switch .sw{width:44px;height:26px;border-radius:99px;background:var(--line2);position:relative;flex:0 0 auto;transition:background .15s}
+.switch .sw:after{content:'';position:absolute;left:3px;top:3px;width:20px;height:20px;border-radius:50%;background:#fff;box-shadow:0 1px 2px rgba(0,0,0,.25);transition:transform .15s}
+.switch input:checked + .sw{background:var(--accent)}
+.switch input:checked + .sw:after{transform:translateX(18px)}
+.switch input:focus-visible + .sw{outline:2px solid var(--accent);outline-offset:2px}
+.fcount{font-size:13.5px;color:var(--ink3);font-weight:600}
+
+.progress{margin-top:10px}
+.progress .pbox{display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-size:13.5px;color:var(--ink2)}
+.progress b{font-size:16px;color:var(--accent);font-weight:800}
+.progress .dim{color:var(--ink3)}
+
+/* ── 책 카드 ── */
+#list{margin-top:4px}
+.book{background:var(--card);border:1px solid var(--line);border-radius:14px;box-shadow:var(--shadow);padding:12px;margin-top:10px}
+.book.is-done{background:color-mix(in srgb,var(--accent) 6%,var(--card));border-color:color-mix(in srgb,var(--accent) 40%,var(--line))}
+.brow{display:flex;gap:11px;align-items:flex-start}
+.cov{flex:0 0 auto;width:64px;height:92px;border-radius:6px;overflow:hidden;background:linear-gradient(155deg,var(--paper2),var(--line2));position:relative;display:flex;align-items:center;justify-content:center}
+.cov img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}
+.cov svg{width:30px;height:30px;opacity:.55}
+.cbody{min-width:0;flex:1 1 auto}
+.ttl{font-size:17px;font-weight:700;line-height:1.35;margin:0;letter-spacing:-.01em;overflow-wrap:anywhere}
+.au{font-size:13.5px;color:var(--ink3);margin:3px 0 0;line-height:1.4;overflow-wrap:anywhere}
+.tagline{display:flex;gap:5px;flex-wrap:wrap;margin:6px 0 0}
+.tag{display:inline-flex;align-items:center;font-size:11.5px;font-weight:700;padding:3px 7px;border-radius:99px;background:var(--paper2);color:var(--ink2);border:1px solid var(--line)}
+.tag.added{background:color-mix(in srgb,var(--accent) 12%,transparent);color:var(--accent);border-color:color-mix(in srgb,var(--accent) 40%,transparent)}
+.tag.done{background:var(--accent);color:#fff;border-color:var(--accent)}
+@media (prefers-color-scheme: dark){ .tag.done{color:#0f1a14} }
+.libs{display:flex;flex-wrap:wrap;gap:6px;margin-top:9px}
+.callchip{display:inline-flex;align-items:center;gap:6px;min-height:44px;padding:6px 11px;border-radius:10px;border:1px solid var(--line2);background:var(--paper);font-size:14px;font-weight:600;color:var(--ink);max-width:100%;text-align:left;line-height:1.3}
+.callchip b{color:var(--accent);font-weight:800;font-size:12.5px;flex:0 0 auto}
+.callchip span{overflow-wrap:anywhere}
+.callchip:active{transform:scale(.98);background:var(--paper2)}
+.nocall{font-size:13px;color:var(--ink3);padding:4px 0}
+.note{font-size:13.5px;color:var(--ink2);margin:8px 0 0;line-height:1.5;overflow-wrap:anywhere}
+.acts{display:flex;gap:7px;flex-wrap:wrap;margin-top:10px}
+.act{display:inline-flex;align-items:center;gap:4px;min-height:44px;padding:6px 12px;border-radius:11px;border:1px solid var(--line2);background:var(--paper);font-size:14px;font-weight:600;color:var(--ink2)}
+.act:active{transform:scale(.98)}
+.act.on{background:color-mix(in srgb,var(--accent) 15%,var(--card));border-color:var(--accent);color:var(--accent);font-weight:800}
+.act.send{background:var(--accent);border-color:var(--accent);color:#fff;font-weight:700}
+@media (prefers-color-scheme: dark){ .act.send{color:#0f1a14} }
+.act.del{color:var(--bad);border-color:color-mix(in srgb,var(--bad) 45%,var(--line2))}
+.act.del.arm{background:var(--bad);border-color:var(--bad);color:#fff}
+.cbox{display:inline-flex;align-items:center;justify-content:center;width:20px;height:20px;border-radius:5px;border:2px solid var(--line2);font-size:13px;font-weight:800;line-height:1;flex:0 0 auto}
+.act.on .cbox{background:var(--accent);border-color:var(--accent);color:#fff}
+.empty{margin-top:18px;padding:26px 16px;text-align:center;border:1px dashed var(--line2);border-radius:14px;color:var(--ink2);font-size:15px;background:var(--card)}
+.empty button{margin-top:10px;min-height:44px;padding:6px 16px;border-radius:11px;border:1px solid var(--accent);background:var(--card);color:var(--accent);font-weight:700}
+.updated{font-size:12px;color:var(--ink3);margin:18px 2px 0;line-height:1.55}
+
+/* ── 새 책 추가 플로팅 버튼 ── */
+.fab{
+  position:fixed;right:14px;
+  bottom:calc(16px + env(safe-area-inset-bottom));
+  z-index:30;min-height:52px;padding:0 20px;border-radius:999px;
+  background:var(--accent);color:#fff;font-size:16px;font-weight:800;
+  box-shadow:0 8px 22px -8px rgba(28,38,33,.55), 0 2px 4px rgba(28,38,33,.2);
+  white-space:nowrap;display:inline-flex;align-items:center;gap:6px;
+}
+.fab:active{transform:scale(.97)}
+@media (prefers-color-scheme: dark){ .fab{color:#0f1a14} }
+
+/* ── toast ── */
+.toast{position:fixed;left:50%;transform:translate(-50%,10px);bottom:calc(82px + env(safe-area-inset-bottom));background:var(--ink);color:var(--paper);font-size:13.5px;padding:9px 15px;border-radius:99px;opacity:0;pointer-events:none;transition:opacity .18s ease,transform .18s ease;z-index:70;max-width:calc(100vw - 28px);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.toast.on{opacity:.96;transform:translate(-50%,0)}
+
+/* ── 시트(아래에서 올라오는 창) ── */
+.sheet{position:fixed;inset:0;z-index:60;display:flex;align-items:flex-end;justify-content:center}
+.sheet[hidden]{display:none}
+.sheet-bg{position:absolute;inset:0;background:rgba(18,22,19,.52);backdrop-filter:blur(2px);-webkit-backdrop-filter:blur(2px)}
+.sheet-panel{position:relative;z-index:1;width:100%;max-width:600px;max-height:90vh;overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;background:var(--card);color:var(--ink);border:1px solid var(--line);border-bottom:0;border-radius:20px 20px 0 0;padding:20px 16px calc(26px + env(safe-area-inset-bottom));box-shadow:0 -10px 44px -14px rgba(20,30,24,.55);animation:sheetUp .22s ease}
+@keyframes sheetUp{from{transform:translateY(22px);opacity:.55}to{transform:none;opacity:1}}
+.sheet-x{position:absolute;top:10px;right:10px;width:40px;height:40px;border-radius:99px;display:flex;align-items:center;justify-content:center;font-size:17px;line-height:1;color:var(--ink2);background:var(--paper2);border:1px solid var(--line);z-index:2}
+.sheet h3{display:flex;align-items:center;gap:7px;margin:0 44px 6px 0;font-size:19px;font-weight:800;line-height:1.35;letter-spacing:-.01em}
+.rehint{margin:0 0 12px;font-size:13.5px;color:var(--ink3);line-height:1.55}
+.pickcard{display:flex;gap:11px;align-items:flex-start;padding:10px;border-radius:12px;border:1px solid var(--line);background:var(--paper);margin-bottom:10px}
+.pickcard .cov{width:56px;height:80px}
+.pickcard .pt{min-width:0;flex:1 1 auto}
+.pickcard .pt b{display:block;font-size:16px;font-weight:700;line-height:1.35}
+.pickcard .pt small{display:block;font-size:13px;color:var(--ink3);margin-top:2px}
+.pickcard .pt .pcalls{margin-top:5px;font-size:12.5px;color:var(--ink2);line-height:1.45}
+.opt{margin-top:4px;border-top:1px dashed var(--line2);padding-top:10px}
+.orow{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:7px}
+.orow .lb{font-size:13px;color:var(--ink2);font-weight:700;min-width:54px}
+.orow .seg{display:flex;gap:5px;flex-wrap:wrap}
+.orow .seg button{min-height:44px;min-width:44px;padding:6px 12px;border-radius:10px;border:1px solid var(--line2);background:var(--paper);font-size:13.5px;color:var(--ink2)}
+.orow .seg button[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:#fff;font-weight:700}
+@media (prefers-color-scheme: dark){ .orow .seg button[aria-pressed="true"]{color:#0f1a14} }
+.sheetacts{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
+.sheetacts .btn{flex:1 1 auto;min-height:48px;font-size:15.5px}
+.btn[disabled]{opacity:.5}
+.sheetmsg{margin-top:9px;font-size:13.5px;color:var(--bad);line-height:1.5}
+.sheetmsg.ok{color:var(--accent);font-weight:600}
+
+/* 새 책 추가 시트 안쪽 */
+.modetabs{display:flex;gap:6px;margin:0 0 10px}
+.modetabs button{flex:1 1 0;min-height:44px;padding:6px 6px;border-radius:10px;border:1px solid var(--line2);background:var(--paper2);color:var(--ink2);font-size:13.5px;font-weight:600;line-height:1.25}
+.modetabs button[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:#fff}
+@media (prefers-color-scheme: dark){ .modetabs button[aria-pressed="true"]{color:#0f1a14} }
+.frow{display:flex;gap:7px}
+.frow input{flex:1 1 auto;min-width:0;min-height:46px;padding:8px 12px;border-radius:11px;border:1px solid var(--line2);background:var(--paper);font-size:16px}
+.frow input:focus{outline:2px solid var(--accent);outline-offset:1px}
+.frow .btn{flex:0 0 auto;padding:8px 13px}
+.sstatus{margin:6px 0 8px;font-size:13.5px;color:var(--ink2);line-height:1.5}
+.sstatus.err{color:var(--bad)}
+.cands{display:flex;flex-direction:column;gap:6px;margin-bottom:8px}
+.cand{display:flex;gap:10px;align-items:center;width:100%;text-align:left;min-height:50px;padding:8px 10px;border-radius:11px;border:1px solid var(--line);background:var(--paper)}
+.cand[aria-pressed="true"]{border-color:var(--accent);background:color-mix(in srgb,var(--accent) 9%,var(--card))}
+.cand img{width:36px;height:50px;object-fit:cover;border-radius:4px;background:var(--paper2);flex:0 0 auto}
+.cand .t{min-width:0;flex:1 1 auto}
+.cand .t b{display:block;font-size:14.5px;font-weight:700;line-height:1.35;overflow-wrap:anywhere}
+.cand .t small{display:block;font-size:12.5px;color:var(--ink3);line-height:1.4;margin-top:1px}
+.draftform{margin-top:10px;padding:12px;border-radius:12px;border:1px solid var(--line);background:var(--paper)}
+.draftform h4{margin:10px 0 4px;font-size:14px;font-weight:800;color:var(--ink)}
+.draftform h4:first-child{margin-top:0}
+.fld{display:block;margin-top:8px}
+.fld span{display:block;font-size:12.5px;color:var(--ink2);font-weight:700;margin-bottom:3px}
+.fld input{width:100%;min-height:44px;padding:8px 11px;border-radius:10px;border:1px solid var(--line2);background:var(--card);color:var(--ink);font-size:15.5px}
+.fld input:focus{outline:2px solid var(--accent);outline-offset:1px}
+.tabsseg{display:flex;gap:5px;flex-wrap:wrap}
+.tabsseg button{min-height:44px;padding:6px 14px;border-radius:10px;border:1px solid var(--line2);background:var(--card);font-size:13.5px;color:var(--ink2);font-weight:600}
+.tabsseg button[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:#fff;font-weight:700}
+@media (prefers-color-scheme: dark){ .tabsseg button[aria-pressed="true"]{color:#0f1a14} }
+@media (max-width:360px){
+  h1{font-size:23px}
+  .modetabs button{font-size:12.5px}
+}
+@media (min-width:700px){
+  .wrap{padding-left:22px;padding-right:22px}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="head">
+    <div class="kicker" id="kicker">리스트 · 전자책 · 리스트2</div>
+    <h1>📚 도서관 대출 리스트</h1>
+    <p class="sub" id="subline">도서관별 청구기호를 눌러 복사하고, 빌린 책은 체크해 두세요. 체크와 새 책은 가족 방(pop-2026)에 함께 저장돼요.</p>
+  </header>
+
+  <div class="mseg" id="tabs" role="tablist" aria-label="리스트 선택">
+    <button type="button" role="tab" data-tab="list" aria-selected="true"><b>리스트</b><span id="tabn-list">–</span></button>
+    <button type="button" role="tab" data-tab="ebook" aria-selected="false"><b>전자책</b><span id="tabn-ebook">–</span></button>
+    <button type="button" role="tab" data-tab="list2" aria-selected="false"><b>리스트2</b><span id="tabn-list2">–</span></button>
+  </div>
+
+  <div class="syncline" id="syncline" hidden></div>
+
+  <div class="tools">
+    <form class="searchrow" id="searchform" role="search">
+      <input id="q" type="search" inputmode="search" autocomplete="off" placeholder="제목 · 작가 · 청구기호 검색" aria-label="책 제목, 작가, 청구기호 검색">
+      <button type="submit" class="btn">🔍 검색</button>
+    </form>
+    <div class="chips" id="libchips" role="group" aria-label="도서관 필터"></div>
+    <div class="tools2">
+      <label class="switch"><input type="checkbox" id="onlyUnread"><span class="sw"></span><span class="swtx">미대출만 보기</span></label>
+      <span class="fcount" id="fcount"></span>
+    </div>
+  </div>
+
+  <div class="progress" id="progress"></div>
+  <main id="list"></main>
+  <p class="updated">도서관대출리스트 시트(2026-12-31)에서 옮긴 목록이에요. 청구기호는 도서관 검색 때와 다를 수 있으니 빌리러 갈 때 한 번 더 확인해 주세요.<br>청구기호 배지를 누르면 복사돼요.</p>
+</div>
+
+<button type="button" class="fab" id="addBtn">＋ 새 책 추가</button>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+<div class="sheet" id="sheet" hidden>
+  <div class="sheet-bg" data-close="1"></div>
+  <div class="sheet-panel" id="sheet-panel" role="dialog" aria-modal="true" aria-labelledby="sheet-title">
+    <button type="button" class="sheet-x" data-close="1" aria-label="닫기">✕</button>
+    <div id="sheet-content"></div>
+  </div>
+</div>
+
+<script>
+/* ───────────── 도서 데이터 (구글 시트 「도서관대출리스트의 사본」 2026-12-31) ─────────────
+   탭: list(리스트 ) · ebook(전자책) · list2(리스트2)
+   libs: tamna(탐라) udang(우당) kkumbadang(꿈바당) halla(한라) gijeok(기적)
+   같은 제목이 두 줄이면 청구기호를 합쳐 한 권으로 두었다(예: 메밀꽃 필 무렵).
+   표지·작가는 알라딘 검색에서 찾은 것(없는 책은 기본 책 아이콘). */
+const LOANS_BASE = {"v":1,"seeder":"loan-list-copy.xlsx · 2026-12-31","items":{"L001":{"id":"L001","tab":"list","title":"4월의 소년: 4·19, 아직 끝나지 않은 혁명","author":"박지숙, 이다혜","cover":"https://image.aladin.co.kr/product/33187/56/cover200/k822937530_1.jpg","libs":{"tamna":"911.07-박78ㅅ","udang":"","kkumbadang":"","halla":"","gijeok":""},"checked":false,"added":false,"note":""},"L002":{"id":"L002","tab":"list","title":"24시 시사 편의점","author":"서지원, 원아영","cover":"https://image.aladin.co.kr/product/30389/79/cover200/k532830069_1.jpg","libs":{"tamna":"문 031-서79ㅇ","udang":"","kkumbadang":"","halla":"","gijeok":""},"checked":false,"added":false,"note":""},"L003":{"id":"L003","tab":"list","title":"과학잡학사전 통조림: 인체편","author":"키즈나출판 편집부, 서수지, 하라다 도모유키, 이경훈","cover":"https://image.aladin.co.kr/product/32267/4/cover200/k782834843_1.jpg","libs":{"tamna":"문 404-사31ㄱ / 애월","udang":"","kkumbadang":"","halla":"","gijeok":""},"checked":false,"added":false,"note":""},"L004":{"id":"L004","tab":"list","title":"환경과학노트","author":"사이토 가쓰히로, 곽범신","cover":"https://image.aladin.co.kr/product/27615/69/cover200/k022733027_1.jpg","libs":{"tamna":"문 539.9-사69ㅎ","udang":"","kkumbadang":"","halla":"","gijeok":""},"checked":false,"added":false,"note":""},"L005":{"id":"L005","tab":"list","title":"메밀꽃 필 무렵","author":"이효석, 권사우","cover":"https://image.aladin.co.kr/product/21/16/cover200/8987721191_2.jpg","libs":{"tamna":"문 813.6-김225한 / 문 813.6082-리43ㅎ","udang":"","kkumbadang":"","halla":"","gijeok":""},"checked":false,"added":false,"note":""},"L006":{"id":"L006","tab":"list","title":"시간을 파는 상점","author":"김선영","cover":"https://image.aladin.co.kr/product/1616/63/cover200/8954427170_3.jpg","libs":{"tamna":"문 813.7-김53ㅅ","udang":"","kkumbadang":"","halla":"","gijeok":""},"checked":false,"added":false,"note":""},"L007":{"id":"L007","tab":"list","title":"그날, 고양이가 내게로 왔다","author":"김중미","cover":"https://image.aladin.co.kr/product/9781/41/cover200/k532535644_2.jpg","libs":{"tamna":"문 813.7-김77ㄱ=3","udang":"","kkumbadang":"","halla":"","gijeok":""},"checked":false,"added":false,"note":""},"L008":{"id":"L008","tab":"list","title":"초크맨","author":"C. J. 튜더, 이은선","cover":"https://image.aladin.co.kr/product/15627/28/cover200/k752533930_2.jpg","libs":{"tamna":"문 843.6-튜223ㅊ","udang":"","kkumbadang":"","halla":"","gijeok":""},"checked":false,"added":false,"note":""},"L009":{"id":"L009","tab":"list","title":"세상은 어떻게 시작되었을까?","author":"이명현, 정원교","cover":"https://image.aladin.co.kr/product/3244/81/cover200/1195100809_1.jpg","libs":{"tamna":"문409-빅98ㅇ-1","udang":"","kkumbadang":"409-이34ㅂ","halla":"","gijeok":""},"checked":false,"added":false,"note":""},"L010":{"id":"L010","tab":"list","title":"수학이 쉬워지는 최소한의 세계사: 알고리즘, 정규분포, 게임 이론까지 역사를 움직인 18가지 수학 개념","author":"후쿠스케, 이정현","cover":"https://image.aladin.co.kr/product/38900/60/cover200/k202137605_1.jpg","libs":{"tamna":"문410.9-후827ㅅ]","udang":"","kkumbadang":"","halla":"","gijeok":""},"checked":false,"added":false,"note":""},"L011":{"id":"L011","tab":"list","title":"드라이","author":"닐 셔스터먼, 재러드 셔스터먼, 이민희","cover":"https://image.aladin.co.kr/product/19832/24/cover200/8936477781_1.jpg","libs":{"tamna":"문843.6-셔58ㄷ]","udang":"","kkumbadang":"","halla":"","gijeok":""},"checked":false,"added":false,"note":""},"L012":{"id":"L012","tab":"list","title":"대충봐도 머리에 남는 어린이 원소상식","author":"이동훈, 김푸른","cover":"https://image.aladin.co.kr/product/35290/94/cover200/k832934655_1.jpg","libs":{"tamna":"아 431.14-이225ㅇ=2","udang":"","kkumbadang":"","halla":"","gijeok":""},"checked":false,"added":false,"note":""},"L013":{"id":"L013","tab":"list","title":"화학 영재를 위한 원소 지도 주기율","author":"존 판던, 시호 페이트, 이진선, 홍훈기","cover":"https://image.aladin.co.kr/product/30175/18/cover200/k992839799_1.jpg","libs":{"tamna":"아 431.14-판223ㅎ=2","udang":"","kkumbadang":"","halla":"","gijeok":""},"checked":false,"added":false,"note":""},"L014":{"id":"L014","tab":"list","title":"꽃들에게 희망을","author":"트리나 폴러스","cover":"","libs":{"tamna":"아 843-폴294ㄲ","udang":"","kkumbadang":"","halla":"","gijeok":""},"checked":false,"added":false,"note":""},"L015":{"id":"L015","tab":"list","title":"이게 바로 물리야 1: 전기","author":"조지프 미드선, 새뮤얼 히티, 이충호, 와이즈만 영재교육연구소","cover":"https://image.aladin.co.kr/product/32084/69/cover200/k982834091_1.jpg","libs":{"tamna":"아420-미228ㅇ-1","udang":"","kkumbadang":"","halla":"","gijeok":""},"checked":false,"added":false,"note":""},"L016":{"id":"L016","tab":"list","title":"이게 바로 물리야 2: 자기","author":"조지프 미드선, 새뮤얼 히티, 이충호, 와이즈만 영재교육연구소","cover":"https://image.aladin.co.kr/product/32084/70/cover200/k052834091_1.jpg","libs":{"tamna":"아420-미228ㅇ-1","udang":"","kkumbadang":"","halla":"","gijeok":""},"checked":false,"added":false,"note":""},"L017":{"id":"L017","tab":"list","title":"어느 날 내가 죽었습니다","author":"이경혜","cover":"https://image.aladin.co.kr/product/26611/68/cover200/k502739937_3.jpg","libs":{"tamna":"원앙","udang":"","kkumbadang":"","halla":"","gijeok":""},"checked":false,"added":false,"note":""},"L018":{"id":"L018","tab":"list","title":"싱커","author":"배미주","cover":"https://image.aladin.co.kr/product/28689/73/cover200/8936434578_1.jpg","libs":{"tamna":"원앙","udang":"","kkumbadang":"","halla":"","gijeok":""},"checked":false,"added":false,"note":""},"L019":{"id":"L019","tab":"list","title":"무명천 할머니","author":"정란희, 양상용","cover":"https://image.aladin.co.kr/product/13927/5/cover200/s722930767_1.jpg","libs":{"tamna":"유 808.9-그239ㅅ-18=2","udang":"","kkumbadang":"","halla":"","gijeok":""},"checked":false,"added":false,"note":""},"L020":{"id":"L020","tab":"list","title":"최소한의 세계사: 6천 년 동서양 역사의 흐름을 꿰뚫는","author":"이다지","cover":"https://image.aladin.co.kr/product/39264/78/cover200/k432138500_2.jpg","libs":{"tamna":"큰글자909-임55ㅇ","udang":"","kkumbadang":"","halla":"","gijeok":""},"checked":false,"added":false,"note":""},"L021":{"id":"L021","tab":"list","title":"거대 소수로 암호를 만들어: 소수와 암호","author":"김성화, 권수진, 한승무","cover":"https://image.aladin.co.kr/product/32177/56/cover200/k302834518_1.jpg","libs":{"tamna":"","udang":"","kkumbadang":"410.8-김54ㄱ","halla":"","gijeok":""},"checked":false,"added":false,"note":""},"L022":{"id":"L022","tab":"list","title":"의사를 꿈꾸는 어린이를 위한 놀라운 의학사","author":"예병일, 오승만","cover":"https://image.aladin.co.kr/product/636/59/cover200/8956054398_1.jpg","libs":{"tamna":"","udang":"아510-예44ㄴ","kkumbadang":"","halla":"","gijeok":""},"checked":false,"added":false,"note":""},"L023":{"id":"L023","tab":"list","title":"두려움에게 인사하는 법","author":"김이윤","cover":"https://image.aladin.co.kr/product/1604/48/cover200/8936456431_1.jpg","libs":{"tamna":"","udang":"","kkumbadang":"청소년 813.7- 김68ㄷ","halla":"","gijeok":""},"checked":false,"added":false,"note":""},"L024":{"id":"L024","tab":"list","title":"아는 만큼 보이는 세상: 물리 편","author":"송경원, 가와무라 야스후미, 김범준","cover":"https://image.aladin.co.kr/product/31112/62/cover200/k432831849_1.jpg","libs":{"tamna":"","udang":"","kkumbadang":"","halla":"","gijeok":""},"checked":false,"added":false,"note":""},"L025":{"id":"L025","tab":"list","title":"아는 만큼 보이는 세상: 수학 편","author":"쓰루사키 히사노리, 송경원","cover":"https://image.aladin.co.kr/product/32656/28/cover200/k752936868_1.jpg","libs":{"tamna":"","udang":"","kkumbadang":"","halla":"","gijeok":""},"checked":false,"added":false,"note":""},"L026":{"id":"L026","tab":"list","title":"컵라면에도 알고리즘이 필요하다고?: 세상을 바꾼 과학 용어 사전","author":"김용관, 이창우","cover":"https://image.aladin.co.kr/product/37629/71/cover200/k352032141_1.jpg","libs":{"tamna":"","udang":"","kkumbadang":"404- 김65ㅋ","halla":"","gijeok":"기적"},"checked":false,"added":false,"note":""},"L027":{"id":"L027","tab":"list","title":"독립만세버스","author":"정연숙, 김이랑","cover":"https://image.aladin.co.kr/product/34429/29/cover200/8984145300_1.jpg","libs":{"tamna":"","udang":"","kkumbadang":"911.063-정64ㄷ","halla":"","gijeok":""},"checked":false,"added":false,"note":""},"L028":{"id":"L028","tab":"list","title":"처음 배우는 4.19 혁명과 민주주의","author":"박세영","cover":"https://image.aladin.co.kr/product/23723/14/cover200/8963193519_1.jpg","libs":{"tamna":"","udang":"","kkumbadang":"","halla":"","gijeok":""},"checked":false,"added":false,"note":""},"L029":{"id":"L029","tab":"list","title":"최소한의 삼국지: 최태성의 삼국지 고전 특강","author":"최태성, 이성원","cover":"https://image.aladin.co.kr/product/37773/21/cover200/k002033562_2.jpg","libs":{"tamna":"","udang":"","kkumbadang":"","halla":"예약","gijeok":""},"checked":false,"added":false,"note":""},"L030":{"id":"L030","tab":"list","title":"하리하라의 바이오 사이언스","author":"이은희","cover":"https://image.aladin.co.kr/product/307/86/cover200/8952210557_1.jpg","libs":{"tamna":"","udang":"K문476.1-이68ㅂ]","kkumbadang":"","halla":"","gijeok":""},"checked":false,"added":false,"note":""},"L031":{"id":"L031","tab":"list","title":"Eric / shaun tan","author":"","cover":"","libs":{"tamna":"","udang":"","kkumbadang":"","halla":"","gijeok":""},"checked":false,"added":false,"note":""},"L032":{"id":"L032","tab":"list","title":"11월 13일의 불꽃: 청년 전태일의 꿈","author":"윤자명, 김규택","cover":"https://image.aladin.co.kr/product/30474/87/cover200/k782830388_1.jpg","libs":{"tamna":"","udang":"","kkumbadang":"911.1-윤72ㅅ","halla":"","gijeok":""},"checked":false,"added":false,"note":""},"L033":{"id":"L033","tab":"list","title":"생명과학의 기초 DNA","author":"일본 뉴턴프레스","cover":"https://image.aladin.co.kr/product/591/70/cover200/8955378084_1.jpg","libs":{"tamna":"","udang":"","kkumbadang":"","halla":"","gijeok":""},"checked":false,"added":false,"note":""},"L034":{"id":"L034","tab":"list","title":"동물로 보는 세계사 이야기 2: 중.근세","author":"신현배, 김규준","cover":"https://image.aladin.co.kr/product/19344/91/cover200/k202635812_1.jpg","libs":{"tamna":"","udang":"","kkumbadang":"909- 신94ㄷ -2","halla":"","gijeok":""},"checked":false,"added":false,"note":""},"L035":{"id":"L035","tab":"list","title":"Pippi Longstocking","author":"아스트리드 린드그렌, 잉리드 방 니만, 햇살과나무꾼","cover":"https://image.aladin.co.kr/product/37135/21/cover200/k112031378_2.jpg","libs":{"tamna":"","udang":"","kkumbadang":"영어 859.7- L74p","halla":"","gijeok":""},"checked":false,"added":false,"note":""},"L036":{"id":"L036","tab":"list","title":"Demon Dentist","author":"","cover":"","libs":{"tamna":"","udang":"","kkumbadang":"","halla":"","gijeok":""},"checked":false,"added":false,"note":""},"L037":{"id":"L037","tab":"list","title":"Into the Wild","author":"이승윤","cover":"https://image.aladin.co.kr/product/6418/92/cover200/899345325x_1.jpg","libs":{"tamna":"","udang":"","kkumbadang":"영어 843- H94w -1","halla":"","gijeok":""},"checked":false,"added":false,"note":""},"L038":{"id":"L038","tab":"list","title":"우리들의 대통령 노무현","author":"권순욱, 김병호, 문재인","cover":"https://image.aladin.co.kr/product/1176/34/cover200/8956251509_1.jpg","libs":{"tamna":"","udang":"","kkumbadang":"","halla":"","gijeok":""},"checked":false,"added":false,"note":""},"L039":{"id":"L039","tab":"list","title":"별을 헤아리며","author":"로이스 로리, 서남희","cover":"https://image.aladin.co.kr/product/33705/70/cover200/8963724298_1.jpg","libs":{"tamna":"","udang":"","kkumbadang":"","halla":"","gijeok":""},"checked":false,"added":false,"note":""},"L040":{"id":"L040","tab":"list","title":"자유의 길","author":"줄리어스 레스터, 로드 브라운, 김중철","cover":"https://image.aladin.co.kr/product/55/76/cover200/8989646170_1.jpg","libs":{"tamna":"","udang":"","kkumbadang":"꿈싹 843-레57ㅈ","halla":"","gijeok":""},"checked":false,"added":false,"note":""},"L041":{"id":"L041","tab":"list","title":"펭귄도 모르는 남극 이야기","author":"박지환, 허현경","cover":"https://image.aladin.co.kr/product/30557/88/cover200/k342830404_2.jpg","libs":{"tamna":"","udang":"","kkumbadang":"","halla":"","gijeok":""},"checked":false,"added":false,"note":""},"L042":{"id":"L042","tab":"list","title":"싸우는 아이","author":"손창섭, 김호민","cover":"https://image.aladin.co.kr/product/27/22/cover200/8980408293_2.jpg","libs":{"tamna":"","udang":"","kkumbadang":"","halla":"","gijeok":""},"checked":false,"added":false,"note":""},"L043":{"id":"L043","tab":"list","title":"나쁜 초콜릿","author":"샐리 그린들리, 문신기, 정미영","cover":"https://image.aladin.co.kr/product/1486/64/cover200/8992026811_2.jpg","libs":{"tamna":"","udang":"","kkumbadang":"","halla":"","gijeok":""},"checked":false,"added":false,"note":""},"L044":{"id":"L044","tab":"list","title":"붉은 땅의 기억","author":"장안거, 홍연미","cover":"https://image.aladin.co.kr/product/87/67/cover200/8954602568_1.jpg","libs":{"tamna":"","udang":"","kkumbadang":"","halla":"","gijeok":""},"checked":false,"added":false,"note":""},"L045":{"id":"L045","tab":"list","title":"설명할 수 없는 것을 설명하기: 물리","author":"아나톨리 긴, 알렉산드르 카흐트레프, 한진희","cover":"https://image.aladin.co.kr/product/2134/9/cover200/8963720748_1.jpg","libs":{"tamna":"","udang":"","kkumbadang":"","halla":"","gijeok":""},"checked":false,"added":false,"note":""},"L046":{"id":"L046","tab":"list","title":"최탁 씨는 왜 사막에 갔을까?","author":"정승희, 김윤주","cover":"https://image.aladin.co.kr/product/7151/3/cover200/8994475664_1.jpg","libs":{"tamna":"","udang":"","kkumbadang":"813-정57ㅊ","halla":"","gijeok":""},"checked":false,"added":false,"note":""},"L047":{"id":"L047","tab":"list","title":"가장 완전하게 다시 만든 앨리스","author":"루이스 캐럴, 존 테니얼, 정회성","cover":"https://image.aladin.co.kr/product/5996/32/cover200/k842533554_2.jpg","libs":{"tamna":"","udang":"","kkumbadang":"843-캐29ㅇ","halla":"","gijeok":""},"checked":false,"added":false,"note":""},"L048":{"id":"L048","tab":"list","title":"열세 살, 내 마음이 왜 이러지?","author":"김민화, 성혜현, 신혜현, 강정환 (사진)","cover":"https://image.aladin.co.kr/product/872/84/cover200/8962473089_2.jpg","libs":{"tamna":"","udang":"","kkumbadang":"","halla":"","gijeok":""},"checked":false,"added":false,"note":""},"L049":{"id":"L049","tab":"list","title":"빈센트의 비밀 노트","author":"팀 키호, 가이 프랜시스, 김영선","cover":"https://image.aladin.co.kr/product/1829/73/cover200/8964808274_1.jpg","libs":{"tamna":"","udang":"","kkumbadang":"","halla":"","gijeok":""},"checked":false,"added":false,"note":""},"L050":{"id":"L050","tab":"list","title":"파란 수염 생쥐 미라이","author":"창신강, 김규택, 전수정","cover":"https://image.aladin.co.kr/product/1783/11/cover200/8943308922_1.jpg","libs":{"tamna":"","udang":"","kkumbadang":"","halla":"","gijeok":""},"checked":false,"added":false,"note":""},"L051":{"id":"L051","tab":"list","title":"철이, 가출을 결심하다","author":"김선희, 이현미","cover":"https://image.aladin.co.kr/product/6115/21/cover200/8956252777_1.jpg","libs":{"tamna":"","udang":"아 108-학15ㅎ-7","kkumbadang":"","halla":"","gijeok":""},"checked":false,"added":false,"note":""},"L052":{"id":"L052","tab":"list","title":"어린이에게 일을 시키는 건 반칙이에요: 불평등","author":"장성익, 송하완","cover":"https://image.aladin.co.kr/product/1992/48/cover200/8988135962_1.jpg","libs":{"tamna":"","udang":"","kkumbadang":"","halla":"","gijeok":""},"checked":false,"added":false,"note":""},"L053":{"id":"L053","tab":"list","title":"세계의 빈곤, 남반구와 북반구의 비밀","author":"카리나 루아르, 마리 드 몽티, 나선희","cover":"https://image.aladin.co.kr/product/772/64/cover200/8958285028_2.jpg","libs":{"tamna":"","udang":"","kkumbadang":"","halla":"","gijeok":""},"checked":false,"added":false,"note":""},"L054":{"id":"L054","tab":"list","title":"[JK9] 선생님과 함께 읽는 동백꽃 (물음표로 찾아가는 한국 단편소설 #03)","author":"전국국어교사모임, 영민","cover":"https://image.aladin.co.kr/product/1889/98/cover200/8958625244_1.jpg","libs":{"tamna":"","udang":"","kkumbadang":"","halla":"","gijeok":""},"checked":false,"added":false,"note":""},"L055":{"id":"L055","tab":"list","title":"선생님과 함께 읽는 나비를 잡는 아버지","author":"전국국어교사모임","cover":"https://image.aladin.co.kr/product/1982/82/cover200/8958625422_1.jpg","libs":{"tamna":"","udang":"","kkumbadang":"","halla":"","gijeok":""},"checked":false,"added":false,"note":""},"L056":{"id":"L056","tab":"list","title":"선생님과 함께 읽는 벙어리 삼룡이","author":"전국국어교사모임, 조원희","cover":"https://image.aladin.co.kr/product/2011/6/cover200/8958625449_1.jpg","libs":{"tamna":"","udang":"","kkumbadang":"","halla":"","gijeok":""},"checked":false,"added":false,"note":""},"L057":{"id":"L057","tab":"list","title":"선생님과 함께 읽는 오발탄","author":"전국국어교사모임, 이철민","cover":"https://image.aladin.co.kr/product/3089/30/cover200/8958626526_1.jpg","libs":{"tamna":"","udang":"","kkumbadang":"","halla":"","gijeok":""},"checked":false,"added":false,"note":""},"L058":{"id":"L058","tab":"list","title":"생각하는 어린이가 힘이 세다","author":"마릴린 번스, 마사 웨스턴, 고재운","cover":"https://image.aladin.co.kr/product/2211/87/cover200/8955616538_2.jpg","libs":{"tamna":"","udang":"","kkumbadang":"","halla":"","gijeok":""},"checked":false,"added":false,"note":""},"L059":{"id":"L059","tab":"list","title":"자전거에 숨은 과학","author":"정창훈, 한성민","cover":"https://image.aladin.co.kr/product/728/41/cover200/8992026544_1.jpg","libs":{"tamna":"","udang":"아 421.6-정811ㅈ","kkumbadang":"","halla":"","gijeok":""},"checked":false,"added":false,"note":""},"L060":{"id":"L060","tab":"list","title":"잡아먹을 수 없는 것을 잡아먹기: 생물","author":"아나톨리 긴, 이리나 안드르제예브스카야, 한미희","cover":"https://image.aladin.co.kr/product/2134/21/cover200/8963720721_1.jpg","libs":{"tamna":"","udang":"아 470-긴61ㅈ","kkumbadang":"","halla":"","gijeok":""},"checked":false,"added":false,"note":""},"L061":{"id":"L061","tab":"list","title":"로테와 루이제","author":"에리히 캐스트너, 발터 트리어, 김서정","cover":"https://image.aladin.co.kr/product/16194/11/cover200/8952787234_1.jpg","libs":{"tamna":"","udang":"","kkumbadang":"","halla":"","gijeok":""},"checked":false,"added":false,"note":""},"L062":{"id":"L062","tab":"list","title":"니가 어때서 그카노","author":"남찬숙, 이혜란","cover":"https://image.aladin.co.kr/product/65/82/cover200/8958281715_2.jpg","libs":{"tamna":"","udang":"아 813.8-남811ㄴ","kkumbadang":"","halla":"","gijeok":""},"checked":false,"added":false,"note":""},"L063":{"id":"L063","tab":"list","title":"템플 그랜든: 자폐를 딛고 세상의 절반을 바꾼 동물학자","author":"사이 몽고메리, 공경희","cover":"https://image.aladin.co.kr/product/1975/33/cover200/8998066017_1.jpg","libs":{"tamna":"","udang":"문 490.99-그232ㅁ","kkumbadang":"","halla":"","gijeok":""},"checked":false,"added":false,"note":""},"L064":{"id":"L064","tab":"list","title":"황산강 베랑길: 자전거 타고 조선에 가다","author":"이하은, 김옥재","cover":"https://image.aladin.co.kr/product/6286/96/cover200/8966350372_1.jpg","libs":{"tamna":"","udang":"아 813.8-이91ㅎ","kkumbadang":"","halla":"","gijeok":""},"checked":false,"added":false,"note":""},"L065":{"id":"L065","tab":"list","title":"귀에 쏙쏙 들어오는 국제 분쟁 이야기","author":"이창숙, 이희은","cover":"https://image.aladin.co.kr/product/7133/76/cover200/8958289058_1.jpg","libs":{"tamna":"","udang":"아 308-이811ㄱ","kkumbadang":"","halla":"","gijeok":""},"checked":false,"added":false,"note":""},"L066":{"id":"L066","tab":"list","title":"올드 울프","author":"애비, 브리안 플락커, 김선희","cover":"https://image.aladin.co.kr/product/8097/95/cover200/k622434041_1.jpg","libs":{"tamna":"","udang":"아 843-워839ㅇ","kkumbadang":"","halla":"","gijeok":""},"checked":false,"added":false,"note":""},"L067":{"id":"L067","tab":"list","title":"살아난다면 살아난다","author":"최은영, 최정인","cover":"https://image.aladin.co.kr/product/419/21/cover200/8980408617_1.jpg","libs":{"tamna":"","udang":"아 813.8-최68ㅅ","kkumbadang":"","halla":"","gijeok":""},"checked":false,"added":false,"note":""},"L068":{"id":"L068","tab":"list","title":"화학자K의 추리 과학실: 사건 파일 30개로 단숨에 필수 과학을 잡아라","author":"이광렬","cover":"https://image.aladin.co.kr/product/38878/71/cover200/8968335362_1.jpg","libs":{"tamna":"","udang":"문 430-이16ㅎ","kkumbadang":"","halla":"","gijeok":""},"checked":false,"added":false,"note":""},"L069":{"id":"L069","tab":"list","title":"원소: 세상을 이해하는 가장 작지만 강력한 이야기","author":"","cover":"","libs":{"tamna":"","udang":"문 431.14-볼849ㅇ","kkumbadang":"","halla":"","gijeok":""},"checked":false,"added":false,"note":""},"L070":{"id":"L070","tab":"list","title":"중학생 여러분","author":"이상운","cover":"https://image.aladin.co.kr/product/232/20/cover200/8990878632_2.jpg","libs":{"tamna":"","udang":"문 813.6-이51중","kkumbadang":"","halla":"","gijeok":""},"checked":false,"added":false,"note":""},"L071":{"id":"L071","tab":"list","title":"나는 지구인","author":"장여우위, 위자치, 허유영","cover":"https://image.aladin.co.kr/product/2892/71/cover200/8969940014_1.jpg","libs":{"tamna":"","udang":"아 823.7-장64ㄴ","kkumbadang":"","halla":"","gijeok":""},"checked":false,"added":false,"note":""},"L072":{"id":"L072","tab":"list","title":"나의 강아지 육아 일기","author":"신현경, 박솔","cover":"https://image.aladin.co.kr/product/19001/45/cover200/8946472790_1.jpg","libs":{"tamna":"","udang":"K유 813.8-신94ㄴ","kkumbadang":"813-신94ㄴ","halla":"","gijeok":""},"checked":false,"added":false,"note":""},"L073":{"id":"L073","tab":"list","title":"한입에 꿀꺽! 맛있는 세계 지리","author":"류현아, 이크종, 류재명","cover":"https://image.aladin.co.kr/product/413/62/cover200/8990611768_2.jpg","libs":{"tamna":"","udang":"아 980-류94ㅎ","kkumbadang":"","halla":"","gijeok":""},"checked":false,"added":false,"note":""},"L074":{"id":"L074","tab":"list","title":"역사로 보는 음식의 세계","author":"이은정, 강영지","cover":"https://image.aladin.co.kr/product/25359/10/cover200/8955477058_1.jpg","libs":{"tamna":"","udang":"아 594-이68ㅇ","kkumbadang":"","halla":"","gijeok":""},"checked":false,"added":false,"note":""},"L075":{"id":"L075","tab":"list","title":"세상을 바꾼 위대한 발견","author":"스티브 토메섹, 존 디볼, 김정한","cover":"https://image.aladin.co.kr/product/35808/27/cover200/k882036556_1.jpg","libs":{"tamna":"","udang":"아 404-토33ㅅ","kkumbadang":"","halla":"","gijeok":""},"checked":false,"added":false,"note":""},"L076":{"id":"L076","tab":"list","title":"수학을 사랑한 아이","author":"데보라 하일리그먼, 르웬 팜, 이혜선","cover":"https://image.aladin.co.kr/product/2920/25/cover200/8992026978_1.jpg","libs":{"tamna":"","udang":"아 998.4-하69ㅅ","kkumbadang":"410-하68ㅅ / 꿈싹","halla":"","gijeok":""},"checked":false,"added":false,"note":""},"L077":{"id":"L077","tab":"list","title":"크라바트","author":"오트프리트 프로이슬러, 헤르베르트 홀칭, 박민수","cover":"https://image.aladin.co.kr/product/37569/5/cover200/8949141795_1.jpg","libs":{"tamna":"","udang":"지하1층서고","kkumbadang":"","halla":"","gijeok":""},"checked":false,"added":false,"note":""},"L078":{"id":"L078","tab":"list","title":"한국 과학사 이야기 1: 카이스트 신동원 교수님이 들려주는 하늘과 땅의 과학","author":"신동원, 이크종","cover":"https://image.aladin.co.kr/product/752/77/cover200/899122167x_1.jpg","libs":{"tamna":"","udang":"","kkumbadang":"","halla":"","gijeok":""},"checked":false,"added":false,"note":""},"L079":{"id":"L079","tab":"list","title":"신 수수께끼 풀이는","author":"히가시가와 도쿠야, 현정수","cover":"https://image.aladin.co.kr/product/40091/6/cover200/k842130440_1.jpg","libs":{"tamna":"","udang":"","kkumbadang":"","halla":"","gijeok":""},"checked":false,"added":false,"note":""},"L080":{"id":"L080","tab":"list","title":"아름다운 것들은 비밀을 품고 있다","author":"파묘","cover":"https://image.aladin.co.kr/product/40217/38/cover200/k442131473_1.jpg","libs":{"tamna":"","udang":"","kkumbadang":"","halla":"","gijeok":""},"checked":false,"added":false,"note":""},"L081":{"id":"L081","tab":"list","title":"머릿속에 쏙쏙! 감염병 노트","author":"사마키 다케오, 마스모토 데루키, 송제나","cover":"https://image.aladin.co.kr/product/32129/65/cover200/k382834309_1.jpg","libs":{"tamna":"","udang":"문 559.1-고221ㅂ","kkumbadang":"","halla":"","gijeok":""},"checked":false,"added":false,"note":""},"L082":{"id":"L082","tab":"list","title":"세포 유전자노트","author":"다케무라 마사하루, 정미애","cover":"https://image.aladin.co.kr/product/34291/31/cover200/k142932174_1.jpg","libs":{"tamna":"","udang":"","kkumbadang":"","halla":"470.9-다874ㅅ","gijeok":""},"checked":false,"added":false,"note":""},"L083":{"id":"L083","tab":"list","title":"물리학 시트콤","author":"크리스토프 드뢰서, 이우일, 전대호","cover":"https://image.aladin.co.kr/product/1938/68/cover200/8956056048_1.jpg","libs":{"tamna":"","udang":"문 420-드236ㅁ","kkumbadang":"","halla":"","gijeok":""},"checked":false,"added":false,"note":""},"L084":{"id":"L084","tab":"list","title":"배꽃마을의 비밀","author":"송언, 양상용","cover":"https://image.aladin.co.kr/product/1839/24/cover200/8962473372_1.jpg","libs":{"tamna":"","udang":"아 813.8-송63바","kkumbadang":"","halla":"","gijeok":""},"checked":false,"added":false,"note":""},"L085":{"id":"L085","tab":"list","title":"당나귀는 당나귀답게","author":"아지즈 네신, 이종균, 이난아","cover":"https://image.aladin.co.kr/product/55/47/cover200/8971844280_1.jpg","libs":{"tamna":"","udang":"지하1층 서고","kkumbadang":"","halla":"","gijeok":""},"checked":false,"added":false,"note":""},"L086":{"id":"L086","tab":"list","title":"머릿속에 쏙쏙! 방사선 노트","author":"고다마 가즈야, 김정환","cover":"https://image.aladin.co.kr/product/26652/56/cover200/k152739337_1.jpg","libs":{"tamna":"","udang":"문 559.1-고221ㅂ","kkumbadang":"","halla":"","gijeok":""},"checked":false,"added":false,"note":""},"L087":{"id":"L087","tab":"list","title":"맛있고 재밌고 편리한 것들의 기원과 원리 100","author":"임유신","cover":"https://image.aladin.co.kr/product/28710/57/cover200/k562836560_1.jpg","libs":{"tamna":"","udang":"","kkumbadang":"","halla":"","gijeok":""},"checked":false,"added":false,"note":""},"L088":{"id":"L088","tab":"list","title":"안녕, 베타","author":"최영희, 이인아, 권담, 경린, 김란, 홍유정","cover":"https://image.aladin.co.kr/product/7200/83/cover200/8958289260_1.jpg","libs":{"tamna":"","udang":"","kkumbadang":"","halla":"","gijeok":""},"checked":false,"added":false,"note":""},"L089":{"id":"L089","tab":"list","title":"피타고라스 구출작전","author":"김성수, 최영란","cover":"https://image.aladin.co.kr/product/53/78/cover200/893491646x_2.jpg","libs":{"tamna":"","udang":"","kkumbadang":"","halla":"","gijeok":""},"checked":false,"added":false,"note":""},"L090":{"id":"L090","tab":"list","title":"64의 비밀","author":"박용기, 양경희","cover":"https://image.aladin.co.kr/product/45/21/cover200/8990878013_1.gif","libs":{"tamna":"","udang":"","kkumbadang":"","halla":"","gijeok":""},"checked":false,"added":false,"note":""},"L091":{"id":"L091","tab":"list","title":"쫄쫄이 내 강아지","author":"이민혜, 김민준","cover":"https://image.aladin.co.kr/product/4766/48/cover200/8954625975_1.jpg","libs":{"tamna":"","udang":"","kkumbadang":"","halla":"","gijeok":""},"checked":false,"added":false,"note":""},"L092":{"id":"L092","tab":"list","title":"왕자와 거지","author":"마크 트웨인, 이희재","cover":"https://image.aladin.co.kr/product/18558/65/cover200/895278779x_2.jpg","libs":{"tamna":"","udang":"","kkumbadang":"","halla":"","gijeok":""},"checked":false,"added":false,"note":""},"L093":{"id":"L093","tab":"list","title":"아로와 완전한 세계","author":"김혜진","cover":"https://image.aladin.co.kr/product/52/8/cover200/899087811x_2.jpg","libs":{"tamna":"","udang":"","kkumbadang":"","halla":"","gijeok":""},"checked":false,"added":false,"note":""},"L094":{"id":"L094","tab":"list","title":"축구를 하며 생각한 것들","author":"손흥민","cover":"https://image.aladin.co.kr/product/19542/8/cover200/s432635229_1.jpg","libs":{"tamna":"","udang":"","kkumbadang":"","halla":"","gijeok":""},"checked":false,"added":false,"note":""},"L095":{"id":"L095","tab":"list","title":"아이를 빌려드립니다.","author":"알렉스 쉬어러, 이혜선","cover":"https://image.aladin.co.kr/product/19396/57/cover200/8983948655_1.jpg","libs":{"tamna":"","udang":"","kkumbadang":"","halla":"","gijeok":""},"checked":false,"added":false,"note":""},"L096":{"id":"L096","tab":"list","title":"히틀러의 딸","author":"재키 프렌치, 기타미 요코, 공경희","cover":"https://image.aladin.co.kr/product/275/72/cover200/8989863708_1.jpg","libs":{"tamna":"","udang":"","kkumbadang":"","halla":"","gijeok":""},"checked":false,"added":false,"note":""},"L097":{"id":"L097","tab":"list","title":"정글이야기","author":"조셉 러디어드 키플링, 존 록우드 키플링, 햇살과나무꾼","cover":"https://image.aladin.co.kr/product/18558/77/cover200/8952787919_1.jpg","libs":{"tamna":"","udang":"","kkumbadang":"","halla":"","gijeok":""},"checked":false,"added":false,"note":""},"L098":{"id":"L098","tab":"list","title":"생리를 시작한 너에게","author":"유미 스타인스, 멜리사 캉, 제니 래섬, 김선희, 초등젠더교육연구회 아웃박스 (해설)","cover":"https://image.aladin.co.kr/product/26648/75/cover200/k222739332_1.jpg","libs":{"tamna":"","udang":"","kkumbadang":"","halla":"","gijeok":""},"checked":false,"added":false,"note":""},"L099":{"id":"L099","tab":"list","title":"전쟁에 글려간 어린이 병사","author":"미셸 치콰니네, 제시카 디 험프리스, 클라우디아 다빌라, 마술연필","cover":"https://image.aladin.co.kr/product/14121/71/cover200/8961706594_1.jpg","libs":{"tamna":"","udang":"","kkumbadang":"","halla":"","gijeok":""},"checked":false,"added":false,"note":""},"L100":{"id":"L100","tab":"list","title":"원소주기율 감옥 대탈출","author":"류재근, 문홍주, 박승규, 최완섭","cover":"https://image.aladin.co.kr/product/8077/9/cover200/8996462020_1.jpg","libs":{"tamna":"","udang":"","kkumbadang":"","halla":"","gijeok":""},"checked":false,"added":false,"note":""},"L101":{"id":"L101","tab":"list","title":"설원의 독수리","author":"마이클 모퍼고, 마이클 포맨, 보탬","cover":"https://image.aladin.co.kr/product/14126/43/cover200/k602532331_1.jpg","libs":{"tamna":"","udang":"","kkumbadang":"","halla":"","gijeok":""},"checked":false,"added":false,"note":""},"L102":{"id":"L102","tab":"list","title":"강직한 파란만장 시장 도전기","author":"김찬곤, 송진욱","cover":"https://image.aladin.co.kr/product/4250/25/cover200/895828756x_1.jpg","libs":{"tamna":"","udang":"","kkumbadang":"","halla":"","gijeok":""},"checked":false,"added":false,"note":""},"L103":{"id":"L103","tab":"list","title":"엘린 가족의 특별한 시작","author":"구드룬 파우제방, 문종훈, 문성원","cover":"https://image.aladin.co.kr/product/17379/75/cover200/8952788389_1.jpg","libs":{"tamna":"","udang":"","kkumbadang":"","halla":"","gijeok":""},"checked":false,"added":false,"note":""},"L104":{"id":"L104","tab":"list","title":"누가 내 치즈를 옮겼을까","author":"스펜서 존슨, 이영진","cover":"https://image.aladin.co.kr/product/5917/28/cover200/8980104804_2.jpg","libs":{"tamna":"","udang":"","kkumbadang":"","halla":"","gijeok":""},"checked":false,"added":false,"note":""},"L105":{"id":"L105","tab":"list","title":"너였구나","author":"전미화","cover":"https://image.aladin.co.kr/product/10513/15/cover200/8954644740_1.jpg","libs":{"tamna":"","udang":"","kkumbadang":"","halla":"","gijeok":""},"checked":false,"added":false,"note":""},"L106":{"id":"L106","tab":"list","title":"주홍색 연구","author":"아서 코난 도일, 바른번역, 박광규","cover":"https://image.aladin.co.kr/product/41122/76/cover200/k502132895_1.jpg","libs":{"tamna":"","udang":"","kkumbadang":"","halla":"","gijeok":""},"checked":false,"added":false,"note":""},"L107":{"id":"L107","tab":"list","title":"태양의 딸 평강","author":"정지원, 김재홍","cover":"https://image.aladin.co.kr/product/262/58/cover200/8984312835_1.jpg","libs":{"tamna":"","udang":"","kkumbadang":"","halla":"","gijeok":""},"checked":false,"added":false,"note":""},"L108":{"id":"L108","tab":"list","title":"함정에 빠진 수학","author":"권재원, 남궁선하","cover":"https://image.aladin.co.kr/product/211/70/cover200/8934929022_1.jpg","libs":{"tamna":"","udang":"","kkumbadang":"","halla":"","gijeok":""},"checked":false,"added":false,"note":""},"L109":{"id":"L109","tab":"list","title":"장 발장","author":"빅토르 위고, 강산, 신윤덕, 김준우 (해설)","cover":"https://image.aladin.co.kr/product/38596/74/cover200/891512202x_2.jpg","libs":{"tamna":"","udang":"","kkumbadang":"","halla":"","gijeok":""},"checked":false,"added":false,"note":""},"L110":{"id":"L110","tab":"list","title":"기소영의 친구들","author":"정은주, 해랑","cover":"https://image.aladin.co.kr/product/30386/11/cover200/k722830969_1.jpg","libs":{"tamna":"","udang":"","kkumbadang":"","halla":"","gijeok":""},"checked":false,"added":false,"note":""},"L111":{"id":"L111","tab":"list","title":"조영래: 사람을 사랑한 변호사","author":"신지영, 권용득","cover":"https://image.aladin.co.kr/product/29543/35/cover200/k702837052_1.jpg","libs":{"tamna":"","udang":"","kkumbadang":"","halla":"","gijeok":""},"checked":false,"added":false,"note":""},"L112":{"id":"L112","tab":"list","title":"키큰하늘 시리즈/알라","author":"","cover":"","libs":{"tamna":"","udang":"","kkumbadang":"","halla":"","gijeok":""},"checked":false,"added":false,"note":""},"L113":{"id":"L113","tab":"list","title":"우리가 꼭 알아야할 판결","author":"홍경의, 문신기, 차병직","cover":"https://image.aladin.co.kr/product/31708/8/cover200/k012833791_2.jpg","libs":{"tamna":"","udang":"","kkumbadang":"","halla":"","gijeok":""},"checked":false,"added":false,"note":""},"L114":{"id":"L114","tab":"list","title":"용서할 수 있을까","author":"문경민, 정은규","cover":"https://image.aladin.co.kr/product/24790/59/cover200/8934991798_1.jpg","libs":{"tamna":"","udang":"","kkumbadang":"","halla":"","gijeok":""},"checked":false,"added":false,"note":""},"L115":{"id":"L115","tab":"list","title":"청기와 주유소 씨름기담","author":"정세랑, 최영훈","cover":"https://image.aladin.co.kr/product/19580/38/cover200/8936459007_1.jpg","libs":{"tamna":"","udang":"","kkumbadang":"","halla":"","gijeok":""},"checked":false,"added":false,"note":""},"L116":{"id":"L116","tab":"list","title":"우리들이 개를 지키려는 이","author":"문경민","cover":"https://image.aladin.co.kr/product/24260/40/cover200/8965463629_1.jpg","libs":{"tamna":"","udang":"","kkumbadang":"","halla":"","gijeok":""},"checked":false,"added":false,"note":""},"L117":{"id":"L117","tab":"list","title":"야성의 부름","author":"잭 런던, 박성식","cover":"https://image.aladin.co.kr/product/37480/49/cover200/k392032917_1.jpg","libs":{"tamna":"","udang":"","kkumbadang":"","halla":"","gijeok":""},"checked":false,"added":false,"note":""},"L118":{"id":"L118","tab":"list","title":"빅 보이","author":"고정욱","cover":"https://image.aladin.co.kr/product/4959/64/cover200/1185494715_1.jpg","libs":{"tamna":"","udang":"","kkumbadang":"","halla":"","gijeok":""},"checked":false,"added":false,"note":""},"L119":{"id":"L119","tab":"list","title":"푸른 하늘 저편","author":"알렉스 쉬어러, 이재경","cover":"https://image.aladin.co.kr/product/3280/37/cover200/8983947578_1.jpg","libs":{"tamna":"","udang":"","kkumbadang":"","halla":"","gijeok":""},"checked":false,"added":false,"note":""},"L120":{"id":"L120","tab":"list","title":"소녀들의 거짓말/ 놀 청소년 문","author":"","cover":"","libs":{"tamna":"","udang":"","kkumbadang":"","halla":"","gijeok":""},"checked":false,"added":false,"note":""},"L121":{"id":"L121","tab":"list","title":"고요한 우","author":"김수빈","cover":"https://image.aladin.co.kr/product/31113/80/cover200/s002831046_1.jpg","libs":{"tamna":"","udang":"","kkumbadang":"","halla":"","gijeok":""},"checked":false,"added":false,"note":""},"L122":{"id":"L122","tab":"list","title":"너만 모르는 진실 / 김하연 작가","author":"","cover":"","libs":{"tamna":"","udang":"","kkumbadang":"","halla":"","gijeok":""},"checked":false,"added":false,"note":""},"E001":{"id":"E001","tab":"ebook","title":"이토록 재밌는 면역 이야기: 면역의 원리에서 치료까지 흐름으로 읽는 면역학","author":"김은중","cover":"https://image.aladin.co.kr/product/31266/71/cover200/k572832469_1.jpg","libs":{"tamna":"","udang":"","kkumbadang":"","halla":"광주북구","gijeok":""},"checked":false,"added":false,"note":""},"E002":{"id":"E002","tab":"ebook","title":"인류에게 필요한 11가지 약 이야기","author":"정승규","cover":"https://image.aladin.co.kr/product/38106/46/cover200/k412034280_1.jpg","libs":{"tamna":"","udang":"","kkumbadang":"","halla":"광주북구,경기사이,강","gijeok":""},"checked":false,"added":false,"note":""},"E003":{"id":"E003","tab":"ebook","title":"위대하고 위험한 약 이야기","author":"정진호","cover":"https://image.aladin.co.kr/product/11496/96/cover200/k602531206_2.jpg","libs":{"tamna":"","udang":"","kkumbadang":"","halla":"강진","gijeok":""},"checked":false,"added":false,"note":""},"E004":{"id":"E004","tab":"ebook","title":"세계사를 바꾼 17명의 의사들","author":"황건","cover":"https://image.aladin.co.kr/product/25967/84/cover200/k972730682_1.jpg","libs":{"tamna":"","udang":"","kkumbadang":"","halla":"광주 서구","gijeok":""},"checked":false,"added":false,"note":""},"E005":{"id":"E005","tab":"ebook","title":"재밌어서 밤새읽는","author":"사마키 다케오, 김정환, 정성헌","cover":"https://image.aladin.co.kr/product/2714/36/cover200/8994418563_1.jpg","libs":{"tamna":"","udang":"","kkumbadang":"","halla":"광주 서구","gijeok":""},"checked":false,"added":false,"note":""},"E006":{"id":"E006","tab":"ebook","title":"잡학사전 통조림","author":"엔사이클로넷, 이강훈, 이정환","cover":"https://image.aladin.co.kr/product/29856/78/cover200/k372838021_1.jpg","libs":{"tamna":"","udang":"","kkumbadang":"","halla":"광주 서구","gijeok":""},"checked":false,"added":false,"note":""},"E007":{"id":"E007","tab":"ebook","title":"환 이빨자국","author":"","cover":"","libs":{"tamna":"","udang":"","kkumbadang":"","halla":"","gijeok":""},"checked":false,"added":false,"note":""},"R001":{"id":"R001","tab":"list2","title":"[JK9] 수학은 어렵지만 미적분은 알고 싶어(수학은 어렵지만 시리즈)","author":"요비노리 다쿠미, 이지호","cover":"https://image.aladin.co.kr/product/25401/21/cover200/k682633012_1.jpg","libs":{"tamna":"","udang":"","kkumbadang":"","halla":"414-요48ㅁ]","gijeok":""},"checked":false,"added":false,"note":""},"R002":{"id":"R002","tab":"list2","title":"구리구리 똥은 염기성이야?","author":"성혜숙, 백정석","cover":"https://image.aladin.co.kr/product/1793/38/cover200/8901142686_1.jpg","libs":{"tamna":"","udang":"","kkumbadang":"","halla":"430-성94ㄱ]","gijeok":""},"checked":false,"added":false,"note":""},"R003":{"id":"R003","tab":"list2","title":"과학 공화국 화학 법정 1","author":"정완상","cover":"https://image.aladin.co.kr/product/54/43/cover200/8954403247_2.jpg","libs":{"tamna":"","udang":"","kkumbadang":"꿈눌 430-정65ㄱ-1]","halla":"430-정65ㄱ-1","gijeok":""},"checked":false,"added":false,"note":""},"R004":{"id":"R004","tab":"list2","title":"a single shard 환 집듣","author":"","cover":"","libs":{"tamna":"리비 책,음원 한라 음원 책","udang":"","kkumbadang":"","halla":"보존","gijeok":""},"checked":false,"added":false,"note":""},"R005":{"id":"R005","tab":"list2","title":"웨스팅게","author":"엘렌 라스킨, 이광찬","cover":"https://image.aladin.co.kr/product/2245/39/cover200/8960303399_1.jpg","libs":{"tamna":"문843.5-라58ㅇ","udang":"","kkumbadang":"","halla":"보존","gijeok":""},"checked":false,"added":false,"note":""},"R006":{"id":"R006","tab":"list2","title":"10대와 통하는 탈핵 이야기","author":"최열, 소복이, 강양구, 우석균, 한홍구, 김익중, 이원영","cover":"https://image.aladin.co.kr/product/3776/9/cover200/8993463506_1.jpg","libs":{"tamna":"","udang":"","kkumbadang":"청소년539.9-]","halla":"보존","gijeok":""},"checked":false,"added":false,"note":""},"R007":{"id":"R007","tab":"list2","title":"아베 히로시와 아사히야마 동물원 이야기","author":"아베 히로시, 엄혜숙","cover":"https://image.aladin.co.kr/product/4795/53/cover200/8971996188_1.jpg","libs":{"tamna":"","udang":"","kkumbadang":"","halla":"보존","gijeok":""},"checked":false,"added":false,"note":""},"R008":{"id":"R008","tab":"list2","title":"All About Sam","author":"","cover":"","libs":{"tamna":"","udang":"","kkumbadang":"","halla":"보존","gijeok":""},"checked":false,"added":false,"note":""},"R009":{"id":"R009","tab":"list2","title":"경제의 핏줄 화폐","author":"김성호, 성연","cover":"https://image.aladin.co.kr/product/2779/9/cover200/8983947489_2.jpg","libs":{"tamna":"","udang":"","kkumbadang":"","halla":"아082-생12ㅁ-17]","gijeok":""},"checked":false,"added":false,"note":""},"R010":{"id":"R010","tab":"list2","title":"계절 알리미! 생활 속 24절기: 곡우에 비가 오지 않으면 왜 농사가 안 될까?","author":"김고운매, 신정수","cover":"https://image.aladin.co.kr/product/35039/56/cover200/k772934989_1.jpg","libs":{"tamna":"","udang":"","kkumbadang":"","halla":"아082-초27ㅁ-3]","gijeok":""},"checked":false,"added":false,"note":""},"R011":{"id":"R011","tab":"list2","title":"세상에 대하여 우리가 더 잘 알아야 할 교양: 동물실험, 왜 논란이 될까?","author":"","cover":"","libs":{"tamna":"","udang":"","kkumbadang":"","halla":"아308-세24ㄴ-v.13]","gijeok":""},"checked":false,"added":false,"note":""},"R012":{"id":"R012","tab":"list2","title":"용선생 과학","author":"","cover":"","libs":{"tamna":"","udang":"","kkumbadang":"","halla":"아408-용54ㅅ-2]","gijeok":""},"checked":false,"added":false,"note":""},"R013":{"id":"R013","tab":"list2","title":"과학 공화국 수학 법정 1","author":"정완상","cover":"https://image.aladin.co.kr/product/54/10/cover200/8954402607_2.jpg","libs":{"tamna":"","udang":"","kkumbadang":"","halla":"아410.08-정65수-V1","gijeok":""},"checked":false,"added":false,"note":""},"R014":{"id":"R014","tab":"list2","title":"한 번만 읽으면 확 잡히는 중등 물리","author":"김민우, 원진아","cover":"https://image.aladin.co.kr/product/27060/48/cover200/8955969074_1.jpg","libs":{"tamna":"","udang":"","kkumbadang":"","halla":"중앙도서관","gijeok":""},"checked":false,"added":false,"note":""},"R015":{"id":"R015","tab":"list2","title":"체육 시간에 과학 공부하기","author":"전영석, 홍준의, 강응천","cover":"https://image.aladin.co.kr/product/1121/4/cover200/8901118025_3.jpg","libs":{"tamna":"","udang":"","kkumbadang":"","halla":"학교 찾아보기","gijeok":""},"checked":false,"added":false,"note":""},"R016":{"id":"R016","tab":"list2","title":"나는 버텨낼 거야","author":"발레리 홉스, 모난돌","cover":"https://image.aladin.co.kr/product/6491/26/cover200/k432433342_1.jpg","libs":{"tamna":"","udang":"","kkumbadang":"","halla":"학교검색","gijeok":""},"checked":false,"added":false,"note":""},"R017":{"id":"R017","tab":"list2","title":"패션, 역사를 만나다","author":"정해영","cover":"https://image.aladin.co.kr/product/303/88/cover200/8936445871_1.jpg","libs":{"tamna":"","udang":"","kkumbadang":"","halla":"한라초","gijeok":""},"checked":false,"added":false,"note":""},"R018":{"id":"R018","tab":"list2","title":"둥글둥글 지구촌 환경 이야기","author":"장성익, 유남영(마이신)","cover":"https://image.aladin.co.kr/product/1147/56/cover200/8974746654_1.jpg","libs":{"tamna":"","udang":"","kkumbadang":"","halla":"JB539.9-장54ㄷ-1]","gijeok":""},"checked":false,"added":false,"note":""},"R019":{"id":"R019","tab":"list2","title":"The Graveyard Book","author":"닐 게이먼, 데이브 매킨, 나중길","cover":"https://image.aladin.co.kr/product/414/12/cover200/8901097508_1.jpg","libs":{"tamna":"아 843- G141g","udang":"","kkumbadang":"","halla":"JF843-G141G]","gijeok":""},"checked":false,"added":false,"note":""},"R020":{"id":"R020","tab":"list2","title":"Cliffhanger","author":"","cover":"","libs":{"tamna":"","udang":"","kkumbadang":"","halla":"JJF843.6-W746cl","gijeok":""},"checked":false,"added":false,"note":""},"R021":{"id":"R021","tab":"list2","title":"정보통신과 신소재","author":"과학동아 편집부","cover":"https://image.aladin.co.kr/product/4533/72/cover200/1195269137_1.jpg","libs":{"tamna":"문567-과91ㅈ","udang":"","kkumbadang":"","halla":"","gijeok":""},"checked":false,"added":false,"note":""},"R022":{"id":"R022","tab":"list2","title":"전갈의 아이","author":"낸시 파머, 백영미","cover":"https://image.aladin.co.kr/product/52/66/cover200/894912064x_2.jpg","libs":{"tamna":"문843-파38ㅈ]","udang":"","kkumbadang":"","halla":"","gijeok":""},"checked":false,"added":false,"note":""},"R023":{"id":"R023","tab":"list2","title":"난중일기","author":"이명애, 박혜선","cover":"https://image.aladin.co.kr/product/51/61/cover200/s182636476_1.jpg","libs":{"tamna":"아 810.8- 금54ㅎ -19","udang":"","kkumbadang":"","halla":"","gijeok":""},"checked":false,"added":false,"note":""},"R024":{"id":"R024","tab":"list2","title":"우주를 누벼라","author":"이지유, 오정택","cover":"https://image.aladin.co.kr/product/21103/36/cover200/k982636787_1.jpg","libs":{"tamna":"아443.1-이78ㅇ","udang":"","kkumbadang":"","halla":"","gijeok":""},"checked":false,"added":false,"note":""},"R025":{"id":"R025","tab":"list2","title":"scary stories for young","author":"크리스천 맥케이 하이디커, 이원경","cover":"https://image.aladin.co.kr/product/24689/42/cover200/8965463661_1.jpg","libs":{"tamna":"아843-H465s]","udang":"","kkumbadang":"","halla":"","gijeok":""},"checked":false,"added":false,"note":""},"R026":{"id":"R026","tab":"list2","title":"고민의 방: 우리 반 인터넷 사이트","author":"","cover":"","libs":{"tamna":"예약","udang":"","kkumbadang":"","halla":"","gijeok":""},"checked":false,"added":false,"note":""},"R027":{"id":"R027","tab":"list2","title":"재미있는 별자리와 우주 이야기","author":"이충환, 신광복, 서석근, 손종근","cover":"https://image.aladin.co.kr/product/4399/41/cover200/8957366806_1.jpg","libs":{"tamna":"","udang":"","kkumbadang":"443.89- 이85ㅂ","halla":"","gijeok":""},"checked":false,"added":false,"note":""},"R028":{"id":"R028","tab":"list2","title":"간송 미술관에는 어떤 보물이 있을까?","author":"김민규, 조원희","cover":"https://image.aladin.co.kr/product/20268/90/cover200/8964963946_1.jpg","libs":{"tamna":"","udang":"","kkumbadang":"911- 김38ㄱ","halla":"","gijeok":""},"checked":false,"added":false,"note":""},"R029":{"id":"R029","tab":"list2","title":"과학 공화국 생물 법정 1","author":"정완상","cover":"https://image.aladin.co.kr/product/54/27/cover200/8954403239_2.jpg","libs":{"tamna":"","udang":"","kkumbadang":"꿈눌 472-정65ㄱ-1]","halla":"","gijeok":""},"checked":false,"added":false,"note":""},"R030":{"id":"R030","tab":"list2","title":"[JK7] 외교관 아빠가 들려주는 외교 이야기 (토토 생각날개 #24)","author":"정기종, 임익종","cover":"https://image.aladin.co.kr/product/2171/47/cover200/8964960920_1.jpg","libs":{"tamna":"","udang":"","kkumbadang":"","halla":"","gijeok":""},"checked":false,"added":false,"note":""},"R031":{"id":"R031","tab":"list2","title":"[JK7] 울지 마, 꽃들아","author":"최병관","cover":"https://image.aladin.co.kr/product/366/12/cover200/8943307721_2.jpg","libs":{"tamna":"","udang":"","kkumbadang":"","halla":"","gijeok":""},"checked":false,"added":false,"note":""},"R032":{"id":"R032","tab":"list2","title":"[JK9 - 문학/국내창작] 소방관의 아들 (반올림 #34)","author":"이상운","cover":"https://image.aladin.co.kr/product/6936/51/cover200/899447563x_1.jpg","libs":{"tamna":"","udang":"","kkumbadang":"","halla":"","gijeok":""},"checked":false,"added":false,"note":""},"R033":{"id":"R033","tab":"list2","title":"[JK9 - 문학/국내창작] 그 여름의 서울 (창비청소년문학 #051)","author":"이현","cover":"https://image.aladin.co.kr/product/2775/15/cover200/8936456512_1.jpg","libs":{"tamna":"","udang":"","kkumbadang":"","halla":"","gijeok":""},"checked":false,"added":false,"note":""},"R034":{"id":"R034","tab":"list2","title":"진짜 싸울 수 있는 거북선","author":"한호림","cover":"https://image.aladin.co.kr/product/19387/89/cover200/k782635114_1.jpg","libs":{"tamna":"문헌 보관실","udang":"","kkumbadang":"","halla":"","gijeok":""},"checked":false,"added":false,"note":""},"R035":{"id":"R035","tab":"list2","title":"[JK6] 재미있는 물 이야기","author":"이광렬","cover":"https://image.aladin.co.kr/product/22/5/cover200/8972231533_2.jpg","libs":{"tamna":"","udang":"","kkumbadang":"","halla":"","gijeok":""},"checked":false,"added":false,"note":""},"R036":{"id":"R036","tab":"list2","title":"딱 한마디 로마사: 세계사를 관통하는 위대한 말","author":"정헌경, 순미, 정기문","cover":"https://image.aladin.co.kr/product/36472/28/cover200/k152039914_1.jpg","libs":{"tamna":"","udang":"아922-정93ㄸ","kkumbadang":"","halla":"","gijeok":""},"checked":false,"added":false,"note":""},"R037":{"id":"R037","tab":"list2","title":"처음 만나는 미국","author":"김란주, 박정은","cover":"https://image.aladin.co.kr/product/6012/66/cover200/8984318930_1.jpg","libs":{"tamna":"","udang":"","kkumbadang":"","halla":"","gijeok":""},"checked":false,"added":false,"note":""},"R038":{"id":"R038","tab":"list2","title":"적정기술: 세상을 행복하게 하는 작은 노력","author":"임정진, 심성엽","cover":"https://image.aladin.co.kr/product/4435/7/cover200/8983947691_1.jpg","libs":{"tamna":"","udang":"","kkumbadang":"꿈싹그림책방유아530.9-임74ㅈ]","halla":"","gijeok":""},"checked":false,"added":false,"note":""},"R039":{"id":"R039","tab":"list2","title":"북극곰 고미의 환경 NGO 활동기","author":"박하나, 신슬기","cover":"https://image.aladin.co.kr/product/22694/1/cover200/k562636130_1.jpg","libs":{"tamna":"","udang":"","kkumbadang":"","halla":"","gijeok":""},"checked":false,"added":false,"note":""},"R040":{"id":"R040","tab":"list2","title":"반드시 다시 돌아온다","author":"박하령","cover":"https://image.aladin.co.kr/product/10540/41/cover200/8949123428_1.jpg","libs":{"tamna":"","udang":"","kkumbadang":"","halla":"","gijeok":""},"checked":false,"added":false,"note":""},"R041":{"id":"R041","tab":"list2","title":"오늘부터 티볼","author":"박상기, 송효정","cover":"https://image.aladin.co.kr/product/23860/87/cover200/8949121883_1.jpg","libs":{"tamna":"아813.8-박51ㅇ]","udang":"","kkumbadang":"","halla":"","gijeok":""},"checked":false,"added":false,"note":""},"R042":{"id":"R042","tab":"list2","title":"숨은 권력, 미디어","author":"김재중, 이경국","cover":"https://image.aladin.co.kr/product/10636/13/cover200/8983948183_1.jpg","libs":{"tamna":"","udang":"","kkumbadang":"070- 김73ㅅ","halla":"","gijeok":""},"checked":false,"added":false,"note":""},"R043":{"id":"R043","tab":"list2","title":"2030년에는 투명 망토가 나올까?: 미래에서 온 과학 편지","author":"얀 파울 스휘턴, 이가영","cover":"https://image.aladin.co.kr/product/6639/16/cover200/k962433355_2.jpg","libs":{"tamna":"","udang":"","kkumbadang":"800-스96ㅇ]","halla":"","gijeok":""},"checked":false,"added":false,"note":""},"R044":{"id":"R044","tab":"list2","title":"불량 가족 레시피","author":"손현주","cover":"https://image.aladin.co.kr/product/870/86/cover200/895461387x_1.jpg","libs":{"tamna":"","udang":"","kkumbadang":"청소년 813.7- 손94ㅂ","halla":"","gijeok":""},"checked":false,"added":false,"note":""},"R045":{"id":"R045","tab":"list2","title":"꼬마 바흐: 음악의 아버지가 들려주는 미니 클래식 콘서트","author":"크리스티나 두마스, 크리스타 운츠너, 엄혜숙","cover":"https://image.aladin.co.kr/product/4588/96/cover200/8962474352_1.jpg","libs":{"tamna":"","udang":"","kkumbadang":"","halla":"","gijeok":""},"checked":false,"added":false,"note":""},"R046":{"id":"R046","tab":"list2","title":"노란 리본","author":"허가윤(Kylie Hur), 윤문영","cover":"https://image.aladin.co.kr/product/11497/2/cover200/8980401701_1.jpg","libs":{"tamna":"","udang":"","kkumbadang":"","halla":"","gijeok":""},"checked":false,"added":false,"note":""}}};
+</script>
+<script>
+/* ───────────── 앱 — 지남매 도서관 대출 리스트 ───────────── */
+(function(){
+'use strict';
+
+var FB = 'https://book-tree-2b31b-default-rtdb.firebaseio.com';
+var ROOM_PATH = 'jinammae_loans/pop-2026';
+var WEEKLY_PATH = 'jinammae_weekly_book/pop-2026/state';
+var LS_KEY = 'jinammae_loans_v1';
+var LS_OUT = 'jinammae_loans_outbox_v1';
+var LIB_DEF = [['tamna','탐라'],['udang','우당'],['kkumbadang','꿈바당'],['halla','한라'],['gijeok','기적']];
+var TABS = [['list','리스트'],['ebook','전자책'],['list2','리스트2']];
+var MONTHS = [['202612','2026년 12월'],['202701','2027년 1월'],['202702','2027년 2월']];
+var BOOK_ICON = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5.5A2 2 0 0 1 6 3.5h5.5V20H6a2 2 0 0 0-2 2z"/><path d="M20 5.5a2 2 0 0 0-2-2h-5.5V20H18a2 2 0 0 1 2 2z"/></svg>';
+
+function $(id){ return document.getElementById(id); }
+var mem = {};
+function lget(k){ try { return localStorage.getItem(k); } catch(e){ return mem[k] || null; } }
+function lset(k, v){ try { localStorage.setItem(k, v); } catch(e){ mem[k] = v; } }
+function lrem(k){ try { localStorage.removeItem(k); } catch(e){ delete mem[k]; } }
+function esc(s){
+  return String(s == null ? '' : s).replace(/[&<>"']/g, function(c){
+    return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];
+  });
+}
+function normTitle(s){
+  try { s = String(s == null ? '' : s).normalize('NFKC'); } catch(e){ s = String(s == null ? '' : s); }
+  return s.toLowerCase().replace(/[^0-9a-z\uac00-\ud7a3]+/g, '');
+}
+function clone(o){ return JSON.parse(JSON.stringify(o)); }
+
+var BASE_ORDER = {};
+(function(){
+  var ids = Object.keys(LOANS_BASE.items || {});
+  // id 앞글자(L/E/R)+번호 순이 원래 시트 순서
+  ids.sort(function(a,b){ return a < b ? -1 : a > b ? 1 : 0; });
+  ids.forEach(function(id, i){ BASE_ORDER[id] = i; });
+})();
+
+var S = {
+  backend: false, connected: false, ready: false, lastAt: 0,
+  items: {}, pending: {}, outbox: {},
+  tab: 'list', lib: 'all', q: '', onlyUnread: false,
+  syncing: false, sheet: null
+};
+
+function emptyCalls(){ return {tamna:'', udang:'', kkumbadang:'', halla:'', gijeok:''}; }
+function libsFromDraft(d){
+  var src = (d && d.calls) || {};
+  var out = emptyCalls();
+  LIB_DEF.forEach(function(p){ out[p[0]] = String(src[p[0]] || '').replace(/\s+/g, ' ').trim(); });
+  return out;
+}
+function normalizeItems(obj){
+  var out = {};
+  if (!obj || typeof obj !== 'object') return out;
+  Object.keys(obj).forEach(function(id){
+    var it = obj[id];
+    if (!it || typeof it !== 'object' || !it.title) return;
+    var libs = emptyCalls();
+    var src = it.libs || {};
+    LIB_DEF.forEach(function(p){ libs[p[0]] = String(src[p[0]] || '').trim(); });
+    out[id] = {
+      id: String(it.id || id),
+      tab: (it.tab === 'ebook' ? 'ebook' : (it.tab === 'list2' ? 'list2' : 'list')),
+      title: String(it.title).slice(0, 140),
+      author: String(it.author || '').slice(0, 100),
+      cover: String(it.cover || '').slice(0, 500),
+      note: String(it.note || '').slice(0, 300),
+      libs: libs,
+      checked: !!it.checked,
+      added: !!it.added,
+      at: Number(it.at) || 0
+    };
+  });
+  return out;
+}
+
+/* ── localStorage 캐시 ── */
+function cacheWrite(){
+  if (S.ready === false && !Object.keys(S.items).length) return;
+  try { lset(LS_KEY, JSON.stringify({v:1, items:S.items, at:Date.now()})); } catch(e){}
+}
+function cacheRead(){
+  var raw = lget(LS_KEY);
+  if (!raw) return null;
+  try {
+    var d = JSON.parse(raw);
+    if (d && d.items && typeof d.items === 'object' && Object.keys(d.items).length) return normalizeItems(d.items);
+  } catch(e){}
+  return null;
+}
+function outboxSave(){
+  try {
+    if (Object.keys(S.outbox).length) lset(LS_OUT, JSON.stringify(S.outbox));
+    else lrem(LS_OUT);
+  } catch(e){}
+}
+function outboxRead(){
+  var raw = lget(LS_OUT);
+  if (!raw) return {};
+  try { var d = JSON.parse(raw); return (d && typeof d === 'object') ? d : {}; } catch(e){ return {}; }
+}
+
+/* ── toast ── */
+var toastTimer = 0;
+function toast(msg){
+  var el = $('toast');
+  if (!el) return;
+  el.textContent = msg;
+  el.classList.add('on');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(function(){ el.classList.remove('on'); }, 2400);
+}
+
+/* ── 복사 ── */
+function copyText(txt){
+  if (!txt) return;
+  function done(){ toast('청구기호를 복사했어요 · ' + txt); }
+  function fallback(){
+    try {
+      var ta = document.createElement('textarea');
+      ta.value = txt; ta.setAttribute('readonly', '');
+      ta.style.position = 'fixed'; ta.style.top = '-1000px'; ta.style.opacity = '0';
+      document.body.appendChild(ta); ta.select(); ta.setSelectionRange(0, txt.length);
+      var ok = document.execCommand('copy');
+      ta.remove();
+      if (ok) done(); else toast('복사하지 못했어요 — 길게 눌러 직접 복사해 주세요');
+    } catch(e){ toast('복사하지 못했어요 — 길게 눌러 직접 복사해 주세요'); }
+  }
+  if (navigator.clipboard && navigator.clipboard.writeText){
+    navigator.clipboard.writeText(txt).then(done, fallback);
+  } else fallback();
+}
+
+/* ── 가족 방(Firebase) 읽고 쓰기 ── */
+function fbUrl(path){ return FB + '/' + path + '.json'; }
+
+function fetchRemote(){
+  if (S.backend){
+    return fetch('api/state', {cache:'no-store'}).then(function(r){
+      if (!r.ok) throw new Error('http ' + r.status);
+      return r.json();
+    }).then(function(d){
+      return {connected: !(d && d.connected === false), data: (d && d.data) || null};
+    });
+  }
+  return fetch(fbUrl(ROOM_PATH), {cache:'no-store'}).then(function(r){
+    if (!r.ok) throw new Error('http ' + r.status);
+    return r.json();
+  }).then(function(d){
+    return {connected: true, data: d};
+  });
+}
+
+function seedRemote(){
+  if (S.backend){
+    return fetch('api/state', {
+      method:'POST', headers:{'Content-Type':'application/json'},
+      body: JSON.stringify({seed:{v:1, items:S.items}})
+    }).then(function(r){
+      if (!r.ok) throw new Error('http ' + r.status);
+      return r.json();
+    }).then(function(d){
+      if (d && d.data && d.data.items) applyRemote(d.data, false);
+      return true;
+    });
+  }
+  return fetch(fbUrl(ROOM_PATH), {
+    method:'PUT', headers:{'Content-Type':'application/json'},
+    body: JSON.stringify({v:1, items:S.items, updated: Date.now()})
+  }).then(function(r){
+    if (!r.ok) throw new Error('http ' + r.status);
+    return true;
+  });
+}
+
+function applyRemote(data, initial){
+  if (!data || typeof data !== 'object' || !data.items || typeof data.items !== 'object') return false;
+  var rem = normalizeItems(data.items);
+  var changed = false;
+  if (initial){
+    S.items = rem;
+    cacheWrite();
+    return true;
+  }
+  Object.keys(rem).forEach(function(id){
+    var p = S.pending[id];
+    if (p && Date.now() - p.at < 9000) return;
+    if (JSON.stringify(S.items[id]) !== JSON.stringify(rem[id])){ S.items[id] = rem[id]; changed = true; }
+  });
+  Object.keys(S.items).forEach(function(id){
+    if (!(id in rem)){
+      var p = S.pending[id];
+      if (p && Date.now() - p.at < 9000) return;
+      delete S.items[id]; changed = true;
+    }
+  });
+  if (changed) cacheWrite();
+  return changed;
+}
+
+/* 서버에 한 항목을 저장(item=null 이면 지운다). 실패하면 outbox 에 담아 두고 나중에 다시 보낸다 */
+function sendItem(id, item){
+  S.pending[id] = {at: Date.now()};
+  if (S.backend){
+    var body = {}; body[id] = item;
+    return fetch('api/state', {
+      method:'POST', headers:{'Content-Type':'application/json'},
+      body: JSON.stringify({updates: body})
+    }).then(function(r){
+      if (!r.ok) throw new Error('http ' + r.status);
+      return r.json();
+    }).then(function(d){
+      delete S.pending[id];
+      delete S.outbox[id]; outboxSave();
+      S.connected = !(d && d.connected === false);
+      S.lastAt = Date.now();
+      if (d && d.data && d.data.items) applyRemote(d.data, false);
+      updateSyncLine();
+      return true;
+    });
+  }
+  var url = fbUrl(ROOM_PATH + '/items/' + encodeURIComponent(id));
+  var req = (item === null)
+    ? fetch(url, {method:'DELETE'})
+    : fetch(url, {method:'PUT', headers:{'Content-Type':'application/json'}, body: JSON.stringify(item)});
+  return req.then(function(r){
+    if (!r.ok) throw new Error('http ' + r.status);
+    delete S.pending[id];
+    delete S.outbox[id]; outboxSave();
+    S.connected = true; S.lastAt = Date.now();
+    updateSyncLine();
+    return true;
+  });
+}
+
+function writeItem(id, item){
+  if (item === null) S.outbox[id] = {del: true};
+  else S.outbox[id] = item;
+  outboxSave();
+  return sendItem(id, item).catch(function(err){
+    S.connected = false;
+    S.pending[id] = {at: Date.now()};
+    updateSyncLine();
+    throw err;
+  });
+}
+
+function flushOutbox(){
+  var ids = Object.keys(S.outbox);
+  if (!ids.length) return Promise.resolve();
+  var chain = Promise.resolve();
+  ids.forEach(function(id){
+    chain = chain.then(function(){
+      var v = S.outbox[id];
+      if (v === undefined) return;
+      var item = (v && v.del) ? null : v;
+      return sendItem(id, item).catch(function(){});
+    });
+  });
+  return chain;
+}
+
+function updateSyncLine(){
+  var el = $('syncline');
+  if (!el) return;
+  var t = S.lastAt ? new Date(S.lastAt) : null;
+  var hh = t ? String(t.getHours()).padStart(2,'0') + ':' + String(t.getMinutes()).padStart(2,'0') : '';
+  var txt, cls = '';
+  if (S.connected){
+    txt = '<b>가족 방(pop-2026)과 함께 쓰는 중</b>' + (hh ? ' · ' + hh : '');
+  } else if (S.ready){
+    txt = '<b>지금은 실시간 연결이 안 돼요</b> — 바꾼 내용은 이 기기에 먼저 저장돼요';
+    cls = ' warn';
+  } else {
+    txt = '<b>가족 방과 맞추는 중…</b>';
+  }
+  el.className = 'syncline' + cls;
+  el.hidden = false;
+  el.innerHTML = '<span class="dot"></span><span>' + txt + '</span>' +
+    '<button type="button" class="go" data-act="syncnow">지금 맞추기</button>';
+}
+
+function pullNow(initial){
+  if (S.syncing) return Promise.resolve(false);
+  S.syncing = true;
+  return fetchRemote().then(function(res){
+    S.ready = true;
+    S.connected = res.connected;
+    S.lastAt = Date.now();
+    if (res.data && res.data.items && Object.keys(res.data.items).length){
+      var changed = applyRemote(res.data, false);
+      updateSyncLine();
+      if (changed) render();
+      return flushOutbox().then(function(){ return true; });
+    }
+    // 가족 방이 비어 있으면 이 기기의 목록(기본 목록 + 캐시)을 처음 한 번 올려 둔다
+    if (initial){
+      return seedRemote().then(function(){
+        updateSyncLine();
+        return true;
+      }).catch(function(){
+        S.connected = false; updateSyncLine();
+        return false;
+      });
+    }
+    updateSyncLine();
+    return true;
+  }).catch(function(){
+    S.ready = true;
+    S.connected = false;
+    updateSyncLine();
+    return false;
+  }).then(function(ok){
+    S.syncing = false;
+    return ok;
+  });
+}
+
+/* 웹(GitHub Pages)에서는 Firebase 실시간 구독 — 폰에서 바꾼 것이 몇 초 안에 나타난다 */
+var sseTimer = 0;
+function startStream(){
+  if (S.backend || !window.EventSource) return;
+  try {
+    var es = new EventSource(fbUrl(ROOM_PATH));
+    function onChange(){
+      clearTimeout(sseTimer);
+      sseTimer = setTimeout(function(){ if (!S.syncing) pullNow(false); }, 600);
+    }
+    es.addEventListener('put', onChange);
+    es.addEventListener('patch', onChange);
+    es.onerror = function(){};
+  } catch(e){}
+}
+
+function startPolling(){
+  var ms = S.backend ? 6000 : 15000;
+  setInterval(function(){
+    if (document.visibilityState === 'visible') pullNow(false);
+  }, ms);
+}
+
+/* ── 그리기 ── */
+function tabLabel(k){ for (var i=0;i<TABS.length;i++) if (TABS[i][0]===k) return TABS[i][1]; return k; }
+function monthLabel(k){ for (var i=0;i<MONTHS.length;i++) if (MONTHS[i][0]===k) return MONTHS[i][1]; return k; }
+function defaultMonth(){
+  var d = new Date();
+  var k = d.getFullYear() + String(d.getMonth() + 1).padStart(2, '0');
+  for (var i=0;i<MONTHS.length;i++) if (MONTHS[i][0]===k) return k;
+  return MONTHS[0][0];
+}
+function allItems(){
+  var arr = [];
+  Object.keys(S.items).forEach(function(id){ arr.push(S.items[id]); });
+  arr.sort(function(a, b){
+    var ao = (a.id in BASE_ORDER) ? BASE_ORDER[a.id] : (100000 + (a.at || 0));
+    var bo = (b.id in BASE_ORDER) ? BASE_ORDER[b.id] : (100000 + (b.at || 0));
+    return ao - bo;
+  });
+  return arr;
+}
+function filtered(){
+  var q = String(S.q || '').trim().toLowerCase();
+  var qn = normTitle(q);
+  return allItems().filter(function(it){
+    if (it.tab !== S.tab) return false;
+    if (S.lib !== 'all' && !(it.libs && it.libs[S.lib])) return false;
+    if (S.onlyUnread && it.checked) return false;
+    if (q){
+      var hay = [it.title, it.author].concat(LIB_DEF.map(function(p){ return (it.libs && it.libs[p[0]]) || ''; })).join(' ').toLowerCase();
+      if (hay.indexOf(q) < 0 && (!qn || normTitle(hay).indexOf(qn) < 0)) return false;
+    }
+    return true;
+  });
+}
+
+function renderCover(it, lazy){
+  var url = it.cover ? (S.backend ? 'api/cover?url=' + encodeURIComponent(it.cover) : it.cover) : '';
+  if (!url) return '<div class="cov">' + BOOK_ICON + '</div>';
+  if (lazy) return '<div class="cov">' + BOOK_ICON + '<img data-src="' + esc(url) + '" alt="" decoding="async"></div>';
+  return '<div class="cov">' + BOOK_ICON + '<img src="' + esc(url) + '" alt="" decoding="async"></div>';
+}
+
+function callBadgesHtml(it){
+  var out = [];
+  LIB_DEF.forEach(function(p){
+    var v = (it.libs || {})[p[0]];
+    if (!v) return;
+    out.push('<button type="button" class="callchip" data-act="copy" data-call="' + esc(v) + '" aria-label="' + esc(p[1] + ' 청구기호 ' + v + ' 복사') + '"><b>' + p[1] + '</b><span>' + esc(v) + '</span></button>');
+  });
+  return out.length ? out.join('') : '<span class="nocall">청구기호가 아직 없어요</span>';
+}
+
+function bookCard(it){
+  var c = it.checked;
+  return '<article class="book' + (c ? ' is-done' : '') + '" data-id="' + esc(it.id) + '">' +
+    '<div class="brow">' + renderCover(it, true) +
+      '<div class="cbody">' +
+        '<h2 class="ttl">' + esc(it.title) + '</h2>' +
+        (it.author ? '<p class="au">' + esc(it.author) + '</p>' : '') +
+        '<div class="tagline">' +
+          (c ? '<span class="tag done">✓ 빌림</span>' : '') +
+          (it.added ? '<span class="tag added">＋ 내가 추가</span>' : '') +
+        '</div>' +
+      '</div>' +
+    '</div>' +
+    '<div class="libs">' + callBadgesHtml(it) + '</div>' +
+    (it.note ? '<p class="note">📝 ' + esc(it.note) + '</p>' : '') +
+    '<div class="acts">' +
+      '<button type="button" class="act' + (c ? ' on' : '') + '" data-act="check" aria-pressed="' + c + '" aria-label="' + esc(it.title) + ' 빌림 체크">' +
+        '<span class="cbox">' + (c ? '✓' : '') + '</span><span>' + (c ? '빌림 ✓' : '빌림') + '</span></button>' +
+      '<button type="button" class="act send" data-act="send">📅 위클리 북에 보내기</button>' +
+      '<button type="button" class="act" data-act="edit">✏️ 수정</button>' +
+      '<button type="button" class="act del" data-act="del">🗑 삭제</button>' +
+    '</div>' +
+  '</article>';
+}
+
+function renderHead(){
+  TABS.forEach(function(p){
+    var n = 0;
+    Object.keys(S.items).forEach(function(id){ if (S.items[id].tab === p[0]) n++; });
+    var el = $('tabn-' + p[0]);
+    if (el) el.textContent = n + '권';
+    var btn = document.querySelector('#tabs button[data-tab="' + p[0] + '"]');
+    if (btn) btn.setAttribute('aria-selected', p[0] === S.tab ? 'true' : 'false');
+  });
+  var all = allItems();
+  var c = {list:0, ebook:0, list2:0};
+  all.forEach(function(it){ if (c[it.tab] != null) c[it.tab]++; });
+  var k = $('kicker');
+  if (k) k.textContent = '리스트 ' + c.list + '권 · 전자책 ' + c.ebook + '권 · 리스트2 ' + c.list2 + '권';
+}
+
+function renderChips(){
+  var box = $('libchips');
+  if (!box) return;
+  var html = '<button type="button" class="chip" data-lib="all" aria-pressed="' + (S.lib === 'all') + '">전체</button>';
+  LIB_DEF.forEach(function(p){
+    html += '<button type="button" class="chip" data-lib="' + p[0] + '" aria-pressed="' + (S.lib === p[0]) + '">' + p[1] + '</button>';
+  });
+  box.innerHTML = html;
+}
+
+function renderProgress(){
+  var box = $('progress');
+  if (!box) return;
+  var all = allItems();
+  var inTab = all.filter(function(x){ return x.tab === S.tab; });
+  var doneTab = inTab.filter(function(x){ return x.checked; }).length;
+  var doneAll = all.filter(function(x){ return x.checked; }).length;
+  box.innerHTML = '<div class="pbox"><span class="pnum"><b>' + doneTab + '</b> / ' + inTab.length + '권 빌림 체크</span>' +
+    '<span class="pnum dim">전체 ' + doneAll + ' / ' + all.length + '권</span></div>';
+}
+
+function renderList(){
+  var list = $('list');
+  if (!list) return;
+  var rows = filtered();
+  var inTab = allItems().filter(function(x){ return x.tab === S.tab; });
+  var fc = $('fcount');
+  if (fc){
+    var parts = [tabLabel(S.tab) + ' · ' + rows.length + ' / ' + inTab.length + '권'];
+    if (S.lib !== 'all') parts.push(tabLabel(S.tab) === 'ebook' ? (S.lib + ' 필터') : (({tamna:'탐라',udang:'우당',kkumbadang:'꿈바당',halla:'한라',gijeok:'기적'}[S.lib] || S.lib) + ' 청구기호'));
+    if (S.onlyUnread) parts.push('미대출만');
+    fc.textContent = parts.join(' · ');
+  }
+  if (!rows.length){
+    list.innerHTML = '<div class="empty">조건에 맞는 책이 없어요.<br><button type="button" data-act="reset">검색·필터 풀기</button></div>';
+    return;
+  }
+  list.innerHTML = rows.map(bookCard).join('');
+  hookCovers(list);
+}
+
+/* 화면에 보이거나 가까운 책부터 표지를 불러온다 (한꺼번에 많이 요청하지 않게) */
+function hookCovers(root){
+  if (!root) return;
+  var imgs = root.querySelectorAll('img');
+  Array.prototype.forEach.call(imgs, function(im){
+    im.addEventListener('error', function(){ im.remove(); });
+  });
+  var lazy = root.querySelectorAll('img[data-src]');
+  if (!lazy.length) return;
+  function load(im){
+    if (!im.dataset.src) return;
+    im.src = im.dataset.src;
+    delete im.dataset.src;
+  }
+  if (!('IntersectionObserver' in window)){
+    Array.prototype.forEach.call(lazy, load);
+    return;
+  }
+  var io = new IntersectionObserver(function(entries){
+    entries.forEach(function(en){
+      if (en.isIntersecting){ io.unobserve(en.target); load(en.target); }
+    });
+  }, {rootMargin: '500px 0px'});
+  Array.prototype.forEach.call(lazy, function(im){ io.observe(im); });
+}
+
+function render(){
+  renderHead();
+  renderChips();
+  renderProgress();
+  renderList();
+}
+
+/* ── 동작: 탭·검색·필터 ── */
+$('tabs').addEventListener('click', function(e){
+  var b = e.target.closest('button[data-tab]');
+  if (!b || b.dataset.tab === S.tab) return;
+  S.tab = b.dataset.tab;
+  render();
+});
+$('libchips').addEventListener('click', function(e){
+  var b = e.target.closest('button[data-lib]');
+  if (!b) return;
+  S.lib = b.dataset.lib;
+  render();
+});
+var searchTimer = 0;
+$('q').addEventListener('input', function(){
+  clearTimeout(searchTimer);
+  searchTimer = setTimeout(function(){
+    S.q = $('q').value || '';
+    render();
+  }, 140);
+});
+$('searchform').addEventListener('submit', function(e){
+  e.preventDefault();
+  S.q = $('q').value || '';
+  render();
+});
+$('onlyUnread').addEventListener('change', function(){
+  S.onlyUnread = !!$('onlyUnread').checked;
+  render();
+});
+
+/* ── 동작: 카드 버튼 ── */
+function findItem(id){ return S.items[id] || null; }
+
+$('list').addEventListener('click', function(e){
+  var el = e.target.closest('[data-act]');
+  if (!el) return;
+  var act = el.dataset.act;
+  if (act === 'reset'){
+    S.q = ''; S.lib = 'all'; S.onlyUnread = false;
+    $('q').value = ''; $('onlyUnread').checked = false;
+    render();
+    return;
+  }
+  var card = el.closest('.book');
+  var id = card && card.dataset.id;
+  if (act === 'copy'){ copyText(el.dataset.call || ''); return; }
+  if (act === 'check'){ toggleCheck(id); return; }
+  if (act === 'send'){ openSendSheet(id); return; }
+  if (act === 'edit'){ openEditSheet(id); return; }
+  if (act === 'del'){ armDelete(el, id); return; }
+});
+
+function toggleCheck(id){
+  var it = findItem(id);
+  if (!it) return;
+  it.checked = !it.checked;
+  S.items[id] = it;
+  cacheWrite();
+  render();
+  writeItem(id, it).catch(function(){
+    toast('이 기기에는 저장했어요 — 가족 방 연결을 확인해 주세요');
+  });
+}
+
+function armDelete(el, id){
+  if (!el.dataset.armed){
+    el.dataset.armed = '1';
+    el.classList.add('arm');
+    el.textContent = '한 번 더 누르면 삭제';
+    setTimeout(function(){
+      if (!el.isConnected || !el.dataset.armed) return;
+      delete el.dataset.armed;
+      el.classList.remove('arm');
+      el.textContent = '🗑 삭제';
+    }, 3500);
+    return;
+  }
+  var it = findItem(id);
+  if (!it) return;
+  delete S.items[id];
+  cacheWrite();
+  render();
+  toast('「' + it.title + '」을 목록에서 지웠어요');
+  writeItem(id, null).catch(function(){
+    toast('이 기기에서는 지웠어요 — 가족 방 연결을 확인해 주세요');
+  });
+}
+
+$('syncline').addEventListener('click', function(e){
+  if (!e.target.closest('[data-act="syncnow"]')) return;
+  toast('가족 방과 맞추는 중…');
+  pullNow(false);
+});
+
+/* ── 시트 열기/닫기 ── */
+function showSheet(){
+  $('sheet').hidden = false;
+  $('sheet-panel').scrollTop = 0;
+}
+function closeSheet(){
+  var sh = $('sheet');
+  if (!sh || sh.hidden) return;
+  sh.hidden = true;
+  S.sheet = null;
+  $('sheet-content').innerHTML = '';
+}
+
+/* ── 위클리 북에 보내기 ── */
+function openSendSheet(id){
+  var it = findItem(id);
+  if (!it) return;
+  S.sheet = {kind:'send', id:id, child:'hwan', month:defaultMonth(), week:1, msg:'', saving:false};
+  renderSheet();
+  showSheet();
+}
+
+function libCallsLine(it){
+  var out = [];
+  LIB_DEF.forEach(function(p){ var v = it.libs && it.libs[p[0]]; if (v) out.push(p[1] + ' ' + v); });
+  return out.join(' · ');
+}
+
+function segRow(label, k, vals, cur){
+  var h = '';
+  vals.forEach(function(p){
+    h += '<button type="button" data-act="sendopt" data-k="' + k + '" data-v="' + p[0] + '" aria-pressed="' + (String(cur) === String(p[0])) + '">' + p[1] + '</button>';
+  });
+  return '<div class="orow"><span class="lb">' + label + '</span><span class="seg">' + h + '</span></div>';
+}
+
+function sendSheetHtml(){
+  var sh = S.sheet;
+  var it = findItem(sh.id);
+  if (!it) return '';
+  var calls = libCallsLine(it);
+  return '<h3 id="sheet-title">📅 위클리 북에 보내기</h3>' +
+    '<p class="rehint">이 책을 「지남매 위클리 북」의 한 달·한 주차 목록에 넣어요. 넣은 책은 아이폰과 컴퓨터에 함께 보이고, 빌림·완독 체크와 청구기호 복사도 그대로 돼요.</p>' +
+    '<div class="pickcard">' + renderCover(it, false) +
+      '<div class="pt"><b>' + esc(it.title) + '</b>' +
+        (it.author ? '<small>' + esc(it.author) + '</small>' : '') +
+        (calls ? '<div class="pcalls">' + esc(calls) + '</div>' : '') +
+      '</div>' +
+    '</div>' +
+    '<div class="opt">' +
+      segRow('아이', 'child', [['hwan','환이'],['won','원이']], sh.child) +
+      segRow('월', 'month', MONTHS, sh.month) +
+      segRow('주차', 'week', [[1,'1주차'],[2,'2주차'],[3,'3주차'],[4,'4주차']], sh.week) +
+    '</div>' +
+    '<div class="sheetacts"><button type="button" class="btn" data-act="sendgo"' + (sh.saving ? ' disabled' : '') + '>' + (sh.saving ? '보내는 중…' : '📅 위클리 북에 보내기') + '</button></div>' +
+    (sh.msg ? '<div class="sheetmsg">' + esc(sh.msg) + '</div>' : '');
+}
+
+function fetchWeeklyState(){
+  if (S.backend){
+    return fetch('api/weekly-state', {cache:'no-store'}).then(function(r){
+      if (!r.ok) throw new Error('http ' + r.status);
+      return r.json();
+    }).then(function(d){ return (d && d.state && typeof d.state === 'object') ? d.state : {}; });
+  }
+  return fetch(fbUrl(WEEKLY_PATH), {cache:'no-store'}).then(function(r){
+    if (!r.ok) throw new Error('http ' + r.status);
+    return r.json();
+  }).then(function(d){ return (d && typeof d === 'object') ? d : {}; });
+}
+
+function putWeeklyKey(key, value){
+  if (S.backend){
+    var upd = {}; upd[key] = value;
+    return fetch('api/weekly-state', {
+      method:'POST', headers:{'Content-Type':'application/json'},
+      body: JSON.stringify({updates: upd})
+    }).then(function(r){
+      if (!r.ok) throw new Error('http ' + r.status);
+      return r.json();
+    }).then(function(d){
+      if (d && d.ok === false) throw new Error('저장하지 못했어요');
+      return true;
+    });
+  }
+  return fetch(fbUrl(WEEKLY_PATH + '/' + encodeURIComponent(key)), {
+    method:'PUT', headers:{'Content-Type':'application/json'},
+    body: JSON.stringify(String(value))
+  }).then(function(r){
+    if (!r.ok) throw new Error('http ' + r.status);
+    return true;
+  });
+}
+
+function buildWeeklyObj(it, week, child){
+  var L = it.libs || {};
+  var extra = [];
+  if (L.udang) extra.push('우당 ' + L.udang);
+  if (L.gijeok) extra.push('기적 ' + L.gijeok);
+  var note = ['📚 도서관 대출 리스트에서 보냄'].concat(extra).concat(it.note ? [it.note] : []).join(' · ').slice(0, 260);
+  function lib(v){ return v ? ['part', v, ''] : ['none', '', '']; }
+  return {
+    ti: String(it.title || '').slice(0, 120),
+    au: String(it.author || '').slice(0, 80),
+    pub: '',
+    cv: String(it.cover || ''),
+    sm: '', adv: '', isbn: '',
+    src: 'loans', sid: String(it.id || ''),
+    ser: '', vol: null,
+    w: week, ar: '기타', lv: '대출 리스트',
+    no: note,
+    at: Date.now(),
+    ta: lib(L.tamna || ''),
+    kk: lib(L.kkumbadang || ''),
+    ha: lib(L.halla || '')
+  };
+}
+
+function doSend(){
+  var sh = S.sheet;
+  if (!sh || sh.kind !== 'send' || sh.saving) return;
+  var it = findItem(sh.id);
+  if (!it) return;
+  sh.saving = true; sh.msg = '';
+  renderSheet();
+  var mk = sh.month, child = sh.child, w = sh.week;
+  fetchWeeklyState().then(function(state){
+    var pre = 'plan_' + mk + '_custom_' + child + '_';
+    var max = 0, dup = false;
+    Object.keys(state || {}).forEach(function(k){
+      if (k.indexOf(pre) !== 0) return;
+      var cid = k.slice(pre.length);
+      if (!/^\d{2}$/.test(cid)) return;
+      max = Math.max(max, Number(cid) || 0);
+      var v = null;
+      try { v = JSON.parse(state[k]); } catch(e){ v = null; }
+      if (v && v.ti && normTitle(v.ti) === normTitle(it.title)) dup = true;
+    });
+    if (dup) throw new Error('이미 ' + monthLabel(mk) + ' ' + (child === 'won' ? '원이' : '환이') + ' 목록에 보낸 책이에요.');
+    var cid = String(max + 1).padStart(2, '0');
+    var key = pre + cid;
+    var obj = buildWeeklyObj(it, w, child);
+    return putWeeklyKey(key, JSON.stringify(obj)).then(function(){
+      sh.saving = false;
+      closeSheet();
+      toast('「' + it.title + '」을 ' + monthLabel(mk) + ' ' + (child === 'won' ? '원이' : '환이') + ' ' + w + '주차에 보냈어요');
+    });
+  }).catch(function(err){
+    sh.saving = false;
+    sh.msg = '보내지 못했어요 — ' + ((err && err.message) || '연결을 확인해 주세요');
+    if (S.sheet === sh) renderSheet();
+  });
+}
+
+/* ── 새 책 추가 / 수정 ── */
+function openAddSheet(){
+  S.sheet = {
+    kind:'add', mode:'search', tab:S.tab,
+    q:'', qDraft:'', busy:false, err:'', items:[], selKey:'', detBusy:false,
+    draft:null, msg:'', saving:false, seq:0
+  };
+  renderSheet();
+  showSheet();
+}
+function openEditSheet(id){
+  var it = findItem(id);
+  if (!it) return;
+  S.sheet = {
+    kind:'edit', id:id, tab:it.tab, msg:'', saving:false,
+    draft: {title:it.title, author:it.author, cover:it.cover, note:it.note, calls: clone(it.libs)}
+  };
+  renderSheet();
+  showSheet();
+}
+
+function draftFormHtml(sh){
+  var d = sh.draft || {};
+  var calls = d.calls || {};
+  var tabsHtml = TABS.map(function(p){
+    return '<button type="button" data-act="settab" data-v="' + p[0] + '" aria-pressed="' + (sh.tab === p[0]) + '">' + p[1] + '</button>';
+  }).join('');
+  var callInputs = LIB_DEF.map(function(p){
+    return '<label class="fld"><span>' + p[1] + ' 청구기호</span>' +
+      '<input data-call="' + p[0] + '" id="f-call-' + p[0] + '" type="text" autocomplete="off" value="' + esc(calls[p[0]] || '') + '" placeholder="' + p[1] + ' 청구기호 (없으면 비워 두세요)"></label>';
+  }).join('');
+  return '<div class="draftform" id="draftform">' +
+    '<h4>책 정보</h4>' +
+    '<label class="fld"><span>제목 (꼭)</span><input data-f="title" id="f-title" type="text" autocomplete="off" value="' + esc(d.title || '') + '" placeholder="책 제목"></label>' +
+    '<label class="fld"><span>작가</span><input data-f="author" id="f-author" type="text" autocomplete="off" value="' + esc(d.author || '') + '" placeholder="작가 (선택)"></label>' +
+    '<label class="fld"><span>표지 주소 (선택)</span><input data-f="cover" id="f-cover" type="text" autocomplete="off" value="' + esc(d.cover || '') + '" placeholder="https://… (비워 두면 기본 책 아이콘)"></label>' +
+    '<h4>도서관별 청구기호</h4>' + callInputs +
+    '<label class="fld"><span>메모 (선택)</span><input data-f="note" id="f-note" type="text" autocomplete="off" value="' + esc(d.note || '') + '" placeholder="예) 환 수업용, 탐라 어린이자료실"></label>' +
+    '<h4>넣을 리스트</h4><div class="tabsseg" role="group" aria-label="리스트 선택">' + tabsHtml + '</div>' +
+  '</div>';
+}
+
+function pickCardHtml(d, sub){
+  if (!d) return '';
+  var calls = [];
+  if (d.calls){
+    LIB_DEF.forEach(function(p){ if (d.calls[p[0]]) calls.push(p[1] + ' ' + d.calls[p[0]]); });
+  }
+  return '<div class="pickcard">' + renderCover({cover: d.cover || ''}, false) +
+    '<div class="pt"><b>' + esc(d.title || '') + '</b>' +
+      (d.author ? '<small>' + esc(d.author) + '</small>' : '') +
+      (sub ? '<div class="pcalls">' + esc(sub) + '</div>' : '') +
+      (calls.length ? '<div class="pcalls">' + esc(calls.join(' · ')) + '</div>' : '') +
+    '</div></div>';
+}
+
+function addSheetHtml(){
+  var sh = S.sheet;
+  var modes = [['search','🔎 책 검색'],['loans','📚 대출 리스트에서'],['manual','✏️ 직접 입력']];
+  var mtabs = modes.map(function(p){
+    return '<button type="button" data-act="addmode" data-v="' + p[0] + '" aria-pressed="' + (sh.mode === p[0]) + '">' + p[1] + '</button>';
+  }).join('');
+  var h = '<h3 id="sheet-title">＋ 새 책 추가</h3>' +
+    '<p class="rehint">제목으로 찾아 고르거나, 직접 제목과 청구기호를 적어 넣으세요. 넣은 책은 가족 방(pop-2026)에 함께 저장돼요.</p>' +
+    '<div class="modetabs" role="group" aria-label="책 고르는 방법">' + mtabs + '</div>';
+  if (sh.mode === 'search'){
+    h += '<form class="frow" id="addform" role="search">' +
+      '<input id="addq" type="search" inputmode="search" autocomplete="off" placeholder="책 제목 (예: 시간을 파는 상점)" aria-label="추가할 책 제목 검색" value="' + esc(sh.qDraft || '') + '">' +
+      '<button type="submit" class="btn">🔍 검색</button></form>';
+    if (sh.busy) h += '<div class="sstatus">알라딘에서 찾는 중… 잠시만 기다려 주세요.</div>';
+    else if (sh.err) h += '<div class="sstatus err">' + esc(sh.err) + '</div>';
+    if (sh.items && sh.items.length){
+      h += '<div class="cands" role="listbox" aria-label="검색 결과">' + sh.items.map(function(it){
+        var k = itemKey(it), on = k === sh.selKey;
+        var sub = [it.author, it.publisher].filter(Boolean).join(' · ');
+        return '<button type="button" class="cand" data-act="cand" data-k="' + esc(k) + '" aria-pressed="' + on + '">' +
+          (it.cover ? '<img src="' + esc(it.cover) + '" alt="" loading="lazy">' : '') +
+          '<span class="t"><b>' + esc(it.title) + '</b><small>' + esc(sub) + '</small></span></button>';
+      }).join('') + '</div>';
+      if (sh.detBusy) h += '<div class="sstatus">책 정보를 불러오는 중…</div>';
+    }
+  } else if (sh.mode === 'loans'){
+    h += '<form class="frow" id="loansearchform" role="search">' +
+      '<input id="loanq" type="search" inputmode="search" autocomplete="off" placeholder="대출 리스트에서 제목·청구기호로 찾기" aria-label="대출 리스트에서 찾을 책" value="' + esc(sh.qDraft || '') + '">' +
+      '<button type="submit" class="btn">🔍 찾기</button></form>' +
+      '<div class="sstatus">대출 리스트에서 고르면 청구기호가 자동으로 들어가요.</div>' +
+      '<div id="loanpickout">' + loanPickListHtml(sh) + '</div>';
+  } else {
+    h += '<div class="sstatus">아래 책 정보와 청구기호를 직접 적어 주세요.</div>';
+  }
+  if (sh.draft){
+    if (sh.mode === 'search' && sh.detBusy) { /* loading */ }
+    else h += draftFormHtml(sh);
+  }
+  h += '<div class="sheetacts"><button type="button" class="btn" data-act="addsave"' + (sh.saving || !sh.draft ? ' disabled' : '') + '>' + (sh.saving ? '저장 중…' : '＋ 목록에 추가') + '</button></div>';
+  if (sh.msg) h += '<div class="sheetmsg">' + esc(sh.msg) + '</div>';
+  return h;
+}
+
+function editSheetHtml(){
+  var sh = S.sheet;
+  var it = findItem(sh.id) || {};
+  return '<h3 id="sheet-title">✏️ 책 수정</h3>' +
+    '<p class="rehint">제목·작가·청구기호·메모를 고치고 저장하면 가족 방에도 함께 바뀌어요.</p>' +
+    draftFormHtml(sh) +
+    '<div class="sheetacts"><button type="button" class="btn" data-act="editsave"' + (sh.saving ? ' disabled' : '') + '>' + (sh.saving ? '저장 중…' : '💾 저장') + '</button></div>' +
+    (sh.msg ? '<div class="sheetmsg">' + esc(sh.msg) + '</div>' : '');
+}
+
+function renderSheet(){
+  var sh = S.sheet;
+  var box = $('sheet-content');
+  if (!sh || !box) return;
+  if (sh.kind === 'send') box.innerHTML = sendSheetHtml();
+  else if (sh.kind === 'add') box.innerHTML = addSheetHtml();
+  else if (sh.kind === 'edit') box.innerHTML = editSheetHtml();
+  hookCovers(box);
+}
+
+function itemKey(it){ return String((it && it.source) || 'aladin') + ':' + String((it && it.id) || ''); }
+
+/* 웹에는 백엔드가 없어 알라딘 검색을 r.jina.ai 를 거쳐 읽는다 (weekly-web-adapter 와 같은 방법) */
+function webSearchAladin(q){
+  var url = 'https://r.jina.ai/https://www.aladin.co.kr/search/wsearchresult.aspx?SearchTarget=Book&ViewType=Detail&SearchWord=' + encodeURIComponent(q);
+  return fetch(url, {cache:'no-store', headers:{'X-Return-Format':'html'}}).then(function(r){
+    if (!r.ok) throw new Error('HTTP ' + r.status);
+    return r.text();
+  }).then(function(html){
+    var doc = new DOMParser().parseFromString(html, 'text/html');
+    var out = [];
+    doc.querySelectorAll('div.ss_book_box').forEach(function(box){
+      var a = box.querySelector('a.bo3');
+      if (!a) return;
+      var iid = box.getAttribute('itemid') || '';
+      if (!iid){ var mm = String(box.innerHTML || '').match(/ItemId=(\d+)/); if (mm) iid = mm[1]; }
+      var title = String(a.textContent || '').replace(/\s+/g, ' ').trim().slice(0, 200);
+      if (!title) return;
+      var img = box.querySelector('img.front_cover') || box.querySelector('img[src*="/cover"]');
+      var cover = img ? String(img.getAttribute('src') || '') : '';
+      if (cover.indexOf('//') === 0) cover = 'https:' + cover;
+      var lis = [];
+      box.querySelectorAll('div.ss_book_list li').forEach(function(li){ lis.push(String(li.textContent || '').replace(/\s+/g, ' ').trim()); });
+      var meta = '';
+      for (var i = 0; i < lis.length; i++){ if (lis[i].indexOf('|') >= 0 && /년|월/.test(lis[i])){ meta = lis[i]; break; } }
+      var parts = meta.split('|').map(function(s){ return s.trim(); });
+      out.push({source:'aladin', id:String(iid), title:title, author:parts[0] || '', publisher:parts[1] || '', pub_date:parts[2] || '', cover:cover, url:'https://www.aladin.co.kr/shop/wproduct.aspx?ItemId=' + iid});
+    });
+    return out.slice(0, 8);
+  });
+}
+
+function doAddSearch(q){
+  var sh = S.sheet;
+  if (!sh || sh.kind !== 'add') return;
+  q = String(q || '').trim();
+  if (!q){ toast('책 제목을 입력해 주세요'); return; }
+  sh.q = q; sh.qDraft = q; sh.busy = true; sh.err = ''; sh.items = []; sh.selKey = ''; sh.detBusy = false; sh.msg = '';
+  renderSheet();
+  var seq = sh.seq = (sh.seq || 0) + 1;
+  function finish(items, err){
+    if (S.sheet !== sh || sh.seq !== seq) return;
+    sh.busy = false; sh.detBusy = false;
+    if (err) sh.err = err;
+    else {
+      sh.items = items || [];
+      if (!sh.items.length) sh.err = '「' + q + '」 검색 결과가 없어요. 직접 입력에서 책을 적어 넣을 수도 있어요.';
+    }
+    if (S.sheet === sh) renderSheet();
+  }
+  if (S.backend){
+    fetch('api/search?q=' + encodeURIComponent(q), {cache:'no-store'}).then(function(r){
+      if (!r.ok) throw new Error('http ' + r.status);
+      return r.json();
+    }).then(function(d){
+      if (!d || !d.ok) throw new Error((d && d.error) || '검색하지 못했어요');
+      finish(d.items || [], '');
+    }).catch(function(e){ finish(null, '검색하지 못했어요 — ' + ((e && e.message) || '연결을 확인해 주세요')); });
+  } else {
+    webSearchAladin(q).then(function(items){ finish(items, ''); })
+      .catch(function(e){ finish(null, '검색하지 못했어요 — ' + ((e && e.message) || '연결을 확인해 주세요') + ' · 직접 입력으로 적어 넣을 수 있어요.'); });
+  }
+}
+
+function pickCandidate(k){
+  var sh = S.sheet;
+  if (!sh || sh.kind !== 'add') return;
+  var it = (sh.items || []).filter(function(x){ return itemKey(x) === k; })[0];
+  if (!it) return;
+  sh.selKey = k; sh.detBusy = true; sh.msg = '';
+  renderSheet();
+  var seq = sh.seq;
+  function apply(bk){
+    if (S.sheet !== sh || sh.seq !== seq) return;
+    sh.detBusy = false;
+    sh.draft = {
+      title: bk.title || it.title || '',
+      author: bk.author || it.author || '',
+      cover: bk.cover || it.cover || '',
+      sm: bk.summary || '', adv: bk.adv4 || '', isbn: bk.isbn || '',
+      src: it.source || 'aladin', sid: String(it.id || ''),
+      cats: bk.categories || [],
+      note: '', calls: emptyCalls()
+    };
+    renderSheet();
+    var el = $('draftform');
+    if (el && el.scrollIntoView){ try { el.scrollIntoView({block:'nearest'}); } catch(e){} }
+  }
+  if (S.backend){
+    fetch('api/book-detail?source=' + encodeURIComponent(it.source || 'aladin') + '&id=' + encodeURIComponent(it.id || '') + '&brief=1', {cache:'no-store'})
+      .then(function(r){ return r.ok ? r.json() : null; })
+      .then(function(d){
+        if (d && d.ok && d.book) apply(d.book);
+        else apply(it);
+      }).catch(function(){ apply(it); });
+  } else {
+    setTimeout(function(){ apply(it); }, 0);
+  }
+}
+
+function saveAdd(){
+  var sh = S.sheet;
+  if (!sh || sh.kind !== 'add' || sh.saving) return;
+  var d = sh.draft || {};
+  var title = String(d.title || '').replace(/\s+/g, ' ').trim().slice(0, 120);
+  if (!title){ sh.msg = '책 제목을 적어 주세요.'; renderSheet(); return; }
+  sh.saving = true;
+  var id = 'U' + Date.now().toString(36).toUpperCase() + String(Math.floor(Math.random() * 90 + 10));
+  var item = {
+    id: id, tab: sh.tab || 'list', title: title,
+    author: String(d.author || '').replace(/\s+/g, ' ').trim().slice(0, 80),
+    cover: String(d.cover || '').trim().slice(0, 500),
+    note: String(d.note || '').replace(/\s+/g, ' ').trim().slice(0, 200),
+    libs: libsFromDraft(d),
+    checked: false, added: true, at: Date.now()
+  };
+  S.items[id] = item;
+  cacheWrite();
+  S.tab = item.tab; S.q = ''; S.lib = 'all'; S.onlyUnread = false;
+  if ($('q')) $('q').value = '';
+  if ($('onlyUnread')) $('onlyUnread').checked = false;
+  closeSheet();
+  render();
+  toast('「' + title + '」을 목록에 추가했어요');
+  writeItem(id, item).catch(function(){ toast('이 기기에는 추가했어요 — 가족 방 연결을 확인해 주세요'); });
+}
+
+function saveEdit(){
+  var sh = S.sheet;
+  if (!sh || sh.kind !== 'edit' || sh.saving) return;
+  var cur = findItem(sh.id);
+  if (!cur){ closeSheet(); return; }
+  var d = sh.draft || {};
+  var title = String(d.title || '').replace(/\s+/g, ' ').trim().slice(0, 120);
+  if (!title){ sh.msg = '책 제목을 적어 주세요.'; renderSheet(); return; }
+  sh.saving = true;
+  var item = {
+    id: cur.id, tab: sh.tab || cur.tab, title: title,
+    author: String(d.author || '').replace(/\s+/g, ' ').trim().slice(0, 80),
+    cover: String(d.cover || '').trim().slice(0, 500),
+    note: String(d.note || '').replace(/\s+/g, ' ').trim().slice(0, 200),
+    libs: libsFromDraft(d),
+    checked: !!cur.checked, added: !!cur.added, at: cur.at || 0
+  };
+  var id = sh.id;
+  S.items[id] = item;
+  cacheWrite();
+  S.tab = item.tab;
+  closeSheet();
+  render();
+  toast('「' + title + '」을 고쳤어요');
+  writeItem(id, item).catch(function(){ toast('이 기기에서는 고쳤어요 — 가족 방 연결을 확인해 주세요'); });
+}
+
+/* ── 시트 안쪽 클릭·입력 ── */
+$('sheet').addEventListener('click', function(e){
+  if (e.target.closest('[data-close]')){ closeSheet(); return; }
+  var el = e.target.closest('[data-act]');
+  if (!el || !S.sheet) return;
+  var act = el.dataset.act;
+  var sh = S.sheet;
+  if (act === 'sendopt'){
+    var k = el.dataset.k, v = el.dataset.v;
+    if (k === 'week') v = Number(v);
+    sh[k] = v; sh.msg = '';
+    renderSheet();
+    return;
+  }
+  if (act === 'sendgo'){ doSend(); return; }
+  if (act === 'addmode'){
+    var m = el.dataset.v;
+    if (m === sh.mode) return;
+    sh.mode = m; sh.msg = ''; sh.err = '';
+    if (m === 'manual' && !sh.draft){
+      sh.draft = {title:'', author:'', cover:'', sm:'', adv:'', isbn:'', src:'manual', sid:'', cats:[], note:'', calls: emptyCalls()};
+    }
+    renderSheet();
+    return;
+  }
+  if (act === 'cand'){ pickCandidate(el.dataset.k); return; }
+  if (act === 'settab'){ sh.tab = el.dataset.v; renderSheet(); return; }
+  if (act === 'addsave'){ saveAdd(); return; }
+  if (act === 'editsave'){ saveEdit(); return; }
+  if (act === 'loanpick'){
+    var it = findItem(el.dataset.id);
+    if (!it || sh.kind !== 'add') return;
+    sh.draft = {
+      title: it.title, author: it.author || '', cover: it.cover || '',
+      sm:'', adv:'', isbn:'', src:'loans', sid: it.id, cats: [],
+      note: it.note || '', calls: clone(it.libs)
+    };
+    sh.msg = '';
+    renderSheet();
+    var df = $('draftform');
+    if (df && df.scrollIntoView){ try { df.scrollIntoView({block:'nearest'}); } catch(e){} }
+    return;
+  }
+});
+
+$('sheet').addEventListener('input', function(e){
+  var t = e.target;
+  var sh = S.sheet;
+  if (!t || !sh) return;
+  if (t.id === 'addq'){ sh.qDraft = t.value; return; }
+  if (sh.kind === 'add' && sh.mode === 'loans' && t.id === 'loanq'){
+    sh.qDraft = t.value;
+    var box = $('loanpickout');
+    if (box){ box.innerHTML = loanPickListHtml(sh); hookCovers(box); }
+    return;
+  }
+  if (t.dataset && t.dataset.f && sh.draft){
+    sh.draft[t.dataset.f] = t.value;
+    return;
+  }
+  if (t.dataset && t.dataset.call && sh.draft){
+    if (!sh.draft.calls) sh.draft.calls = emptyCalls();
+    sh.draft.calls[t.dataset.call] = t.value;
+    return;
+  }
+});
+
+$('sheet').addEventListener('submit', function(e){
+  if (!e.target) return;
+  if (e.target.id === 'addform'){
+    e.preventDefault();
+    doAddSearch($('addq') ? $('addq').value : '');
+    return;
+  }
+  if (e.target.id === 'loansearchform'){
+    e.preventDefault();
+    if (S.sheet) { S.sheet.qDraft = $('loanq') ? $('loanq').value : ''; renderSheet(); }
+    return;
+  }
+});
+
+document.addEventListener('keydown', function(e){
+  if (e.key === 'Escape') closeSheet();
+});
+
+/* 대출 리스트에서 고르기 (추가 시트 안) */
+function loanPickListHtml(sh){
+  var q = String(sh.qDraft || '').trim().toLowerCase();
+  var qn = normTitle(q);
+  var arr = allItems().filter(function(it){
+    if (!q) return true;
+    var hay = [it.title, it.author].concat(LIB_DEF.map(function(p){ return (it.libs && it.libs[p[0]]) || ''; })).join(' ').toLowerCase();
+    return hay.indexOf(q) >= 0 || (qn && normTitle(hay).indexOf(qn) >= 0);
+  });
+  if (!arr.length) return '<div class="sstatus">「' + esc(sh.qDraft) + '」에 맞는 책이 대출 리스트에 없어요.</div>';
+  var show = arr.slice(0, 40);
+  return '<div class="sstatus">대출 리스트 ' + arr.length + '권' + (arr.length > show.length ? ' · 앞 ' + show.length + '권만 보여요' : '') + '</div>' +
+    '<div class="cands" id="loanlist">' + show.map(function(it){
+      var calls = [];
+      LIB_DEF.forEach(function(p){ var v = it.libs && it.libs[p[0]]; if (v) calls.push(p[1] + ' ' + v); });
+      var on = sh.draft && sh.draft.sid === it.id;
+      return '<button type="button" class="cand" data-act="loanpick" data-id="' + esc(it.id) + '" aria-pressed="' + on + '">' +
+        (it.cover ? '<img src="' + esc(it.cover) + '" alt="" loading="lazy">' : '') +
+        '<span class="t"><b>' + esc(it.title) + '</b><small>' + esc(calls.slice(0, 2).join(' · ') || (it.author || '')) + '</small></span></button>';
+    }).join('') + '</div>';
+}
+
+$('addBtn').addEventListener('click', openAddSheet);
+
+/* ── 시작 ── */
+function hasBackend(){
+  /* GitHub Pages 컴퓨터 웹에는 백엔드가 없다 — 404를 부르지 않고 바로 Firebase 로 간다 */
+  var h = location.hostname || '';
+  if (/\.github\.io$/i.test(h)) return Promise.resolve(false);
+  return fetch('api/state', {cache:'no-store'}).then(function(r){
+    if (!r.ok) return false;
+    return r.json().then(function(){ return true; }, function(){ return false; });
+  }).catch(function(){ return false; });
+}
+function boot(){
+  // 1) 이 기기에 캐시가 있으면 먼저 그리고, 없으면 기본 목록
+  var cached = cacheRead();
+  S.items = cached || normalizeItems(LOANS_BASE.items);
+  S.outbox = outboxRead();
+  render();
+  // 2) 미니앱이면 백엔드(api/state)가 있는지 확인 → 있으면 백엔드로, 없으면 Firebase 직접
+  hasBackend().then(function(ok){
+    S.backend = !!ok;
+    pullNow(true).then(function(){ startStream(); });
+  });
+  startPolling();
+  document.addEventListener('visibilitychange', function(){
+    if (document.visibilityState === 'visible' && !S.syncing) pullNow(false);
+  });
+}
+
+boot();
+})();
+</script>
+</body>
+</html>
