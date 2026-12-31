@@ -600,6 +600,9 @@ input[type="search"]::-webkit-search-cancel-button,input[type="search"]::-webkit
 .qclear-wrap>.qclear-x:active{background:#cdc8ba}
 @media (prefers-color-scheme:dark){.qclear-wrap>.qclear-x{background:#3b4640;color:#f2f5f2;box-shadow:0 1px 2px rgba(0,0,0,.4)}.qclear-wrap>.qclear-x:active{background:#4c5852}}
 @media (max-width:600px){.tools .qclear-wrap{flex:1 1 100%}}
+/* ISBN 직접 입력칸: ×(34px) 자리와 13자리 ISBN·안내문이 다 보이도록 폭 확보 */
+.barcode-row .qclear-wrap{flex:1 1 165px;min-width:165px}
+#scanOverlay .barcode-row .qclear-wrap{flex:1 1 190px;min-width:165px}
 </style>
 </head>
 <body>
@@ -687,7 +690,7 @@ input[type="search"]::-webkit-search-cancel-button,input[type="search"]::-webkit
     <p class="scan-tip" id="scanMsg">책 뒤표지의 바코드를 사각형 안에 맞춰 주세요. 인식되면 자동으로 책 정보를 찾습니다.</p>
     <div class="barcode-row">
       <label for="scanPhoto">🖼 사진으로 스캔</label>
-      <input class="isbn-in" id="scanIsbn" placeholder="ISBN 직접 입력" inputmode="numeric">
+      <input class="isbn-in" id="scanIsbn" placeholder="ISBN 직접 입력" inputmode="numeric" data-qclear="1">
       <button type="button" class="mini" id="scanIsbnGo" style="padding:8px 10px">조회</button>
     </div>
     <div class="btn-row"><button class="btn-sub" id="scanCancel">닫기</button></div>
@@ -1859,7 +1862,7 @@ function openBookForm(id){
         '<button type="button" class="mini" id="bsScan" style="padding:8px 11px;border-style:dashed;background:#f4f7f2;color:var(--teal-d);font-size:15px">📷 카메라로 스캔</button>' +
         '<label for="photoInput">📸 바코드 사진</label>' +
         '<label for="albumInput" style="border-style:solid">🖼 앨범에서</label>' +
-        '<input class="isbn-in" id="bsIsbn" placeholder="ISBN 직접 입력" inputmode="numeric">' +
+        '<input class="isbn-in" id="bsIsbn" placeholder="ISBN 직접 입력" inputmode="numeric" data-qclear="1">' +
         '<button type="button" class="mini" id="bsIsbnGo" style="padding:8px 10px">조회</button>' +
       '</div>' +
       '<div class="status" id="bsStatus"></div>' +
